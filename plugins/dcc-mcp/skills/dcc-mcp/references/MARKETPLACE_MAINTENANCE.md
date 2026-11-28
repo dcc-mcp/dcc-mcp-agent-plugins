@@ -36,7 +36,9 @@ offline status, and reviewed diagnostic drafts, follow
 check before invoking an older CLI: even a query can activate a staged update
 in builds that apply updates before argument parsing.
 
-Use the gateway release manifest for binary checks. An available binary must have a valid SHA-256; `update apply` verifies it during download, binds one component to the exact CLI installation, and re-verifies it before replacement and restart. Legacy unsigned staging is quarantined. A running server must be updated in its own environment. The Admin Instances panel is check-only for every binary because the gateway cannot prove an installation root. See the CLI cheatsheet for platform manifests, server updates, and the verified `dcc-cua` sibling contract.
+Use the standalone CLI release manifest for CLI updates and the Core release manifest for Server updates. The CLI verifies the download's SHA-256 before staging and again before replacement. Update a running server in its own environment. The updater quarantines unsigned legacy staging. The Admin Instances panel only checks versions because the gateway cannot prove an installation root. See the CLI cheatsheet for platform manifests and the verified `dcc-cua` sibling contract.
+
+For standalone Linux CLI 0.23.0 and 0.23.1, use the [verified installer](CLI_CHEATSHEET.md#cli-setup) in the existing install directory. For standalone CLI 0.23.2 and later:
 
 ```bash
 dccmcp update check

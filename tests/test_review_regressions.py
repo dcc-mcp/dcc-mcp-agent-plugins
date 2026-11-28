@@ -53,7 +53,7 @@ class IndependentReviewRegressionTests(unittest.TestCase):
         self.assertEqual("dccmcp --output json dcc-types --offline", source["command"])
         self.assertEqual(f"v{source['version']}", source["tag"])
         self.assertEqual(
-            "005dd8ac76fe8b0e58bd8e0aced8631230f149a2",
+            "3fb26f0e46c35c27ecf0ca7b1b740f10ecb0f641",
             source["commit"],
         )
         self.assertEqual(

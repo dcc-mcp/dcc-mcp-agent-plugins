@@ -26,7 +26,13 @@ SHA-256 before an atomic replacement. It fails closed and preserves an existing
 CLI when the manifest, URL, download, or digest is invalid. SHA-256 provides
 release-manifest integrity checking; it is not a publisher signature.
 
-Keep an official build current through the release manifest:
+For a standalone Linux installation of 0.23.0 or 0.23.1, obtain consent and reinstall both command names in the existing CLI directory. Use this recovery path even when the old executable has lost execute permission. From the installed Skill directory:
+
+```bash
+python scripts/dcc_gateway.py --install-dir "<existing CLI directory>" install-cli
+```
+
+For Python or Homebrew installations, upgrade with the owning package manager. For standalone CLI 0.23.2 and later:
 
 ```bash
 dccmcp update check

@@ -14,7 +14,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform Windows/macOS/Linux. Prefers dccmcp on PATH; its consent-gated bootstrap accepts only the official release manifest and verifies SHA-256 before replacement. Local profile needs no gateway env. Use --require-gateway plus --agent-session-id when gateway stats are required evidence. DCC_MCP_BASE_URL is optional for remote/legacy gateway REST fallback.
-    version: "0.19.125"
+    version: "0.19.126"
     search-hint: "DCC-MCP typed tool discovery create edit inspect simulate animate render composite export automate 操作 控制 创建 编辑 检查 动画 渲染 合成 导出; released products: 3dsmax Autodesk 3ds Max 3ds Max aftereffects Adobe After Effects After Effects blender godot Godot Engine houdini SideFX Houdini katana Foundry Katana maya Autodesk Maya mobu Autodesk MotionBuilder MotionBuilder nuke Foundry Nuke openusd Universal Scene Description photoshop Adobe Photoshop premiere Adobe Premiere Pro Premiere Pro Adobe Premiere renderdoc shotgrid Autodesk Flow Production Tracking Flow Production Tracking substance3d_designer Adobe Substance 3D Designer Substance 3D Designer Substance Designer substance3d_painter Adobe Substance 3D Painter Substance 3D Painter Substance Painter unreal Unreal Engine UE4 UE5 虚幻引擎 UE zbrush obs OBS Studio OBS 录屏 OBS录屏 OBS 录制 OBS录制 liquigen Liquid Gen office-suite Microsoft Office Microsoft Excel Microsoft Word Microsoft Outlook 表格 电子表格 做表 spreadsheet Excel Word Outlook; application UI route: DCC-CUA dcc cua ui-control browser UI bounded list_apps list_windows launch_app discovery then exact PID HWND fresh observation latest snapshot post-action readback no generic Computer Use; local application path cache cached executable path ask before launch guide a new path"
     tags: "dcc, dcc-mcp, typed-tools, dcc-cua, ui-control, 3dsmax, aftereffects, blender, godot, houdini, katana, maya, mobu, nuke, openusd, photoshop, premiere, renderdoc, shotgrid, substance3d_designer, substance3d_painter, unreal, zbrush, obs, liquigen, office-suite"
   openclaw:
@@ -523,14 +523,16 @@ Read after a failed operation or when reviewing reusable friction; never replay 
 
 ## Updates and Marketplace Maintenance
 
-Use the gateway release manifest for binary checks. An available binary must have a valid SHA-256; `update apply` verifies it during download, binds one component to the exact CLI installation, and re-verifies it before replacement and restart. Legacy unsigned staging is quarantined. A running server must be updated in its own environment. The Admin Instances panel is check-only for every binary because the gateway cannot prove an installation root. See the CLI cheatsheet for platform manifests, server updates, and the verified `dcc-cua` sibling contract.
+Use the standalone CLI release manifest for CLI updates and the Core release manifest for Server updates. The CLI verifies the download's SHA-256 before staging and again before replacement. Update a running server in its own environment. The updater quarantines unsigned legacy staging. The Admin Instances panel only checks versions because the gateway cannot prove an installation root. See the CLI cheatsheet for platform manifests and the verified `dcc-cua` sibling contract.
+
+On Linux, upgrade standalone CLI 0.23.0 or 0.23.1 with the verified installer in the existing install directory. These versions can lose execute permission or repeatedly restart during a self-update. Follow [CLI setup](references/CLI_CHEATSHEET.md#cli-setup). For standalone CLI 0.23.2 and later, use:
 
 ```bash
 dccmcp update check
 dccmcp update
 ```
 
-Standalone CLI 0.23.0 provides installation plans, verification, rollback, and component status. A normal CLI update verifies the download and stages it for the next operational launch. Package-managed installations follow their package manager. The server and the external `dcc-cua` runtime have separate releases.
+The next operational launch applies the update and resumes the requested command. Use the owning package manager for Homebrew and Python installations. The server and the external `dcc-cua` runtime have separate releases.
 
 For marketplace Skills, search first when the exact package ID is not known:
 
