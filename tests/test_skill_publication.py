@@ -69,6 +69,7 @@ class SkillPublicationWorkflowTests(unittest.TestCase):
         document = workflow(".github/workflows/clawhub.yml")
         job = document["jobs"]["verify-public"]
         self.assertEqual("sync-skills", job["needs"])
+        self.assertEqual("${{ needs.sync-skills.outputs.release-commit }}", job["steps"][0]["with"]["ref"])
         self.assertEqual("inputs.publish || inputs.verify-public", job["if"])
         self.assertEqual(["python -m scripts.verify_clawhub_release"],
                          [step["run"] for step in job["steps"] if "run" in step])
