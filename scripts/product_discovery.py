@@ -110,6 +110,7 @@ RELEASED_CORE_WORKFLOW_REQUIRED_TRIGGERS = {
                 "plugins/dcc-mcp/skills/**",
                 "scripts/package_openclaw_skill.py",
                 "scripts/clawhub_sync.py",
+                "scripts/verify_clawhub_release.py",
                 "scripts/setup_released_core.py",
                 ".github/clawhub-skills.json",
                 ".github/workflows/clawhub.yml",
@@ -118,6 +119,11 @@ RELEASED_CORE_WORKFLOW_REQUIRED_TRIGGERS = {
         },
         "workflow_dispatch": {
             "inputs": {
+                "verify-public": {
+                    "description": "Verify the public listing and default download after the dry run",
+                    "type": "boolean",
+                    "default": False,
+                },
                 "publish": {
                     "description": "Publish instead of dry-running",
                     "required": False,
@@ -141,6 +147,7 @@ RELEASED_CORE_WORKFLOW_JOB_DIGESTS = {
     },
     ".github/workflows/clawhub.yml": {
         "sync-skills": "09adf490a6df55f5ebbf3e8e040b0b14baa0115cf2241b521d54c1604f9c45d9",
+        "verify-public": "54b198d1ce36b09a6392633afdf9f39c4c4475ab716cf708d88ce0dad04b8002",
     },
     ".github/workflows/release.yml": {
         "github-release": "a732d8aef15186a6fd36fcfba9d0c95074a1bb60b423c93a86e471f8c796bb6a",
