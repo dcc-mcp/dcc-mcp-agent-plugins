@@ -18,8 +18,11 @@ jobs:
           import json
           import os
           import re
+          from io import BytesIO
           from urllib.error import HTTPError
+          from urllib.parse import quote
           from urllib.request import HTTPRedirectHandler, Request, build_opener
+          from zipfile import ZipFile
 
           class RejectRedirects(HTTPRedirectHandler):
               def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -52,4 +55,21 @@ jobs:
                   "checks": {name: label(checks.get(name)) for name in ("clawscan", "trufflehog", "skillspector")},
                   "retrying": status.get("retrying") is True,
               }))
+          name = quote("@loonghao/dcc-mcp", safe="")
+          archive_url = f"https://clawhub.ai/api/v1/skills/-/scan/download/{name}?version=0.19.127&kind=skill"
+          request = Request(archive_url, headers={"Authorization": f"Bearer {token}"})
+          try:
+              with build_opener(RejectRedirects()).open(request, timeout=30) as response:
+                  blob = response.read(8388609)
+          except HTTPError as error:
+              print(json.dumps({"private_scan_archive_http": error.code}))
+          else:
+              if len(blob) > 8388608:
+                  raise SystemExit("Scan archive exceeded the diagnostic size limit")
+              with ZipFile(BytesIO(blob)) as archive:
+                  files = set(archive.namelist())
+                  print(json.dumps({
+                      "private_scan_archive_http": 200,
+                      "reports": sorted(files & {"clawscan.json", "skillspector.json", "endor.json", "manifest.json"}),
+                  }))
           PY
