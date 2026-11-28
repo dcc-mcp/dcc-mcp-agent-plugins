@@ -3,10 +3,10 @@
   "sources": {
     "released_cli": {
       "name": "dccmcp",
-      "version": "0.23.0",
+      "version": "0.23.2",
       "repository": "https://github.com/dcc-mcp/dcc-mcp-cli",
-      "tag": "v0.23.0",
-      "commit": "005dd8ac76fe8b0e58bd8e0aced8631230f149a2",
+      "tag": "v0.23.2",
+      "commit": "3fb26f0e46c35c27ecf0ca7b1b740f10ecb0f641",
       "command": "dccmcp --output json dcc-types --offline",
       "checked_at": "2026-11-28",
       "reported_total": 50,
@@ -423,23 +423,23 @@
     },
     "core_runtime": {
       "name": "dcc-mcp-core",
-      "version": "0.22.1",
+      "version": "0.22.2",
       "repository": "https://github.com/dcc-mcp/dcc-mcp-core",
-      "tag": "v0.22.1",
-      "commit": "48341d8c9126431f714ee16e36dabaefbcb8f03e"
+      "tag": "v0.22.2",
+      "commit": "696e96494ecb779b6052f0dd4bf5e90dd6bf324b"
     },
     "core_catalog": {
       "repository": "https://github.com/dcc-mcp/dcc-mcp-core",
-      "commit": "48341d8c9126431f714ee16e36dabaefbcb8f03e",
+      "commit": "696e96494ecb779b6052f0dd4bf5e90dd6bf324b",
       "path": "dcc-mcp-catalog.yml"
     },
     "owner_repositories_checked_at": "2026-11-27",
     "current_core_catalog": {
       "repository": "https://github.com/dcc-mcp/dcc-mcp-core",
-      "commit": "664fb8ab62f893bb8fd279087467bb6608d5a227",
+      "commit": "696e96494ecb779b6052f0dd4bf5e90dd6bf324b",
       "path": "dcc-mcp-catalog.yml",
       "ref": "main",
-      "checked_at": "2026-11-27"
+      "checked_at": "2026-11-28"
     }
   },
   "ui_routing": {
