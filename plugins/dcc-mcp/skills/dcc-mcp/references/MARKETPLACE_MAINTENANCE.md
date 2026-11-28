@@ -38,7 +38,7 @@ in builds that apply updates before argument parsing.
 
 Use the standalone CLI release manifest for CLI updates and the Core release manifest for Server updates. The CLI verifies the download's SHA-256 before staging and again before replacement. Update a running server in its own environment. The updater quarantines unsigned legacy staging. The Admin Instances panel only checks versions because the gateway cannot prove an installation root. See the CLI cheatsheet for platform manifests and the verified `dcc-cua` sibling contract.
 
-For standalone Linux CLI 0.23.0 and 0.23.1, use the [verified installer](CLI_CHEATSHEET.md#cli-setup) in the existing install directory. For standalone CLI 0.23.2 and later:
+For standalone versions before 0.23.2 on any platform, use the [verified installer](CLI_CHEATSHEET.md#cli-setup) in the existing CLI directory. This also recovers Linux 0.23.0 or 0.23.1 when the executable has lost execute permission. For standalone CLI 0.23.2 and later:
 
 ```bash
 dccmcp update check

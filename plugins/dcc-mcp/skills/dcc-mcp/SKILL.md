@@ -525,7 +525,7 @@ Read after a failed operation or when reviewing reusable friction; never replay 
 
 Use the standalone CLI release manifest for CLI updates and the Core release manifest for Server updates. The CLI verifies the download's SHA-256 before staging and again before replacement. Update a running server in its own environment. The updater quarantines unsigned legacy staging. The Admin Instances panel only checks versions because the gateway cannot prove an installation root. See the CLI cheatsheet for platform manifests and the verified `dcc-cua` sibling contract.
 
-On Linux, upgrade standalone CLI 0.23.0 or 0.23.1 with the verified installer in the existing install directory. These versions can lose execute permission or repeatedly restart during a self-update. Follow [CLI setup](references/CLI_CHEATSHEET.md#cli-setup). For standalone CLI 0.23.2 and later, use:
+For standalone versions before 0.23.2 on any platform, run the [verified installer](references/CLI_CHEATSHEET.md#cli-setup) in the existing CLI directory. On Linux, 0.23.0 or 0.23.1 can lose execute permission or repeatedly restart during a self-update. For standalone CLI 0.23.2 and later, use:
 
 ```bash
 dccmcp update check
