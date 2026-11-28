@@ -26,7 +26,7 @@ SHA-256 before an atomic replacement. It fails closed and preserves an existing
 CLI when the manifest, URL, download, or digest is invalid. SHA-256 provides
 release-manifest integrity checking; it is not a publisher signature.
 
-For a standalone Linux installation of 0.23.0 or 0.23.1, obtain consent and reinstall both command names in the existing CLI directory. Use this recovery path even when the old executable has lost execute permission. From the installed Skill directory:
+For standalone versions before 0.23.2 on Windows, macOS, or Linux, obtain consent and reinstall both command names in the existing CLI directory. This also recovers Linux 0.23.0 or 0.23.1 when the old executable has lost execute permission. From the installed Skill directory:
 
 ```bash
 python scripts/dcc_gateway.py --install-dir "<existing CLI directory>" install-cli
@@ -60,7 +60,7 @@ vx python scripts/dcc_gateway.py --ensure-cli list
 For an approved installation without a running gateway, use the Skill helper directly:
 
 ```bash
-python scripts/dcc_gateway.py --version 0.23.0 --install-dir .released-cli install-cli
+python scripts/dcc_gateway.py --version 0.23.2 --install-dir .released-cli install-cli
 ```
 
 The helper verifies the release manifest and SHA-256, installs both executable names,
