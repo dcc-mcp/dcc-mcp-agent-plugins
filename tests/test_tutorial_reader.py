@@ -15,9 +15,8 @@ from typing import ClassVar
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "plugins/dcc-mcp/skills/dcc-mcp"
 SPEC = importlib.util.spec_from_file_location(
-    "read_tutorial", SKILL / "scripts/read_tutorial.py"
+    "read_tutorial", ROOT / "scripts/development/read_tutorial.py"
 )
 URL = "https://www.youtube.com/watch?v=w3yHqQQ1ODQ"
 READER = importlib.util.module_from_spec(SPEC)

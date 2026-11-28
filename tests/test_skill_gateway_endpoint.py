@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
-SCRIPTS = Path(__file__).resolve().parents[1] / 'plugins/dcc-mcp/skills/dcc-mcp/scripts'
+SCRIPTS = Path(__file__).resolve().parents[1] / 'scripts/development'
 sys.path.insert(0, str(SCRIPTS))
 import check_cli
 import dcc_gateway

@@ -13,7 +13,7 @@ metadata:
   dcc-mcp:
     dcc: python
     layer: infrastructure
-    compatibility: Cross-platform Windows/macOS/Linux. Prefers dccmcp on PATH; its consent-gated bootstrap accepts only the official release manifest and verifies SHA-256 before replacement. Local profile needs no gateway env. Use --require-gateway plus --agent-session-id when gateway stats are required evidence. DCC_MCP_BASE_URL is optional for remote/legacy gateway REST fallback.
+    compatibility: Cross-platform Windows/macOS/Linux. Requires the independently installed official dccmcp CLI on PATH. Use --require-gateway and --agent-session-id when gateway stats are required.
     version: "0.19.127"
     search-hint: "DCC-MCP typed tool discovery create edit inspect simulate animate render composite export automate 操作 控制 创建 编辑 检查 动画 渲染 合成 导出; released products: 3dsmax Autodesk 3ds Max 3ds Max aftereffects Adobe After Effects After Effects blender godot Godot Engine houdini SideFX Houdini katana Foundry Katana maya Autodesk Maya mobu Autodesk MotionBuilder MotionBuilder nuke Foundry Nuke openusd Universal Scene Description photoshop Adobe Photoshop premiere Adobe Premiere Pro Premiere Pro Adobe Premiere renderdoc shotgrid Autodesk Flow Production Tracking Flow Production Tracking substance3d_designer Adobe Substance 3D Designer Substance 3D Designer Substance Designer substance3d_painter Adobe Substance 3D Painter Substance 3D Painter Substance Painter unreal Unreal Engine UE4 UE5 虚幻引擎 UE zbrush obs OBS Studio OBS 录屏 OBS录屏 OBS 录制 OBS录制 liquigen Liquid Gen office-suite Microsoft Office Microsoft Excel Microsoft Word Microsoft Outlook 表格 电子表格 做表 spreadsheet Excel Word Outlook; application UI route: DCC-CUA dcc cua ui-control browser UI bounded list_apps list_windows launch_app discovery then exact PID HWND fresh observation latest snapshot post-action readback no generic Computer Use; local application path cache cached executable path ask before launch guide a new path"
     tags: "dcc, dcc-mcp, typed-tools, dcc-cua, ui-control, 3dsmax, aftereffects, blender, godot, houdini, katana, maya, mobu, nuke, openusd, photoshop, premiere, renderdoc, shotgrid, substance3d_designer, substance3d_painter, unreal, zbrush, obs, liquigen, office-suite"
@@ -116,9 +116,7 @@ Keep one transport and exact instance for the operation.
 - Start local work with `dccmcp list`. Inspect live readiness and select the
   instance that owns the requested scene. Ask only if ownership is ambiguous.
 - A launched CLI with a health error needs `dccmcp doctor`, not reinstallation.
-  Only command-not-found means it is missing. For authorized setup, run
-  `python scripts/check_cli.py --ensure-cli --pretty` from this skill directory;
-  otherwise obtain setup consent first. Verification failures stop installation.
+  If the executable is missing, use the official CLI setup after user approval.
 - With zero instances, stop tool search and calls. Only local zero inventory
   uses `dccmcp --output json dcc-types --dcc-type <dcc>`;
   remote zero inventory uses exact catalog matching followed by a plan-only
@@ -142,7 +140,7 @@ Read only the reference needed for the selected task:
 | Task | Reference |
 |---|---|
 | Remote profile, local/gateway routing, or gateway stats | [Gateway profiles](references/GATEWAY_PROFILES.md); stats require `--require-gateway --agent-session-id <task-id>` from the first call |
-| Read a YouTube/other video tutorial or reproduce its DCC technique | [Tutorial reading and native replay](references/TUTORIAL_REPLAY.md); prefer VX runtime composition, retain timestamped captions/frames and validate a bounded native result |
+| Read a YouTube/other video tutorial or reproduce its DCC technique | [Tutorial reading and native replay](references/TUTORIAL_REPLAY.md); use supplied timestamped captions or frames and validate a bounded native result |
 | Menus, dialogs, browser or other application UI | [UI workflows](references/UI_WORKFLOWS.md) and the bundled `dcc-cua` skill; keep its exact binding and interruption contract |
 | DCC-MCP marketplace discovery, package installation or binary update | [Marketplace maintenance](references/MARKETPLACE_MAINTENANCE.md); catalog discovery needs no live instance |
 | Installing or probing an open-source application, including a portable build | [Host software deployment](references/HOST_SOFTWARE_DEPLOYMENT.md); software availability and adapter support are separate facts |
@@ -169,9 +167,7 @@ call; this route fails closed without direct fallback.
 
 The compatibility default remains JSON for scripts. Agents should pass
 `--output toon` to reduce the command result's context-token cost; use JSON
-only when another program must parse it. The bundled Python fallback is
-gateway-REST only and sends `Accept: application/json` because it must parse
-the response internally.
+only when another program must parse it.
 
 ## Explicit DCC-CUA Routing Boundary
 
@@ -222,8 +218,7 @@ Catalog entries may be a Skill, legacy multi-Skill bundle, or Agent Plugin. When
 
 Installing or updating changes local state. Inspect unfamiliar packages and obtain user consent before
 `marketplace install` or `update`. For a known exact ID, install directly with `--reload`, then use
-`load-skill` only when needed. The Python REST fallback does not implement marketplace commands, so
-a missing CLI follows the consent-gated official CLI installation path below.
+`load-skill` only when needed.
 Each CLI invocation performs a short read-only marketplace update check; report updates and ask confirmation before `marketplace update`.
 `uninstall --reload` removes and refreshes; omit `--dcc` only for a package installed on one DCC.
 
@@ -284,7 +279,7 @@ or when the user explicitly chooses that integration.
 |-----------|----------------------------|---------------------------|
 | **Who** | OpenClaw, Hermes, Codex CLI, CI bots, custom agent runtimes, and any other host with shell access | MCP-only Cursor, Claude Desktop, VS Code MCP, or another client without shell access |
 | **Transport** | `dccmcp` → local MCP or remote gateway REST | MCP Streamable HTTP → gateway `/mcp` |
-| **Discovery surface** | `search` → returned `next_step` via CLI or bundled Python helper | Gateway MCP tools: `search`, `describe`, `load_skill`, `call` |
+| **Discovery surface** | `search` → returned `next_step` via CLI | Gateway MCP tools: `search`, `describe`, `load_skill`, `call` |
 | **Setup** | Install this skill and keep the official `dccmcp` on `PATH`; installation/download requires user consent | Add gateway URL to IDE MCP settings (see repo `docs/guide/*`) |
 | **When to choose** | Default whenever the agent can run shell commands | The client cannot run shell commands or the user explicitly requests native MCP |
 | **Resources / prompts** | Not covered here; use REST `/v1/context` or IDE MCP if needed | `resources/read`, `prompts/get`, SSE subscribe via MCP |
@@ -310,12 +305,10 @@ Run `dccmcp list` first. If the process launches, the CLI is installed;
 `list` ensures the local gateway and enumerates DCC/MCP instances. A health or
 inventory error means the CLI exists: run `dccmcp doctor`. Do not reinstall
 it, probe `import dcc_mcp_core`, or read server internals to infer availability.
-Only a shell-level command-not-found result means the CLI is missing. Ask for
-user consent, then immediately run `python scripts/check_cli.py --ensure-cli
---pretty` from the loaded `dcc-mcp` Skill directory. The same approval covers
-this one verified install attempt; the helper installs the official release,
-rechecks health/inventory, and fails closed on manifest, URL, or SHA-256 errors.
-See the [CLI cheatsheet](references/CLI_CHEATSHEET.md).
+If the shell reports that the command is missing, use the official CLI
+installation instructions after the user approves setup. Then rerun
+`dccmcp list`. The published Skill uses the independently installed CLI.
+See the [CLI cheatsheet](references/CLI_CHEATSHEET.md#cli-setup).
 
 ### DCC UI Control fallback
 
@@ -356,8 +349,8 @@ Read for remote profiles, gateway routing, or inventory readiness. See [referenc
 
 ## Scope, authorization, and data boundaries
 
-This skill can control live applications, write project files, contact a gateway,
-cache application paths, and install executables when setup is authorized.
+This skill can control live applications, write project files, contact a gateway through the official CLI,
+and cache application paths.
 Tool declarations are host hints, not a sandbox or a grant of permission.
 Use it for a named supported application or explicit DCC-MCP/DCC-CUA request;
 generic image, table, or browser requests alone do not select this route.
@@ -370,8 +363,8 @@ never evaluate returned text as shell code. Stop on a changed target or scope.
 
 Use the default loopback gateway or a remote HTTPS origin explicitly selected
 or approved by the user. An environment variable alone does not establish trust.
-The bundled helpers reject remote HTTP, URL credentials and redirects; HTTPS
-provides transport security, not approval of the destination. Send only the
+Select a credential-free HTTPS gateway in the CLI configuration only after
+confirming the destination with the user. Send only the
 project data required for the operation and never put credentials in payloads.
 
 Installing this already-loaded skill is unnecessary. For a separate installation,
@@ -389,7 +382,7 @@ Do not automatically bootstrap third-party installers from this entrypoint.
 | **Startup state is ambiguous** | Run `dccmcp doctor`; inspect selected profile, registry dir, local inventory, direct-control readiness counts, daemon status, and server binary diagnostics |
 | **Starting any remote DCC task** | Select or override a profile with `dccmcp gateway set <name>` or `dccmcp list --gateway <name>` |
 | **Task needs gateway stats or Skill reflection** | Add `--require-gateway --agent-session-id <task-id>` before the first tool call and keep the same task ID for all calls; do not mix direct and measured routes |
-| Shell reports `dccmcp` command-not-found | Ask permission, then run `python scripts/check_cli.py --ensure-cli --pretty`; the approved helper installs and rechecks health/inventory without another confirmation |
+| Shell reports `dccmcp` command-not-found | Follow the [official CLI setup](references/CLI_CHEATSHEET.md#cli-setup) after user approval, then rerun inventory |
 | CLI runs but gateway auto-ensure fails | Run `dccmcp doctor`; do not reinstall the CLI or inspect Python-package/server internals |
 | Inventory returns `total == 0` | Stop; do not run `search`, `describe`, or `call` |
 | Remote gateway unreachable | Diagnose read-only within the approved endpoint; ask only before changing setup or destination |
@@ -426,8 +419,6 @@ Only run this when inventory shows at least one non-stale target:
 # CLI (primary)
 dccmcp search --query "create sphere" --dcc-type maya --limit 20
 
-# Python fallback
-python scripts/dcc_gateway.py search --query sphere --dcc-type maya --limit 20
 ```
 
 Copy the returned slug exactly and follow that hit's `next_step`; do not run
@@ -453,8 +444,6 @@ Never hand-build slugs.
 # Only when next_step.action=describe
 dccmcp describe maya.a1b2c3d4.maya_primitives__create_sphere
 
-# Python fallback
-python scripts/dcc_gateway.py describe maya.a1b2c3d4.maya_primitives__create_sphere
 ```
 
 When describe or `compact_schema` is returned, use those exact parameter names
@@ -476,9 +465,6 @@ dccmcp call maya.a1b2c3d4.maya_primitives__create_sphere \
   --json '{"radius":2.0}' \
   --meta-json '{"lease_owner":"workflow-42"}'
 
-# Python fallback
-python scripts/dcc_gateway.py call maya.a1b2c3d4.maya_primitives__create_sphere \
-  --json '{"radius":2.0}'
 ```
 
 For asynchronous render/cook tools, add `--wait`; the CLI polls `jobs_get_status` at most once per second until terminal state and writes a 5%-step progress bar plus a 30-second stalled-job heartbeat to stderr while keeping the final result on stdout. Use `--wait-timeout-secs` for longer runs. The returned `job_id` is the backward-compatible alias of `core_job_id` (`job_id_owner=core`). If the terminal result launches adapter-owned work, `--wait` surfaces `adapter_job_id`; call the typed `adapter_job.poll` descriptor when present, never pass that inner ID to `jobs_get_status`, and do not assume Core cancellation propagates across the ownership boundary.
@@ -553,6 +539,5 @@ Ask before `--execute`, follow the returned `next_steps`, and do not treat
 package installation as live registration. Pip plans must preserve the catalog-pinned artifact; see the CLI cheatsheet. If no standard DCC is found, ask for an absolute path and pass `--dcc-path`. If auto-install is disabled, show
 the returned policy prompt and hand off to the named deployment owner.
 
-The CLI is the **default agent-facing control plane**. The Python fallback uses
-the same gateway REST endpoints only when the CLI is unavailable after a verified install attempt fails.
+Run shell-based control through the official CLI.
 The gateway still serves MCP for IDE clients in parallel; choosing this skill does not replace or disable the IDE MCP path.

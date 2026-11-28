@@ -20,8 +20,7 @@ Catalog entries may be a Skill, legacy multi-Skill bundle, or Agent Plugin. When
 
 Installing or updating changes local state. Inspect unfamiliar packages and obtain user consent before
 `marketplace install` or `update`. For a known exact ID, install directly with `--reload`, then use
-`load-skill` only when needed. The Python REST fallback does not implement marketplace commands, so
-a missing CLI follows the consent-gated official CLI installation path below.
+`load-skill` only when needed.
 Normal CLI invocations reuse the existing cached update mechanism; do not add a
 synchronous ecosystem scan or call `update check` before every command. Follow
 the TTL, backoff and notification guidance in UPDATE_INSPECTION.md. Report
@@ -70,6 +69,5 @@ Ask before `--execute`, follow the returned `next_steps`, and do not treat
 package installation as live registration. Pip plans must preserve the catalog-pinned artifact; see the CLI cheatsheet. If no standard DCC is found, ask for an absolute path and pass `--dcc-path`. If auto-install is disabled, show
 the returned policy prompt and hand off to the named deployment owner.
 
-The CLI is the **default agent-facing control plane**. The Python fallback uses
-the same gateway REST endpoints only when the CLI is unavailable after a verified install attempt fails.
+Run shell-based marketplace operations through the official CLI.
 The gateway still serves MCP for IDE clients in parallel; choosing this skill does not replace or disable the IDE MCP path.

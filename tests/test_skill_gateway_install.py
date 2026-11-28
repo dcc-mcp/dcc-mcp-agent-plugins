@@ -11,7 +11,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "plugins/dcc-mcp/skills/dcc-mcp/scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts/development"
 sys.path.insert(0, str(SCRIPTS))
 import dcc_gateway
 

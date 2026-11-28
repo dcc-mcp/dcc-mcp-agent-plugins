@@ -28,8 +28,6 @@ Only run this when inventory shows at least one non-stale target:
 # CLI (primary)
 dccmcp search --query "create sphere" --dcc-type maya --limit 20
 
-# Python fallback
-python scripts/dcc_gateway.py search --query sphere --dcc-type maya --limit 20
 ```
 
 Copy the returned slug exactly and follow that hit's `next_step`; do not run
@@ -55,8 +53,6 @@ Never hand-build slugs.
 # Only when next_step.action=describe
 dccmcp describe maya.a1b2c3d4.maya_primitives__create_sphere
 
-# Python fallback
-python scripts/dcc_gateway.py describe maya.a1b2c3d4.maya_primitives__create_sphere
 ```
 
 When describe or `compact_schema` is returned, use those exact parameter names
@@ -78,9 +74,6 @@ dccmcp call maya.a1b2c3d4.maya_primitives__create_sphere \
   --json '{"radius":2.0}' \
   --meta-json '{"lease_owner":"workflow-42"}'
 
-# Python fallback
-python scripts/dcc_gateway.py call maya.a1b2c3d4.maya_primitives__create_sphere \
-  --json '{"radius":2.0}'
 ```
 
 For asynchronous render/cook tools, add `--wait`; the CLI polls `jobs_get_status` at most once per second until terminal state and writes a 5%-step progress bar plus a 30-second stalled-job heartbeat to stderr while keeping the final result on stdout. Use `--wait-timeout-secs` for longer runs. The returned `job_id` is the backward-compatible alias of `core_job_id` (`job_id_owner=core`). If a direct call or terminal Core result launches adapter-owned work, `--wait` follows a registered `adapter_job.poll` on the same instance route and within the same total timeout. Core registers only synchronous, read-only, idempotent status tools whose only required input is a string `job_id`; every other input must be optional and safe when omitted. Never pass the inner ID to `jobs_get_status`, and do not assume Core cancellation propagates across the ownership boundary. A missing/unsafe poll contract or mismatched returned ID makes `--wait` fail closed without resubmitting work.
@@ -119,16 +112,9 @@ off the process command line, which is especially important on Windows.
 See [`references/CLI_CHEATSHEET.md`](CLI_CHEATSHEET.md) for command
 patterns and common errors.
 
-### Python helper transport fallback
+### Uncertain call outcomes
 
-`scripts/dcc_gateway.py` may use REST when the CLI is absent or cannot start.
-After a `call` has been attempted, a timeout, nonzero exit or invalid response
-means the operation may already have committed. Nonzero-exit JSON on stdout may
-retain an allowlisted Core `ServiceErrorKind` as `cli_error_kind`; messages,
-stdout/stderr and unknown codes are not echoed. This code does not authorize retry.
-The helper returns
-`cli-call-outcome-unknown` with `execution_status=unknown` without repeating it
-through REST. Inspect the original operation, job or resulting document before
-deciding what to do next. Tool names and read-only/idempotency hints do not prove
-that a retry is safe. A parse-looking exit code alone is not proof of no dispatch.
-The fixed `health`, `list`, `search` and `describe` query commands retain fallback.
+A timeout, nonzero exit, or invalid response after a call can leave its outcome
+unknown. Inspect the original operation, job, or resulting document before
+deciding whether to retry. A tool name or read-only hint alone cannot prove
+that the operation is safe to repeat.
