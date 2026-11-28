@@ -3,7 +3,7 @@
 Use this workflow when the user supplies a video tutorial, asks to learn a DCC
 technique from a video, or requests a tutorial-driven capability reproduction.
 It is an agent-side workflow in the existing DCC-MCP Skill, independent of any
-particular DCC. Network extraction does not run on the host's UI thread.
+particular DCC.
 
 ## Read the source
 
@@ -16,7 +16,9 @@ independent repository tutorial collector is an optional operator tool for
 preparing evidence from a public video. It runs separately from this Skill.
 The replay workflow consumes the resulting local evidence files.
 
-Read `evidence.json` before interpreting content. `metadata_only` is not a
+For a collector bundle, read its `evidence.json` before interpreting content.
+For a supplied transcript or loose frames, record the supplied files directly
+and leave unavailable collector fields unknown. `metadata_only` is not a
 transcript; `sampled_frames_only` does not establish spoken instructions.
 `success: true` means collection completed, not that captions exist or a whole
 video was watched. If captions are absent, use authorized local transcription
