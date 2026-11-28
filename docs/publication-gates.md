@@ -271,6 +271,13 @@ that is **not** public availability or installability. An owner/public 404 alone
 remains unconfirmed visibility, never proof that the version is absent or safe
 to re-upload. No live Skill queries are needed for the mocked regressions.
 
+After upload, a separate anonymous CI job checks the owner, public latest
+version and default downloadable ZIP for every manifest entry. A held or
+stale listing fails this job. Once moderation finishes, rerun the failed
+verification job by itself. The upload receipt remains valid. To verify a
+previous release locally, run `python -m scripts.verify_clawhub_release --revision <tag>`.
+The verifier compares against the selected Git archive on every platform.
+
 Upstream contract reviewed:
 [inspect.ts](https://github.com/openclaw/clawhub/blob/5f3b6e9855c2f8378245c35e3b4d4183893f4fb1/packages/clawhub/src/cli/commands/inspect.ts)
 and [publication schema](https://github.com/openclaw/clawhub/blob/5f3b6e9855c2f8378245c35e3b4d4183893f4fb1/packages/clawhub/src/schema/schemas.ts).
