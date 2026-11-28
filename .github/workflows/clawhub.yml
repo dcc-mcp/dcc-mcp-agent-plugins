@@ -20,12 +20,17 @@ on:
       - "plugins/dcc-mcp/skills/**"
       - "scripts/package_openclaw_skill.py"
       - "scripts/clawhub_sync.py"
+      - "scripts/verify_clawhub_release.py"
       - "scripts/setup_released_core.py"
       - ".github/clawhub-skills.json"
       - ".github/workflows/clawhub.yml"
       - ".github/workflows/publish-clawhub.yml"
   workflow_dispatch:
     inputs:
+      verify-public:
+        description: Verify the public listing and default download after the dry run
+        type: boolean
+        default: false
       publish:
         description: Publish instead of dry-running
         required: false
@@ -85,3 +90,19 @@ jobs:
       - name: Publish Skills to ClawHub
         if: inputs.publish
         run: python scripts/clawhub_sync.py
+
+  verify-public:
+    name: Verify public ClawHub downloads
+    if: inputs.publish || inputs.verify-public
+    needs: sync-skills
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ inputs.checkout-ref || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - run: python -m scripts.verify_clawhub_release

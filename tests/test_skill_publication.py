@@ -65,6 +65,15 @@ class SkillPublicationWorkflowTests(unittest.TestCase):
             with self.subTest(event=event, publish=publish):
                 self.assertIs(expected, eval(expression, {"__builtins__": {}}, {"event": event, "publish": publish}))
 
+    def test_public_verification_can_retry_without_upload_credentials(self) -> None:
+        document = workflow(".github/workflows/clawhub.yml")
+        job = document["jobs"]["verify-public"]
+        self.assertEqual("sync-skills", job["needs"])
+        self.assertEqual("inputs.publish || inputs.verify-public", job["if"])
+        self.assertEqual(["python -m scripts.verify_clawhub_release"],
+                         [step["run"] for step in job["steps"] if "run" in step])
+        self.assertNotIn("secrets.", str(job))
+
     def test_reusable_workflow_honors_explicit_publish_input(self) -> None:
         document = workflow(".github/workflows/clawhub.yml")
         steps = document["jobs"]["sync-skills"]["steps"]
