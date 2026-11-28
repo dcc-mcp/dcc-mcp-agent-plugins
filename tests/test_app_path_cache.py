@@ -87,6 +87,22 @@ class AppPathCacheTests(unittest.TestCase):
                     module.set_path("obs", value)
                 resolve.assert_not_called()
 
+    def test_reserved_device_components_are_rejected_before_resolution(self) -> None:
+        module = load_module()
+        for value in (r"C:\tools\NUL.txt", r"C:\COM1\obs.exe"):
+            with self.subTest(value=value), patch.object(module.Path, "resolve") as resolve:
+                with self.assertRaises(ValueError):
+                    module.set_path("obs", value)
+                resolve.assert_not_called()
+
+    def test_cache_file_option_requires_a_native_absolute_path(self) -> None:
+        module = load_module()
+        with self.assertRaises(module.argparse.ArgumentTypeError):
+            module._cache_file_arg("relative/cache.json")
+        with TemporaryDirectory() as directory:
+            cache = Path(directory).resolve() / "cache.json"
+            self.assertEqual(cache, module._cache_file_arg(str(cache)))
+
     def test_legacy_network_entry_is_stale_without_probing_the_share(self) -> None:
         module = load_module()
         with TemporaryDirectory() as directory:

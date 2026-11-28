@@ -5,8 +5,6 @@ It stores a product id, normalized absolute path, timestamps, and whether the
 path was supplied by the user. It never stores credentials, arguments, or
 automatically starts a process.
 
-The cache file is `%LOCALAPPDATA%\\dcc-mcp\\app-paths.json` on Windows and
-`$XDG_STATE_HOME/dcc-mcp/app-paths.json` (or `~/.local/state/...`) elsewhere.
 To reuse a cache from a custom state directory, pass its absolute local path
 with `--cache-file` before the subcommand. The default is under the user home
 directory in `AppData/Local` on Windows and `.local/state` on other platforms.

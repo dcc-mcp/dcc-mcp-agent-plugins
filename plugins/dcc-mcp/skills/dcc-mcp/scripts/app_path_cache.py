@@ -19,6 +19,7 @@ from typing import Any
 
 SCHEMA_VERSION = 1
 PRODUCT_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+WINDOWS_DEVICE_RE = re.compile(r"(?i)(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[1-9¹²³])")
 
 
 def cache_path() -> Path:
@@ -37,6 +38,10 @@ def _normalize_path(value: str) -> str:
         raise ValueError("network shares and device paths are outside the local cache")
     if "://" in raw or ":" in tail:
         raise ValueError("application path must be a local absolute path")
+    if drive or os.name == "nt":
+        components = tail.replace("\\", "/").split("/")
+        if any(WINDOWS_DEVICE_RE.fullmatch(part.split(".", 1)[0].rstrip(" ")) for part in components):
+            raise ValueError("Windows device names are outside the local cache")
     expanded = os.path.expanduser(raw)
     if not Path(expanded).is_absolute() and not ntpath.isabs(expanded):
         raise ValueError("application path must be absolute")
@@ -45,6 +50,15 @@ def _normalize_path(value: str) -> str:
     if ntpath.isabs(expanded) and not Path(expanded).is_absolute():
         return ntpath.normpath(expanded)
     return str(Path(expanded).resolve(strict=False))
+
+
+def _cache_file_arg(value: str) -> Path:
+    if not Path(value).is_absolute():
+        raise argparse.ArgumentTypeError("cache file must be a native absolute path")
+    try:
+        return Path(_normalize_path(value))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
 
 
 def _path_exists(value: str) -> bool:
@@ -167,7 +181,7 @@ def launch_prompt(
 
 def _main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cache-file", type=lambda value: Path(_normalize_path(value)))
+    parser.add_argument("--cache-file", type=_cache_file_arg)
     subparsers = parser.add_subparsers(dest="command", required=True)
     setter = subparsers.add_parser("set")
     setter.add_argument("--product", required=True)
