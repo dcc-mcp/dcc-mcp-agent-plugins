@@ -12,59 +12,20 @@ explicit user choice.
 
 ## CLI setup
 
-If `dccmcp` is missing, obtain user consent before installing the latest
-official release. From the installed `dcc-mcp` Skill directory, run the bundled
-verified helper:
+Install the independent [official DCC-MCP CLI](https://github.com/dcc-mcp/dcc-mcp-cli#install)
+after the user authorizes setup. Use the applicable operating system installer
+or the package manager that owns an existing installation. The CLI release
+provides the installer and verifies the binary against its release manifest.
 
-```bash
-python scripts/check_cli.py --ensure-cli --pretty
-```
+For standalone installations before 0.23.2, use the official installer with
+the existing CLI directory. On Linux, this also recovers 0.23.0 and 0.23.1 if
+the binary lost its execute bit. On standalone 0.23.2 and later, use
+`dccmcp update check` to inspect available releases and `dccmcp update` after
+the operator authorizes upgrading. The next operational launch applies the
+verified update. Update Server and DCC-CUA through their separate releases.
 
-The helper accepts only the official `dcc-mcp/dcc-mcp-cli` release manifest,
-validates its version and asset URL, and verifies the downloaded binary's
-SHA-256 before an atomic replacement. It fails closed and preserves an existing
-CLI when the manifest, URL, download, or digest is invalid. SHA-256 provides
-release-manifest integrity checking; it is not a publisher signature.
-
-For standalone versions before 0.23.2 on Windows, macOS, or Linux, obtain consent and reinstall both command names in the existing CLI directory. This also recovers Linux 0.23.0 or 0.23.1 when the old executable has lost execute permission. From the installed Skill directory:
-
-```bash
-python scripts/dcc_gateway.py --install-dir "<existing CLI directory>" install-cli
-```
-
-For Python or Homebrew installations, upgrade with the owning package manager. For standalone CLI 0.23.2 and later:
-
-```bash
-dccmcp update check
-dccmcp update
-dccmcp cua -- manifest
-dccmcp cua -- host-ensure
-```
-
-`dccmcp update` requires the available entry's 64-hex SHA-256, verifies the
-download, and stages the CLI binary bound to the exact installation.
-The next operational command re-verifies the bytes before replacement and restarts with the
-original arguments. Legacy unsigned staging is quarantined. It does not update
-a running `dcc-mcp-server`; update that server in its own environment. Gateway
-Admin remains check-only for every binary. The CUA commands forward to the
-independently released `dcc-cua` runtime. Install and update that runtime from
-its own release channel.
-
-For repository development only, the same consent-gated verified
-bootstrap/fallback is:
-
-```bash
-vx python scripts/dcc_gateway.py --ensure-cli list
-```
-
-For an approved installation without a running gateway, use the Skill helper directly:
-
-```bash
-python scripts/dcc_gateway.py --version 0.23.2 --install-dir .released-cli install-cli
-```
-
-The helper verifies the release manifest and SHA-256, installs both executable names,
-and returns the installation result without probing a DCC or gateway.
+Once the CLI is available, run `dccmcp list` and use `dccmcp doctor` for
+readiness errors.
 
 ## Discovery and health
 
@@ -78,7 +39,7 @@ and returns the installation result without probing a DCC or gateway.
 | `dccmcp search --query "create sphere" --dcc-type maya --limit 20` | Search local instances directly through MCP in the `local` profile; this form remains compatible with released CLI builds |
 | `dccmcp search --require-gateway --query "create sphere" --dcc-type maya --limit 20` | Fail closed unless the local gateway serves the control request; use this route for measured workflows |
 | `dccmcp list --gateway pcA` | List DCC instances through a named remote gateway profile |
-| `dccmcp health` (or `python scripts/dcc_gateway.py health`) | Check gateway liveness; CLI auto-starts loopback gateway targets |
+| `dccmcp health` | Check gateway liveness; CLI auto-starts loopback gateway targets |
 | `dccmcp gateway register https://host:19293 --name pcA` | Persist a named remote gateway profile |
 | `dccmcp gateway list` | Inspect configured remote profiles and the active selection |
 | `dccmcp gateway set pcA` / `dccmcp gateway set local` | Switch active gateway profile |
@@ -86,7 +47,7 @@ and returns the installation result without probing a DCC or gateway.
 | `dccmcp gateway daemon restart` | Stop the pidfile-tracked daemon, then start it again with the same persistent default |
 | `dccmcp gateway daemon stop` | Stop the pidfile-tracked local daemon |
 | `dccmcp gateway daemon status` | Explicit local daemon lifecycle check with registry dir, PID file, health URL, and CLI version |
-| `dccmcp list --pretty` (or `python scripts/dcc_gateway.py --pretty list`) | Human-readable JSON |
+| `dccmcp list --pretty` | Human-readable JSON |
 
 ## Capability workflow
 
@@ -292,9 +253,6 @@ that flag, run `reload-skills`, then use `load-skill` if needed.
 dccmcp list
 dccmcp health
 
-# Python fallback (when CLI is unavailable)
-python scripts/dcc_gateway.py health
-python scripts/dcc_gateway.py list
 ```
 
 ## Example: search
@@ -303,8 +261,6 @@ python scripts/dcc_gateway.py list
 # CLI (primary)
 dccmcp search --query "create sphere" --dcc-type maya --limit 10
 
-# Python fallback
-python scripts/dcc_gateway.py search --query sphere --dcc-type maya --limit 10
 ```
 
 ## Example: describe
@@ -313,8 +269,6 @@ python scripts/dcc_gateway.py search --query sphere --dcc-type maya --limit 10
 # CLI (primary)
 dccmcp describe maya.a1b2c3d4.maya_primitives__create_sphere
 
-# Python fallback
-python scripts/dcc_gateway.py describe maya.a1b2c3d4.maya_primitives__create_sphere
 ```
 
 ## Example: call
@@ -326,9 +280,6 @@ dccmcp call maya.a1b2c3d4.maya_primitives__create_sphere \
   --agent-session-id task-42 \
   --json '{"radius":2.0}'
 
-# Python fallback
-python scripts/dcc_gateway.py call maya.a1b2c3d4.maya_primitives__create_sphere \
-  --json '{"radius":2.0}'
 ```
 
 ## Slug rules
@@ -342,7 +293,7 @@ python scripts/dcc_gateway.py call maya.a1b2c3d4.maya_primitives__create_sphere 
 
 | Symptom | Action |
 |---------|--------|
-| CLI not found | Ask user permission, then run `vx python scripts/dcc_gateway.py --ensure-cli list`; it verifies the official manifest and SHA-256 before install, and Python fallback runs if verification or download fails |
+| CLI not found | Follow the [official CLI setup](#cli-setup) after user approval |
 | Gateway health fails | Run `dccmcp doctor` and inspect the CLI JSON/stderr. Agent-control and endpoint/admin/update commands auto-ensure only loopback gateway targets. For remote profiles or `--base-url`, auto-start is not possible. Ask before installing adapters or launching GUI DCC apps |
 | `gateway_stats_recorded=false` | The call used compatibility direct MCP. If stats are required, repeat the workflow with `--require-gateway --agent-session-id <task-id>`; do not infer from the partial stats count |
 | `--agent-session-id` conflicts with `--meta-json` | Keep one exact task ID. `--agent-session-id` owns `_meta.agent_context.session_id`; UI Control's argument-level `session_id` is a different scoped UI session |

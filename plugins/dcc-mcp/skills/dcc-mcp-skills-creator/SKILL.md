@@ -78,13 +78,7 @@ installed and the result checks the gateway plus DCC/MCP inventory. Diagnose a
 failed health/inventory result with `dccmcp doctor`; do not reinstall the
 CLI, probe `import dcc_mcp_core`, or read server internals to infer readiness.
 
-Only a shell-level command-not-found result means the CLI is missing. Ask for
-consent; after explicit approval, immediately run the verified `dcc-mcp` helper
-`python scripts/check_cli.py --ensure-cli --pretty` from that Skill's directory.
-It installs the official CLI and rechecks health/inventory in the same attempt,
-without a second confirmation. Keep it current with `dccmcp update check`,
-then `dccmcp update apply`; apply stages the next CLI launch and does not
-replace a running server binary.
+If the CLI command is missing, follow the [official CLI installation](https://github.com/dcc-mcp/dcc-mcp-cli#install) after the user authorizes setup. Then rerun inventory.
 
 ## Quick Start
 
@@ -213,4 +207,4 @@ The validator checks:
 - **Version metadata**: `metadata.dcc-mcp.version` is accepted and projected
   to `SkillMetadata.version`; top-level `version` fails with an actionable
   migration hint
-- **Skill helper adoption**: `validate_skill_dir` emits `skill-helper-adoption` warnings when scripts import avoidable dependencies covered by `dcc_mcp_core.skills_helper`, such as `requests`, `httpx`, PyYAML, or local JSON/HTTP/file/path helper modules
+- **Skill helper adoption**: In a repository checkout, run the optional development lint when auditing imports and helper reuse.

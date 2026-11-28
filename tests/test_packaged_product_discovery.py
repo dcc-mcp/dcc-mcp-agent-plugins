@@ -98,6 +98,10 @@ class PackagedProductDiscoveryTests(unittest.TestCase):
             archives = list(skills.glob("dcc-mcp-[0-9]*.zip"))
             self.assertEqual(1, len(archives))
             with ZipFile(archives[0]) as archive:
+                for helper in ("check_cli.py", "dcc_gateway.py", "gateway_endpoint.py", "read_tutorial.py"):
+                    relative = f"scripts/{helper}"
+                    self.assertNotIn(f"dcc-mcp/{relative}", archive.namelist())
+                    self.assertFalse((npm / "skills" / "dcc-mcp" / relative).exists())
                 packaged = json.loads(
                     archive.read("dcc-mcp/references/PRODUCTS.json").decode("utf-8")
                 )

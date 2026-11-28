@@ -21,9 +21,7 @@ from the selected path, not absent everywhere. A cached path is not proof of a
 working installation. Unknown versions remain null.
 
 If missing, explain that the Skill is present but the CLI is needed for the
-requested workflow. After setup consent, use the existing SHA-verified helper:
-`python scripts/check_cli.py --ensure-cli --pretty`. Do not create another
-installer, use an unreviewed shell download, or reinstall after a health error.
+requested workflow. After setup consent, follow [official CLI setup](CLI_CHEATSHEET.md#cli-setup).
 An installed but failing CLI needs diagnosis, not an installation assumption.
 
 Before version queries or discovery, follow the safe-entry check in

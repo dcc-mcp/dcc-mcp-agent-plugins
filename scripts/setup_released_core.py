@@ -15,7 +15,7 @@ except ModuleNotFoundError:  # Imported as scripts.setup_released_core by unit t
 
 
 ROOT = Path(__file__).resolve().parent.parent
-GATEWAY = ROOT / "plugins" / "dcc-mcp" / "skills" / "dcc-mcp" / "scripts" / "dcc_gateway.py"
+GATEWAY = ROOT / "scripts" / "development" / "dcc_gateway.py"
 
 
 def resolve_release_commit(repository: str, tag: str) -> str:

@@ -5,12 +5,13 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "plugins/dcc-mcp/skills/dcc-mcp/scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts/development"
 sys.path.insert(0, str(SCRIPTS))
 import dcc_gateway
 
@@ -55,8 +56,12 @@ class GatewayReplayTests(unittest.TestCase):
                 communicate = subprocess.Popen.communicate
 
                 def bounded_communicate(process, **kwargs):
-                    """Shorten only this test's fake process deadline."""
-                    kwargs["timeout"] = 0.5
+                    """Start the timeout after the fake CLI records the edit."""
+                    if failure == "timeout":
+                        deadline = time.monotonic() + 8
+                        while not receipt.exists() and process.poll() is None and time.monotonic() < deadline:
+                            time.sleep(0.02)
+                        kwargs["timeout"] = 0.5
                     return communicate(process, **kwargs)
 
                 try:

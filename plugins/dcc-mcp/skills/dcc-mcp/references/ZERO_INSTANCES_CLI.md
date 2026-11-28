@@ -6,7 +6,7 @@ only runtime-registration evidence. It does not prove that the application is
 unsupported, uninstalled, impossible to bootstrap from a project, or
 incompatible because of a version string or custom fork.
 
-- `dccmcp health` (or `python scripts/dcc_gateway.py health`) succeeds,
+- `dccmcp health` succeeds,
 - `dccmcp list` returns `"total": 0` for local inventory, or
   `dccmcp list --gateway <name>` returns `"total": 0` for a remote profile, and
 - the user has explicitly approved setup guidance.
@@ -277,18 +277,6 @@ package when unfamiliar, then installing it with
 5. Search for the requested capability.
 6. Call only the returned instance-qualified slug, then verify the real-host
    effect through an authoritative typed readback.
-
-```bash
-python scripts/dcc_gateway.py install --dcc-type maya
-python scripts/dcc_gateway.py install --dcc-type blender
-```
-
-The Python fallback can install the CLI if needed only after user consent (pass
-`--ensure-cli`). It accepts the fixed official release manifest, validates the
-version and asset URL, verifies SHA-256, and only then delegates to
-`dccmcp install`. Verification failure preserves any existing CLI and
-falls back to the supported Python REST operations; adapter installation itself
-still requires the CLI.
 
 ---
 
