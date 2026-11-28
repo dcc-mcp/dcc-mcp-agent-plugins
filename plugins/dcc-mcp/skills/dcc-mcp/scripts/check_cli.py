@@ -11,8 +11,7 @@ import subprocess
 from typing import Any
 
 import dcc_gateway
-
-DEFAULT_BASE_URL = "http://127.0.0.1:9765"
+from gateway_endpoint import resolve_gateway_url
 
 
 def _run_json(argv: list[str]) -> tuple[bool, dict[str, Any]]:
@@ -47,12 +46,11 @@ def probe(
     install_dir: str | None = None,
 ) -> dict[str, Any]:
     """Return CLI availability and inventory, with opt-in verified install."""
-    resolved = shutil.which(cli)
-    url = base_url or os.environ.get("DCC_MCP_BASE_URL") or DEFAULT_BASE_URL
     try:
-        url = dcc_gateway.validate_gateway_url(url)
+        url = resolve_gateway_url(base_url)
     except ValueError as exc:
         return {"success": False, "error": "invalid-gateway-url", "detail": str(exc)}
+    resolved = shutil.which(cli)
     result: dict[str, Any] = {
         "cli": cli,
         "cli_path": resolved,
@@ -125,7 +123,7 @@ def main() -> int:
         description="Probe dccmcp and gateway inventory with optional verified installation"
     )
     parser.add_argument("--cli", default="dccmcp")
-    parser.add_argument("--base-url", default=os.environ.get("DCC_MCP_BASE_URL") or DEFAULT_BASE_URL)
+    parser.add_argument("--base-url", help="Explicitly selected gateway origin; remote gateways require HTTPS")
     parser.add_argument(
         "--ensure-cli",
         action="store_true",
@@ -142,7 +140,7 @@ def main() -> int:
         install_dir=args.install_dir,
     )
     print(json.dumps(payload, indent=2 if args.pretty else None, sort_keys=args.pretty))
-    return 0
+    return 1 if payload.get("error") == "invalid-gateway-url" else 0
 
 
 if __name__ == "__main__":

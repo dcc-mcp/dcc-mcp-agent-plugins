@@ -53,6 +53,19 @@ class GatewayEndpointTests(unittest.TestCase):
             'https://studio.example:443',
         )
 
+    def test_probe_entrypoint_preserves_endpoint_provenance(self):
+        with patch.dict('os.environ', {'DCC_MCP_BASE_URL': 'https://studio.example'}), \
+                patch.object(check_cli.shutil, 'which', return_value='dccmcp') as which, \
+                patch.object(check_cli, '_run_json', return_value=(True, {})) as run, \
+                patch('builtins.print'):
+            with patch.object(sys, 'argv', ['check_cli.py', '--ensure-cli']):
+                self.assertEqual(check_cli.main(), 1)
+            which.assert_not_called()
+            run.assert_not_called()
+            with patch.object(sys, 'argv', ['check_cli.py', '--base-url', 'https://approved.example']):
+                self.assertEqual(check_cli.main(), 0)
+            self.assertEqual(run.call_args.args[0], ['dccmcp', '--base-url', 'https://approved.example', 'list'])
+
     def test_loopback_environment_gateway_remains_supported(self):
         self.assertEqual(
             resolve_gateway_url(None, environment={'DCC_MCP_BASE_URL': 'http://localhost:9765'}),
