@@ -523,16 +523,10 @@ Read after a failed operation or when reviewing reusable friction; never replay 
 
 ## Updates and Marketplace Maintenance
 
-Use the standalone CLI release manifest for CLI updates and the Core release manifest for Server updates. The CLI verifies the download's SHA-256 before staging and again before replacement. Update a running server in its own environment. The updater quarantines unsigned legacy staging. The Admin Instances panel only checks versions because the gateway cannot prove an installation root. See the CLI cheatsheet for platform manifests and the verified `dcc-cua` sibling contract.
-
-For standalone versions before 0.23.2 on any platform, run the [verified installer](references/CLI_CHEATSHEET.md#cli-setup) in the existing CLI directory. On Linux, 0.23.0 or 0.23.1 can lose execute permission or repeatedly restart during a self-update. For standalone CLI 0.23.2 and later, use:
-
-```bash
-dccmcp update check
-dccmcp update
-```
-
-The next operational launch applies the update and resumes the requested command. Use the owning package manager for Homebrew and Python installations. The server and the external `dcc-cua` runtime have separate releases.
+Check the installed CLI and Server versions before reporting available upgrades.
+For an explicitly requested CLI upgrade, use the documented procedure for its
+installation method. See [CLI setup](references/CLI_CHEATSHEET.md#cli-setup).
+Use the Server and DCC-CUA release channels for those components.
 
 For marketplace Skills, search first when the exact package ID is not known:
 

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -62,9 +61,9 @@ def probe(
     }
     if resolved is None and ensure_cli:
         default_install_dir = Path.home() / ".local" / "bin"
-        resolved_install_dir = install_dir or os.environ.get("DCC_MCP_INSTALL_DIR") or str(default_install_dir)
+        resolved_install_dir = Path(install_dir) if install_dir is not None else default_install_dir
         ok, message, download_url = dcc_gateway.install_cli(
-            install_dir=Path(resolved_install_dir),
+            install_dir=resolved_install_dir,
         )
         result["install_attempted"] = True
         result["install_ok"] = ok
@@ -129,7 +128,7 @@ def main() -> int:
         action="store_true",
         help="After explicit user consent, install from the verified official release manifest",
     )
-    parser.add_argument("--install-dir", default=os.environ.get("DCC_MCP_INSTALL_DIR"))
+    parser.add_argument("--install-dir", help="Explicit destination for an approved CLI installation")
     parser.add_argument("--pretty", action="store_true")
     args = parser.parse_args()
 

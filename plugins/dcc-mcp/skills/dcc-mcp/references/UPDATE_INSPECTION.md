@@ -45,7 +45,7 @@ dccmcp --output json update inspect --offline
 - The executing CLI version identifies the selected binary, not every copy on
   PATH and not the version of a running gateway or DCC adapter.
 - A package manager's installed version is a receipt. It can differ from the
-  binary after self-update; preserve the source and the discrepancy.
+  binary when another installation takes precedence on PATH. Record both sources.
 - Bundled Core identifies the code shipped in the selected build. An adapter's
   declared minimum Core requirement is not its bundled or loaded Core version.
 - A runtime version requires evidence from that concrete running process.

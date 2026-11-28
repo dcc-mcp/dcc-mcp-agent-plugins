@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,9 +29,7 @@ class AppPathCacheTests(unittest.TestCase):
             cache = Path(directory) / "cache.json"
             executable = Path(directory) / "obs.exe"
             executable.write_text("placeholder", encoding="utf-8")
-            old = os.environ.get(module.CACHE_ENV)
-            os.environ[module.CACHE_ENV] = str(cache)
-            try:
+            with patch.object(module, "cache_path", return_value=cache):
                 entry = module.set_path("obs", str(executable))
                 self.assertEqual(str(executable.resolve()), entry["path"])
                 self.assertFalse(module.get_path("obs")["stale"])
@@ -39,19 +37,12 @@ class AppPathCacheTests(unittest.TestCase):
                 self.assertIn(str(executable.resolve()), prompt)
                 self.assertIn("明确回复", prompt)
                 self.assertNotIn("启动", json.loads(cache.read_text(encoding="utf-8"))["entries"]["obs"])
-            finally:
-                if old is None:
-                    os.environ.pop(module.CACHE_ENV, None)
-                else:
-                    os.environ[module.CACHE_ENV] = old
 
     def test_stale_and_relative_paths_are_guided_without_execution(self) -> None:
         module = load_module()
         with TemporaryDirectory() as directory:
             cache = Path(directory) / "cache.json"
-            old = os.environ.get(module.CACHE_ENV)
-            os.environ[module.CACHE_ENV] = str(cache)
-            try:
+            with patch.object(module, "cache_path", return_value=cache):
                 with self.assertRaises(ValueError):
                     module.set_path("obs", "obs.exe")
                 module.set_path("obs", str(Path(directory) / "removed.exe"))
@@ -64,19 +55,12 @@ class AppPathCacheTests(unittest.TestCase):
                 self.assertIn("已不存在", prompt)
                 self.assertIn("新的软件绝对路径", prompt)
                 self.assertIn("dccmcp install --dcc-type obs", prompt)
-            finally:
-                if old is None:
-                    os.environ.pop(module.CACHE_ENV, None)
-                else:
-                    os.environ[module.CACHE_ENV] = old
 
     def test_missing_path_asks_before_host_install_or_launch(self) -> None:
         module = load_module()
         with TemporaryDirectory() as directory:
             cache = Path(directory) / "cache.json"
-            old = os.environ.get(module.CACHE_ENV)
-            os.environ[module.CACHE_ENV] = str(cache)
-            try:
+            with patch.object(module, "cache_path", return_value=cache):
                 prompt = module.launch_prompt(
                     "blender",
                     "Blender",
@@ -88,32 +72,40 @@ class AppPathCacheTests(unittest.TestCase):
                 self.assertIn("下载、安装和启动都需要你的明确确认", prompt)
                 self.assertIn("https://www.blender.org/download/", prompt)
                 self.assertNotIn("启动 Blender", prompt)
-            finally:
-                if old is None:
-                    os.environ.pop(module.CACHE_ENV, None)
-                else:
-                    os.environ[module.CACHE_ENV] = old
 
     def test_host_install_url_must_be_https(self) -> None:
         module = load_module()
         with self.assertRaises(ValueError):
             module.launch_prompt("obs", "OBS Studio", host_install_url="http://example.test")
 
+    def test_network_and_device_paths_are_rejected_before_filesystem_lookup(self) -> None:
+        module = load_module()
+        for value in (r"\\server\share\obs.exe", "//server/share/obs.exe",
+                      r"\\?\C:\obs.exe", "https://example.test/obs.exe"):
+            with self.subTest(value=value), patch.object(module.Path, "resolve") as resolve:
+                with self.assertRaises(ValueError):
+                    module.set_path("obs", value)
+                resolve.assert_not_called()
+
+    def test_legacy_network_entry_is_stale_without_probing_the_share(self) -> None:
+        module = load_module()
+        with TemporaryDirectory() as directory:
+            cache = Path(directory) / "cache.json"
+            cache.write_text(json.dumps({"schema_version": 1, "entries": {
+                "obs": {"path": r"\\server\share\obs.exe"}
+            }}), encoding="utf-8")
+            with patch.object(module, "_path_exists") as exists:
+                self.assertTrue(module.get_path("obs", cache=cache)["stale"])
+                exists.assert_not_called()
+
     def test_malformed_cache_fails_closed(self) -> None:
         module = load_module()
         with TemporaryDirectory() as directory:
             cache = Path(directory) / "cache.json"
             cache.write_text('{"schema_version": 99, "entries": {}}', encoding="utf-8")
-            old = os.environ.get(module.CACHE_ENV)
-            os.environ[module.CACHE_ENV] = str(cache)
-            try:
+            with patch.object(module, "cache_path", return_value=cache):
                 with self.assertRaises(ValueError):
                     module.get_path("obs")
-            finally:
-                if old is None:
-                    os.environ.pop(module.CACHE_ENV, None)
-                else:
-                    os.environ[module.CACHE_ENV] = old
 
 
 if __name__ == "__main__":
