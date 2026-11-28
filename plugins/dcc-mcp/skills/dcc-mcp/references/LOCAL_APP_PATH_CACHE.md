@@ -7,7 +7,10 @@ automatically starts a process.
 
 The cache file is `%LOCALAPPDATA%\\dcc-mcp\\app-paths.json` on Windows and
 `$XDG_STATE_HOME/dcc-mcp/app-paths.json` (or `~/.local/state/...`) elsewhere.
-Set `DCC_MCP_APP_PATH_CACHE` to use another location.
+To reuse a cache from a custom state directory, pass its absolute local path
+with `--cache-file` before the subcommand. The default is under the user home
+directory in `AppData/Local` on Windows and `.local/state` on other platforms.
+Supply literal paths. Network share and device paths are rejected.
 
 ```bash
 python scripts/app_path_cache.py set --product obs --path "C:\\Program Files\\obs-studio\\bin\\64bit\\obs64.exe"

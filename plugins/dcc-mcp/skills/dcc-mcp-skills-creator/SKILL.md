@@ -121,16 +121,10 @@ direct result. Adapter/DCC code is never imported or executed by this probe.
 
 ## Skill Directory Structure
 
-```
-my-skill/
-|-- SKILL.md              # Required: metadata frontmatter + instructions
-|-- tools.yaml            # Required when metadata.dcc-mcp.tools points here
-|-- scripts/              # Optional: tool implementation scripts
-|   `-- create_locator.py
-`-- references/           # Optional: recipes, examples, and long-form docs
-    |-- RECIPES.md
-    `-- NOTES.md
-```
+- Put the required metadata and instructions in `SKILL.md`.
+- Put tool declarations in `tools.yaml` when the metadata points there.
+- Put tool implementations in the optional scripts directory and longer
+  examples in the optional references directory.
 
 ## Current Tool Contract
 
@@ -141,15 +135,7 @@ Read before changing tool schemas, dispatch affinity, async execution, or UI too
 1. Decide whether the skill is infrastructure, domain, thin-harness, or example.
 2. Give the skill a kebab-case name and each local tool a snake_case name.
 3. Keep host API calls inside scripts, with lazy imports so discovery works without the host running.
-4. Import same-directory helper modules directly; in-process runners expose the executing script's directory only for the call, so scripts must not mutate `sys.path` for sibling imports. In particular, do not repeat the legacy pattern shown in [houdini#157](https://github.com/dcc-mcp/dcc-mcp-houdini/pull/157/changes#diff-20f6c4a5b206da54475e771ac54351c25975cbcb533595f074c7f26d07ad09a2R11-R13):
-
-   ```python
-   script_dir = str(Path(__file__).resolve().parent)
-   if script_dir not in sys.path:
-       sys.path.insert(0, script_dir)
-   ```
-
-   That mutates process-global import state and leaks across skills. Script-directory lifetime is runtime ownership; use a direct sibling import and let the executor scope resolution to the current call.
+4. Import same-directory helper modules directly; in-process runners expose the executing script's directory only for the call, so scripts must not mutate `sys.path` for sibling imports.
 5. Import dependency-light runtime helpers from `dcc_mcp_core.skills_helper` first: JSON/YAML codecs, bounded HTTP helpers, safe file/path helpers, validation, cancellation checks, and result helpers.
 6. Declare `metadata.dcc-mcp.depends` for prerequisite skills, then declare `execution`, `affinity`, `timeout_hint_secs`, schemas, annotations, and failure recovery chains in `tools.yaml`. Do not rely on runtime Python introspection for missing schemas. For high-frequency tools, add `call_examples` so agents can copy argument payloads without trial-and-error.
 7. Put long examples, recipes, and host-specific notes under `references/`.
@@ -166,7 +152,7 @@ validation are complete. Keep one stable `session_id` in call metadata, then
 query the narrowest useful slice:
 
 ```bash
-dccmcp stats --range 24h --dcc-type <dcc> --session-id <session-id>
+dccmcp stats --range 24h --dcc-type "$DCC_TYPE" --session-id "$DCC_SESSION_ID"
 ```
 
 Get the `review_skill_improvement` prompt from this skill and supply the stats

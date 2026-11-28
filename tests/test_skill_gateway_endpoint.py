@@ -72,6 +72,18 @@ class GatewayEndpointTests(unittest.TestCase):
             'http://localhost:9765',
         )
 
+    def test_probe_installs_in_default_or_explicit_directory(self):
+        with patch.dict('os.environ', {'DCC_MCP_INSTALL_DIR': 'inherited'}, clear=True), \
+                patch.object(check_cli.shutil, 'which', return_value=None), \
+                patch.object(check_cli.Path, 'home', return_value=Path('test-home')), \
+                patch.object(dcc_gateway, 'install_cli', return_value=(False, 'unavailable', None)) as install, \
+                patch.object(dcc_gateway, 'python_fallback', return_value={}):
+            check_cli.probe(ensure_cli=True)
+            install.assert_called_once_with(install_dir=Path('test-home', '.local', 'bin'))
+            install.reset_mock()
+            check_cli.probe(ensure_cli=True, install_dir='selected')
+            install.assert_called_once_with(install_dir=Path('selected'))
+
     def test_rest_redirect_does_not_reach_destination(self):
         seen = []
 
