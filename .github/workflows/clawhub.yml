@@ -20,7 +20,6 @@ jobs:
           import re
           from io import BytesIO
           from urllib.error import HTTPError
-          from urllib.parse import quote
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           from zipfile import ZipFile
 
@@ -55,8 +54,7 @@ jobs:
                   "checks": {name: label(checks.get(name)) for name in ("clawscan", "trufflehog", "skillspector")},
                   "retrying": status.get("retrying") is True,
               }))
-          name = quote("@loonghao/dcc-mcp", safe="")
-          archive_url = f"https://clawhub.ai/api/v1/skills/-/scan/download/{name}?version=0.19.127&kind=skill"
+          archive_url = "https://clawhub.ai/api/v1/skills/-/scan/download/dcc-mcp?version=0.19.127&kind=skill&ownerHandle=loonghao"
           request = Request(archive_url, headers={"Authorization": f"Bearer {token}"})
           try:
               with build_opener(RejectRedirects()).open(request, timeout=30) as response:
