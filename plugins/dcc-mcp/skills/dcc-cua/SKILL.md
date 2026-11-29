@@ -9,7 +9,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform routing contract. The current DCC-CUA host is independently released and reached through the official dccmcp CUA forwarding contract; exact platform capabilities remain runtime-discovered.
-    version: "0.19.135"
+    version: "0.19.136"
     search-hint: "default general dcc-cua DCC CUA dcc cua our dcc-cua our dcc cua 我们的 dcc-cua 我们的 dcc cua browser form independent background complex dependent workflow existing live process window document arbitrary continuing application project-owned UI control browser DOM exact PID HWND computer use automation task-jsonl mcp-server terminal_task response_projection same process scene instance continuation registry zero"
     tags: "dcc-cua, dcc-ui-control, ui-control, browser-dom, exact-window, computer-use, infrastructure"
   openclaw:

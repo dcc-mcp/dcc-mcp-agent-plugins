@@ -14,7 +14,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform Windows/macOS/Linux. Requires the independently installed official dccmcp CLI on PATH. Use --require-gateway and --agent-session-id when gateway stats are required.
-    version: "0.19.135"
+    version: "0.19.136"
     search-hint: "DCC-MCP typed tool discovery create edit inspect simulate animate render composite export automate 操作 控制 创建 编辑 检查 动画 渲染 合成 导出; released products: 3dsmax Autodesk 3ds Max 3ds Max aftereffects Adobe After Effects After Effects blender godot Godot Engine houdini SideFX Houdini katana Foundry Katana maya Autodesk Maya mobu Autodesk MotionBuilder MotionBuilder nuke Foundry Nuke openusd Universal Scene Description photoshop Adobe Photoshop premiere Adobe Premiere Pro Premiere Pro Adobe Premiere renderdoc shotgrid Autodesk Flow Production Tracking Flow Production Tracking substance3d_designer Adobe Substance 3D Designer Substance 3D Designer Substance Designer substance3d_painter Adobe Substance 3D Painter Substance 3D Painter Substance Painter unreal Unreal Engine UE4 UE5 虚幻引擎 UE zbrush obs OBS Studio OBS 录屏 OBS录屏 OBS 录制 OBS录制 liquigen Liquid Gen office-suite Microsoft Office Microsoft Excel Microsoft Word Microsoft Outlook 表格 电子表格 做表 spreadsheet Excel Word Outlook; application UI route: DCC-CUA dcc cua ui-control browser UI bounded list_apps list_windows launch_app discovery then exact PID HWND fresh observation latest snapshot post-action readback no generic Computer Use; local application path cache cached executable path ask before launch guide a new path"
     tags: "dcc, dcc-mcp, typed-tools, dcc-cua, ui-control, 3dsmax, aftereffects, blender, godot, houdini, katana, maya, mobu, nuke, openusd, photoshop, premiere, renderdoc, shotgrid, substance3d_designer, substance3d_painter, unreal, zbrush, obs, liquigen, office-suite"
   openclaw:
@@ -273,9 +273,11 @@ different DCC application.
 
 ## Agent Path vs IDE Path
 
-DCC-MCP supports two integration paths. `dccmcp` is the default for every
-shell-capable agent. Native MCP remains the fallback for MCP-only IDE clients
-or when the user explicitly chooses that integration.
+`dccmcp` is the default for shell-capable agents. Use native MCP for MCP-only
+IDE clients or when the user chooses that integration. HTTP integrations can
+use the gateway's `/v1/openapi.json` contract and call `/v1/search`,
+`/v1/describe`, `/v1/load_skill`, and `/v1/call` directly. The three entry
+points use the same gateway capability catalog and execution service.
 
 | Dimension | **Agent path** (this skill) | **IDE path** (native MCP) |
 |-----------|----------------------------|---------------------------|
@@ -284,7 +286,14 @@ or when the user explicitly chooses that integration.
 | **Discovery surface** | `search` → returned `next_step` via CLI | Gateway MCP tools: `search`, `describe`, `load_skill`, `call` |
 | **Setup** | Install this skill and keep the official `dccmcp` on `PATH`; installation/download requires user consent | Add gateway URL to IDE MCP settings (see repo `docs/guide/*`) |
 | **When to choose** | Default whenever the agent can run shell commands | The client cannot run shell commands or the user explicitly requests native MCP |
-| **Resources / prompts** | Not covered here; use REST `/v1/context` or IDE MCP if needed | `resources/read`, `prompts/get`, SSE subscribe via MCP |
+| **Resources / prompts** | Use REST `/v1/context` | `resources/read` and `prompts/get` |
+
+On a gateway that supports MCP `2026-07-28`, modern clients start with
+`server/discover` and legacy clients continue with `initialize`. For Skills
+over MCP and Tasks, discover the extensions on the selected DCC endpoint
+using its advertised `mcp_url` or the gateway's `/mcp/{instance_id}` route.
+Use Tasks when the client and endpoint both declare the extension. See the
+[Core migration guide](https://github.com/dcc-mcp/dcc-mcp-core/blob/main/docs/guide/mcp-2026-07-28-migration.md).
 
 **Decision rules for agents loading this skill:**
 
