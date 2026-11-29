@@ -8,6 +8,9 @@ Blender fixture. The [source manifest](backpack-modeling/source.json) pins the
 exact DCC-CUA commit and file hashes. Run the bundled files directly from the
 skill installation.
 
+For a hand-built demonstration, use the [native UI plan and workflow index](backpack-modeling/references/native-ui.md).
+Observe the current modeling context, group known toolbar actions and shortcuts into a bounded CUA plan, and verify each geometry milestone in the application. The installed index compiler takes reviewed operation notes from multiple DCCs and writes a separate version- and mode-scoped knowledge root for each profile.
+
 From a writable workspace, use Python 3.10 or newer and replace the example
 script path with the installed path. Choose a new output directory.
 

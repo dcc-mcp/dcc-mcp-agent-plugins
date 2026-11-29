@@ -1,15 +1,17 @@
 {
   "repository": "https://github.com/dcc-mcp/dcc-cua.git",
-  "commit": "4e676cb1c606fe680f769f6f3fb262eec7afc5f6",
+  "commit": "6ec7d0471e9f2a723748090f7d294346c2066b77",
   "skill_path": "plugins/dcc-cua-computer-use/skills/dcc-backpack-modeling",
   "sha256": {
     "LICENSE": "b497f43f3f2affae408c4926dfcef62b5725e231a2976f2f24ee4aa3f2e152a7",
     "references/hard-surface.md": "142fe2862b9b08c259493035ece96f42c571765556426ec2d02fc953d7ceae9b",
+    "references/native-ui.md": "fb2e5402b434ca6576fdfd7ab5cef2e6373e87f990ea814c7cc3bf7fff762031",
     "references/rebuild.md": "bd4b593ccca4b438502aeb20073e7177020e2ff6b8f7ecb501096a5147431515",
     "scripts/blender_geometry.py": "44a9a7e951e4dcfe3759cf06167de264ed54a295c89d43ddfd6bf7d5e0d7c744",
     "scripts/blender_shapes.py": "15ca114ed38a93e4c5880b50e3ea9d9f207fc6792664f06f36b94fa91270d81d",
     "scripts/blender_sleeve_comparison.py": "775de4db0afe707d3a351eee1c2259959e5f648e3ba8946a545a6a54d503cc26",
     "scripts/blender_verify.py": "5aea16c6c4f710cc7b7f346e8ee14a76e573ab4a85cd691a19acaf9426c6aff4",
+    "scripts/index_workflows.py": "d4118937db0bee45bfa410e55fab65b82bbf66bc2cc4ad6cc7218f4a23548c38",
     "scripts/max_steps.py": "9466626d34795bce0cbebb33d756ec4e7c0bfc99295eb40b21fa71c77c4f4121",
     "scripts/max_verify.py": "66beb16b8039d5d9a684844bcbaa26e8bf131d555312775d3f5bb44ba9e7aa5e",
     "scripts/maya_steps.py": "65f290443d5c963f048c0030f86b2ec6c65a370bbda4e27f73aac2638107765f",
