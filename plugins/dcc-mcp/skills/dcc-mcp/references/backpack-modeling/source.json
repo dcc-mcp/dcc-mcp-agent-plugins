@@ -1,10 +1,10 @@
 {
   "repository": "https://github.com/dcc-mcp/dcc-cua.git",
-  "commit": "ed863c678d8d9c81544ef84ec4da8cb3b1ecfceb",
+  "commit": "fcfecd60e1056a1cc4900082f3c9abc9984ac7d7",
   "skill_path": "plugins/dcc-cua-computer-use/skills/dcc-backpack-modeling",
   "sha256": {
     "LICENSE": "b497f43f3f2affae408c4926dfcef62b5725e231a2976f2f24ee4aa3f2e152a7",
-    "references/rebuild.md": "468c2d3f9862e3a3e53f039b4eb042ffd222d716b445acdc235d720d8b16f471",
+    "references/rebuild.md": "48dba7e9bd685ce5a294543ee274074ca176ae59dca0577e940704a4c860ec20",
     "scripts/blender_geometry.py": "44a9a7e951e4dcfe3759cf06167de264ed54a295c89d43ddfd6bf7d5e0d7c744",
     "scripts/blender_shapes.py": "21c477b3099828b2baa2d6ffe3b4386ff49cc81f3956dfa26ef18926da027626",
     "scripts/blender_verify.py": "ed5c3c40f9e8001c5237db0fea4a4ce1aad92626ba9c418395011c0552b737bc",
@@ -13,8 +13,8 @@
     "scripts/maya_steps.py": "edbc78ac7304e8ba2871212d5aa6f10ccd71f8bfcbb2c7e852cbe55dbfab925b",
     "scripts/maya_verify.py": "c5eba90b6486d709657c8efb0cde3aa6343313e76b2790d570e9b4f8b251761f",
     "scripts/recipe.json": "f17ed2c2516dd4be6b47e99fcb9ba9566e0c9ff65db8a39ee34417051cbd9718",
-    "scripts/run.py": "8c13cdaa8fe4c7354a3c50b024e5e51f68b046f502a750292cb518b6276b4148",
-    "scripts/worker.py": "4e40175a3067fc1c99c4ff23fef372d4d23df99e02da082c83475b6482a79c9d",
+    "scripts/run.py": "ed0031caced5f8b9c114c9c02109ff3f1533be6de89d287db98ebe6aeff817e8",
+    "scripts/worker.py": "5af9a8d21e7575102c01270403cdcf7825b66e5c0681ac4d9dbdadf808bab870",
     "scripts/workflow.py": "092f20a37b819378a00a6760a3b786ca5c1d84934dbb70ba63d171af0fa25876"
   }
 }
