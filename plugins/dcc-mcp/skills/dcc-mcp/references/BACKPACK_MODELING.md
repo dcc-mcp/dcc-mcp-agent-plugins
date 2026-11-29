@@ -21,6 +21,13 @@ For Maya, use `maya` with `mayapy`. For 3ds Max on Windows, use `max` with
 Follow the bundled host-specific instructions and check the saved
 scene and its independent reopen receipt before reporting completion.
 
+Run the hard-surface guide's commands from the bundled recipe directory so
+its `scripts/` paths resolve in this installation.
+
+```bash
+cd "/path/to/installed/dcc-mcp/references/backpack-modeling"
+```
+
 For a recorded application UI run, follow the project-owned
 [cua-cli skill](https://github.com/dcc-mcp/dcc-cua/tree/main/skills/cua-cli).
 Keep one authorized exact-window task for delivery and confirm the result with

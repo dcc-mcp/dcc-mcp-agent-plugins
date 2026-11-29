@@ -331,7 +331,10 @@ snapshot against the pinned Git commit. Releases also require the pin on
 DCC-CUA `main`.
 
 The updater stages every upstream file and restores the previous bundle when
-a handled update failure occurs. The replacement uses two directory renames,
+a handled update failure occurs. If restoration also fails, it retains the
+previous bundle in the reported recovery directory. Restore that `previous`
+directory to the bundle path before removing the recovery directory.
+The replacement uses two directory renames,
 so process termination can leave the checkout inconsistent. If files were
 edited outside the updater or a checkout was left inconsistent, restore the
 bundle with

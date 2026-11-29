@@ -7,9 +7,10 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
+from shutil import rmtree
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, mkdtemp
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -90,13 +91,15 @@ def verify(actual: dict[str, bytes], expected: dict[str, bytes]) -> None:
 
 def replace_bundle(expected: dict[str, bytes]) -> None:
     """Stage a complete snapshot and restore the previous bundle on handled failures."""
-    with TemporaryDirectory(prefix="dcc-backpack-stage-", dir=BUNDLE.parent) as directory:
-        staged = Path(directory) / "snapshot"
+    directory = Path(mkdtemp(prefix="dcc-backpack-stage-", dir=BUNDLE.parent))
+    backup = directory / "previous"
+    installed = False
+    try:
+        staged = directory / "snapshot"
         for name, content in expected.items():
             destination = staged / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(content)
-        backup = Path(directory) / "previous"
         had_bundle = BUNDLE.exists()
         try:
             if had_bundle:
@@ -104,18 +107,23 @@ def replace_bundle(expected: dict[str, bytes]) -> None:
             staged.replace(BUNDLE)
             if local_files() != expected:
                 raise ValueError("new snapshot failed its post-write hash check")
+            installed = True
         except BaseException:
-            # A failed backup rename leaves the original bundle at BUNDLE.
-            if (backup.exists() or not had_bundle) and BUNDLE.exists():
-                for path in sorted(BUNDLE.rglob("*"), key=lambda item: len(item.parts), reverse=True):
-                    if path.is_dir():
-                        path.rmdir()
-                    else:
-                        path.unlink()
-                BUNDLE.rmdir()
-            if backup.exists():
-                backup.replace(BUNDLE)
+            try:
+                # A failed backup rename leaves the original bundle at BUNDLE.
+                if (backup.exists() or not had_bundle) and BUNDLE.exists():
+                    rmtree(BUNDLE)
+                if backup.exists():
+                    backup.replace(BUNDLE)
+            except BaseException as recovery_error:
+                raise OSError(
+                    f"Snapshot rollback failed; recovery directory retained at {directory}"
+                ) from recovery_error
             raise
+    finally:
+        # A failed restore must leave the last good copy available for recovery.
+        if installed or not backup.exists():
+            rmtree(directory)
 
 
 def main() -> int:
