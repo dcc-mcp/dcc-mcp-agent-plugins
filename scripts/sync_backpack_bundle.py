@@ -89,7 +89,7 @@ def verify(actual: dict[str, bytes], expected: dict[str, bytes]) -> None:
 
 
 def replace_bundle(expected: dict[str, bytes]) -> None:
-    """Write the complete snapshot and its manifest in one atomic swap."""
+    """Stage a complete snapshot and restore the previous bundle on handled failures."""
     with TemporaryDirectory(prefix="dcc-backpack-stage-", dir=BUNDLE.parent) as directory:
         staged = Path(directory) / "snapshot"
         for name, content in expected.items():
@@ -97,14 +97,16 @@ def replace_bundle(expected: dict[str, bytes]) -> None:
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(content)
         backup = Path(directory) / "previous"
-        if BUNDLE.exists():
-            BUNDLE.replace(backup)
+        had_bundle = BUNDLE.exists()
         try:
+            if had_bundle:
+                BUNDLE.replace(backup)
             staged.replace(BUNDLE)
-            if backup.exists() and local_files() != expected:
+            if local_files() != expected:
                 raise ValueError("new snapshot failed its post-write hash check")
         except BaseException:
-            if BUNDLE.exists():
+            # A failed backup rename leaves the original bundle at BUNDLE.
+            if (backup.exists() or not had_bundle) and BUNDLE.exists():
                 for path in sorted(BUNDLE.rglob("*"), key=lambda item: len(item.parts), reverse=True):
                     if path.is_dir():
                         path.rmdir()

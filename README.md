@@ -330,8 +330,9 @@ bump. `python scripts/sync_backpack_bundle.py --check` verifies the complete
 snapshot against the pinned Git commit. Releases also require the pin on
 DCC-CUA `main`.
 
-The updater stages every upstream file and swaps the whole bundle at once, so
-an interrupted run leaves the previous committed snapshot intact. If files were
+The updater stages every upstream file and restores the previous bundle when
+a handled update failure occurs. The replacement uses two directory renames,
+so process termination can leave the checkout inconsistent. If files were
 edited outside the updater or a checkout was left inconsistent, restore the
 bundle with
 `git restore plugins/dcc-mcp/skills/dcc-mcp/references/backpack-modeling` and
