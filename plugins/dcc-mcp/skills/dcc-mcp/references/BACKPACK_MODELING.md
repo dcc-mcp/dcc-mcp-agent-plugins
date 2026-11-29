@@ -1,10 +1,12 @@
 # Repeatable backpack modeling
 
 Rebuild the three showcase backpacks as editable geometry in Blender, Maya, or
-3ds Max. The installed `dcc-mcp` skill includes the batch runner, recipe, and
-[native verification guide](backpack-modeling/references/rebuild.md). The
-[source manifest](backpack-modeling/source.json) pins the exact DCC-CUA commit
-and file hashes. Run the bundled files directly from the skill installation.
+3ds Max. The installed `dcc-mcp` skill includes the batch runner, recipe,
+[native verification guide](backpack-modeling/references/rebuild.md), and
+[hard-surface A/B guide](backpack-modeling/references/hard-surface.md) with its
+Blender fixture. The [source manifest](backpack-modeling/source.json) pins the
+exact DCC-CUA commit and file hashes. Run the bundled files directly from the
+skill installation.
 
 From a writable workspace, use Python 3.10 or newer and replace the example
 script path with the installed path. Choose a new output directory.
