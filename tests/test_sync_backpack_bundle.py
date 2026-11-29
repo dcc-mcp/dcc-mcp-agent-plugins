@@ -25,6 +25,7 @@ class ReplaceBundleTests(unittest.TestCase):
     def test_replaces_the_complete_bundle(self) -> None:
         updater.replace_bundle(self.expected)
         self.assertEqual(updater.local_files(), self.expected)
+        self.assertEqual(list(self.bundle.parent.glob("dcc-backpack-stage-*")), [])
 
     def test_restores_original_after_backup_rename_is_interrupted(self) -> None:
         replace = Path.replace
@@ -93,3 +94,41 @@ class ReplaceBundleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "post-write"):
                 updater.replace_bundle(self.expected)
         self.assertFalse(self.bundle.exists())
+
+    def test_failed_restore_retains_and_reports_the_original_backup(self) -> None:
+        replace = Path.replace
+        for failure in (OSError("restore denied"), KeyboardInterrupt()):
+            with self.subTest(failure=type(failure).__name__):
+                def fail_restore(path: Path, target: Path) -> Path:
+                    if path.name == "previous":
+                        raise failure
+                    return replace(path, target)
+
+                with patch.object(Path, "replace", fail_restore):
+                    with patch.object(updater, "local_files", return_value={}):
+                        with self.assertRaisesRegex(OSError, "recovery directory retained") as error:
+                            updater.replace_bundle(self.expected)
+                backups = list(self.bundle.parent.glob("dcc-backpack-stage-*/previous"))
+                self.assertEqual(len(backups), 1)
+                backup = backups[0]
+                self.assertEqual((backup / "old.txt").read_bytes(), b"original")
+                self.assertIn(str(backup.parent), str(error.exception))
+                self.assertIs(error.exception.__cause__, failure)
+                backup.replace(self.bundle)
+                updater.rmtree(backup.parent)
+
+    def test_failed_replacement_cleanup_retains_the_original_backup(self) -> None:
+        rmtree = updater.rmtree
+
+        def fail_bundle_cleanup(path: Path) -> None:
+            if path == self.bundle:
+                raise OSError("replacement cleanup denied")
+            rmtree(path)
+
+        with patch.object(updater, "rmtree", fail_bundle_cleanup):
+            with patch.object(updater, "local_files", return_value={}):
+                with self.assertRaisesRegex(OSError, "recovery directory retained"):
+                    updater.replace_bundle(self.expected)
+        backups = list(self.bundle.parent.glob("dcc-backpack-stage-*/previous"))
+        self.assertEqual(len(backups), 1)
+        self.assertEqual((backups[0] / "old.txt").read_bytes(), b"original")
