@@ -322,6 +322,25 @@ Smithery, and Pages releases, with optional npm publication. A coordinated Core 
 separate Core pull request; each repository reviews and validates its own
 contract.
 
+The backpack scripts and guides bundled with `dcc-mcp` are maintained upstream
+in `dcc-mcp/dcc-cua`. To update the snapshot after an upstream change lands on
+`main`, run `python scripts/sync_backpack_bundle.py --update <commit-sha> --require-main` and
+commit the generated files and source manifest with the normal suite version
+bump. `python scripts/sync_backpack_bundle.py --check` verifies the complete
+snapshot against the pinned Git commit. Releases also require the pin on
+DCC-CUA `main`.
+
+The updater stages every upstream file and restores the previous bundle when
+a handled update failure occurs. The replacement uses two directory renames,
+so process termination can leave the checkout inconsistent. If files were
+edited outside the updater or a checkout was left inconsistent, restore the
+bundle with
+`git restore plugins/dcc-mcp/skills/dcc-mcp/references/backpack-modeling` and
+remove untracked files from that directory, then rerun the pinned `--update`
+command. For a mixed snapshot whose manifest names the desired commit, use
+`--update <commit-sha> --require-main --repair` to rewrite the exact snapshot
+without relying on the mixed files.
+
 [Publication gates](docs/publication-gates.md) check canonical manifest
 coverage and version increases against a trusted Git baseline. Its first-time
 activation and branch-protection requirements are documented separately from

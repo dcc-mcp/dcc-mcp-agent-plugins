@@ -14,7 +14,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform Windows/macOS/Linux. Requires the independently installed official dccmcp CLI on PATH. Use --require-gateway and --agent-session-id when gateway stats are required.
-    version: "0.19.127"
+    version: "0.19.128"
     search-hint: "DCC-MCP typed tool discovery create edit inspect simulate animate render composite export automate 操作 控制 创建 编辑 检查 动画 渲染 合成 导出; released products: 3dsmax Autodesk 3ds Max 3ds Max aftereffects Adobe After Effects After Effects blender godot Godot Engine houdini SideFX Houdini katana Foundry Katana maya Autodesk Maya mobu Autodesk MotionBuilder MotionBuilder nuke Foundry Nuke openusd Universal Scene Description photoshop Adobe Photoshop premiere Adobe Premiere Pro Premiere Pro Adobe Premiere renderdoc shotgrid Autodesk Flow Production Tracking Flow Production Tracking substance3d_designer Adobe Substance 3D Designer Substance 3D Designer Substance Designer substance3d_painter Adobe Substance 3D Painter Substance 3D Painter Substance Painter unreal Unreal Engine UE4 UE5 虚幻引擎 UE zbrush obs OBS Studio OBS 录屏 OBS录屏 OBS 录制 OBS录制 liquigen Liquid Gen office-suite Microsoft Office Microsoft Excel Microsoft Word Microsoft Outlook 表格 电子表格 做表 spreadsheet Excel Word Outlook; application UI route: DCC-CUA dcc cua ui-control browser UI bounded list_apps list_windows launch_app discovery then exact PID HWND fresh observation latest snapshot post-action readback no generic Computer Use; local application path cache cached executable path ask before launch guide a new path"
     tags: "dcc, dcc-mcp, typed-tools, dcc-cua, ui-control, 3dsmax, aftereffects, blender, godot, houdini, katana, maya, mobu, nuke, openusd, photoshop, premiere, renderdoc, shotgrid, substance3d_designer, substance3d_painter, unreal, zbrush, obs, liquigen, office-suite"
   openclaw:
@@ -142,6 +142,7 @@ Read only the reference needed for the selected task:
 | Remote profile, local/gateway routing, or gateway stats | [Gateway profiles](references/GATEWAY_PROFILES.md); stats require `--require-gateway --agent-session-id <task-id>` from the first call |
 | Read a YouTube/other video tutorial or reproduce its DCC technique | [Tutorial reading and native replay](references/TUTORIAL_REPLAY.md); use supplied timestamped captions or frames and validate a bounded native result |
 | Menus, dialogs, browser or other application UI | [UI workflows](references/UI_WORKFLOWS.md) and the bundled `dcc-cua` skill; keep its exact binding and interruption contract |
+| Rebuild the three showcase backpacks in Blender, Maya, or 3ds Max | [Bundled backpack modeling and batch scripts](references/BACKPACK_MODELING.md) |
 | DCC-MCP marketplace discovery, package installation or binary update | [Marketplace maintenance](references/MARKETPLACE_MAINTENANCE.md); catalog discovery needs no live instance |
 | Installing or probing an open-source application, including a portable build | [Host software deployment](references/HOST_SOFTWARE_DEPLOYMENT.md); software availability and adapter support are separate facts |
 | Recreating vector artwork through a native adapter or extension | [Native vector workflow](references/NATIVE_VECTOR_WORKFLOW.md); require real host creation, export and acceptance evidence |

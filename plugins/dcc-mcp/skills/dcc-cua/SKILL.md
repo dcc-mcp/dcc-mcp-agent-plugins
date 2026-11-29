@@ -9,7 +9,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform routing contract. The current DCC-CUA host is independently released and reached through the official dccmcp CUA forwarding contract; exact platform capabilities remain runtime-discovered.
-    version: "0.19.127"
+    version: "0.19.128"
     search-hint: "dcc-cua DCC CUA dcc cua our dcc-cua our dcc cua 我们的 dcc-cua 我们的 dcc cua project-owned UI control browser DOM exact PID HWND computer use automation"
     tags: "dcc-cua, dcc-ui-control, ui-control, browser-dom, exact-window, computer-use, infrastructure"
   openclaw:
@@ -134,6 +134,14 @@ invocation invalidates the current observation; honor `verification_required`
 and verify the popup or resulting application state with a fresh snapshot.
 
 ## Long-running tasks and batching
+
+For a repeatable Blender, Maya, or 3ds Max backpack build, use the `dcc-mcp`
+skill's bundled runner and
+[backpack modeling instructions](https://github.com/dcc-mcp/dcc-mcp-agent-plugins/blob/main/plugins/dcc-mcp/skills/dcc-mcp/references/BACKPACK_MODELING.md).
+The standalone DCC-CUA plugin exposes the original `dcc-backpack-modeling`
+skill and its own installed `scripts/run.py`.
+For a recorded UI run, use [cua-cli](https://github.com/dcc-mcp/dcc-cua/tree/main/skills/cua-cli)
+with the same exact-window binding and readback requirements.
 
 For long-running visual tasks or batching, read
 [continuity and evidence epochs](references/CONTINUITY.md). Use Host-held state
