@@ -52,6 +52,7 @@ jobs:
       - run: python scripts/setup_released_core.py --with-catalog-dependencies
       - run: python -m unittest discover -s tests -v
       - run: python scripts/validate_repository.py
+      - run: python scripts/sync_backpack_bundle.py --check
       - name: Validate universal Agent Skills installation
         env:
           DISABLE_TELEMETRY: "1"
@@ -68,6 +69,7 @@ jobs:
             test -f "$path/skills/dcc-mcp/SKILL.md"
             grep -q "虚幻引擎" "$path/skills/dcc-mcp/SKILL.md"
           done
+          python .agents/skills/dcc-mcp/references/backpack-modeling/scripts/run.py --help
       - name: Build the GEO catalog and site
         run: python scripts/build_geo_site.py --check
       - name: Stage and dry-run the npm package
@@ -80,7 +82,7 @@ jobs:
           version=$(python -c 'import json; print(json.load(open("plugins/dcc-mcp/.codex-plugin/plugin.json"))["version"])')
           archive="dist/dcc-mcp-agent-plugin-${version}.zip"
           git archive --format=zip --prefix=dcc-mcp/ --output="$archive" HEAD:plugins/dcc-mcp
-          python -c 'import sys, zipfile; archive=zipfile.ZipFile(sys.argv[1]); assert "虚幻引擎" in archive.read("dcc-mcp/skills/dcc-mcp/SKILL.md").decode("utf-8")' "$archive"
+          python -c 'import sys, zipfile; archive=zipfile.ZipFile(sys.argv[1]); assert "虚幻引擎" in archive.read("dcc-mcp/skills/dcc-mcp/SKILL.md").decode("utf-8"); assert "dcc-mcp/skills/dcc-mcp/references/backpack-modeling/scripts/run.py" in archive.namelist()' "$archive"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: agent-plugin-packages

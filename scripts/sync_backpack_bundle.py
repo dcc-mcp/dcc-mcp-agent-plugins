@@ -1,0 +1,119 @@
+"""Vendor the official DCC-CUA backpack recipe from an exact Git commit."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path, PurePosixPath
+import re
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+
+ROOT = Path(__file__).resolve().parent.parent
+BUNDLE = ROOT / "plugins/dcc-mcp/skills/dcc-mcp/references/backpack-modeling"
+REPOSITORY = "https://github.com/dcc-mcp/dcc-cua.git"
+SOURCE = "plugins/dcc-cua-computer-use/skills/dcc-backpack-modeling"
+MANIFEST = "source.json"
+COMMIT = re.compile(r"[0-9a-f]{40}")
+COMPONENT = re.compile(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*")
+REQUIRED = {"LICENSE", "scripts/run.py", "references/rebuild.md"}
+
+
+def git(repository: Path, *args: str) -> bytes:
+    return subprocess.check_output(["git", "-C", str(repository), *args])
+
+
+def source_files(commit: str, *, require_main: bool) -> dict[str, bytes]:
+    if not COMMIT.fullmatch(commit) or commit == "0" * 40:
+        raise ValueError("expected a full DCC-CUA commit SHA")
+    with TemporaryDirectory(prefix="dcc-backpack-source-") as directory:
+        checkout = Path(directory)
+        git(checkout, "init", "--quiet")
+        if require_main:
+            git(checkout, "fetch", "--quiet", "--no-tags", REPOSITORY, "refs/heads/main")
+        else:
+            git(checkout, "fetch", "--quiet", "--no-tags", "--depth=1", REPOSITORY, commit)
+            if git(checkout, "rev-parse", "FETCH_HEAD^{commit}").decode().strip() != commit:
+                raise ValueError("fetched a different DCC-CUA commit")
+        if require_main and subprocess.run(
+            ["git", "-C", str(checkout), "merge-base", "--is-ancestor", commit, "FETCH_HEAD"],
+            capture_output=True,
+        ).returncode:
+            raise ValueError("pinned commit is not on official DCC-CUA main")
+        listing = git(checkout, "ls-tree", "-rz", commit, "--", "LICENSE", f"{SOURCE}/scripts", f"{SOURCE}/references")
+        files = {}
+        for entry in listing.decode("ascii").split("\0"):
+            if not entry:
+                continue
+            metadata, source_path = entry.split("\t", 1)
+            mode, kind, oid = metadata.split()
+            name = source_path if source_path == "LICENSE" else source_path.removeprefix(SOURCE + "/")
+            if kind != "blob" or mode not in {"100644", "100755"} or not all(
+                COMPONENT.fullmatch(part) for part in PurePosixPath(name).parts
+            ):
+                raise ValueError(f"unsupported source entry: {source_path}")
+            files[name] = git(checkout, "cat-file", "blob", oid)
+    if not REQUIRED <= files.keys():
+        raise ValueError("upstream commit is missing the backpack runner, guide, or license")
+    return files
+
+
+def snapshot(commit: str, *, require_main: bool = False) -> dict[str, bytes]:
+    files = source_files(commit, require_main=require_main)
+    manifest = {
+        "repository": REPOSITORY,
+        "commit": commit,
+        "skill_path": SOURCE,
+        "sha256": {name: hashlib.sha256(content).hexdigest() for name, content in sorted(files.items())},
+    }
+    return {**files, MANIFEST: (json.dumps(manifest, indent=2) + "\n").encode("utf-8")}
+
+
+def local_files() -> dict[str, bytes]:
+    files = {}
+    for path in BUNDLE.rglob("*"):
+        if path.is_symlink():
+            raise ValueError(f"unexpected symlink in backpack snapshot: {path.relative_to(BUNDLE)}")
+        if path.is_file() and "__pycache__" not in path.relative_to(BUNDLE).parts:
+            files[path.relative_to(BUNDLE).as_posix()] = path.read_bytes()
+    return files
+
+
+def verify(actual: dict[str, bytes], expected: dict[str, bytes]) -> None:
+    changed = sorted(name for name in actual.keys() | expected.keys() if actual.get(name) != expected.get(name))
+    if changed:
+        raise ValueError("backpack snapshot differs from its pinned source: " + ", ".join(changed))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--update", metavar="COMMIT", help="vendor the exact upstream commit")
+    action.add_argument("--check", action="store_true", help="compare all files and hashes with the pinned commit")
+    parser.add_argument("--require-main", action="store_true", help="require the upstream pin on DCC-CUA main")
+    args = parser.parse_args()
+    actual = local_files()
+    if actual or args.check:
+        current = json.loads(actual[MANIFEST])["commit"]
+        verify(actual, snapshot(current, require_main=args.check and args.require_main))
+    if args.update:
+        expected = snapshot(args.update, require_main=args.require_main)
+        for name in sorted(actual.keys() - expected.keys()):
+            (BUNDLE / name).unlink()
+        for name, content in expected.items():
+            destination = BUNDLE / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(content)
+    print(f"Backpack snapshot matches DCC-CUA {args.update or current}")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (KeyError, OSError, ValueError, subprocess.CalledProcessError) as error:
+        print(f"Backpack snapshot: {error}", file=sys.stderr)
+        raise SystemExit(1) from error

@@ -143,14 +143,14 @@ RELEASED_CORE_WORKFLOW_JOB_DIGESTS = {
     ".github/workflows/skillhub.yml": {'sync': 'ccf8ff8575cfd48c703850ca613134c6522203a77551c1788455894fb5924fc0'},
     ".github/workflows/ci.yml": {
         "product-discovery": "6a5ab32b7de74afec3f2f75e68c839c096ecb08738ac1b8ca7f8b615aba28fad",
-        "validate": "3d9ffa7bcb000cacb170786d81467beb18d63de758ce093bfc3a165a91381a89",
+        "validate": "892ec1c59e3e222121d864a696eed9a4c14f41c308a2e6a09e59c2ba7dd5c7bf",
     },
     ".github/workflows/clawhub.yml": {
         "sync-skills": "19aaf0a95136e0aaf8050edb434346b7106bad67b4dc7077a337028c7659639e",
         "verify-public": "4e3f2f1b6416c406e0769ba06dc6ea79196f2b5902bc034b463ee00692ea7852",
     },
     ".github/workflows/release.yml": {
-        "github-release": "a732d8aef15186a6fd36fcfba9d0c95074a1bb60b423c93a86e471f8c796bb6a",
+        "github-release": "d54be79990d0bd4499d97de285462485480a558269745d0dbe7d0e519ac8f537",
         "publish-clawhub": "c911a32259c3658a50b2f6c47ba2a80240a9e168c4bcfda483cb212640340330",
         "publish-skillhub": "c615caf60b1514b58e53c02ca2758e92c0bc0f836cb2f870e1c3c142152bb2a7",
         "publish-smithery": "2749e01e660ea0ed74c37d4e4f25c23f6848925055806bf91ca4634e67e75530",
