@@ -88,25 +88,52 @@ def verify(actual: dict[str, bytes], expected: dict[str, bytes]) -> None:
         raise ValueError("backpack snapshot differs from its pinned source: " + ", ".join(changed))
 
 
+def replace_bundle(expected: dict[str, bytes]) -> None:
+    """Write the complete snapshot and its manifest in one atomic swap."""
+    with TemporaryDirectory(prefix="dcc-backpack-stage-", dir=BUNDLE.parent) as directory:
+        staged = Path(directory) / "snapshot"
+        for name, content in expected.items():
+            destination = staged / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(content)
+        backup = Path(directory) / "previous"
+        if BUNDLE.exists():
+            BUNDLE.replace(backup)
+        try:
+            staged.replace(BUNDLE)
+            if backup.exists() and local_files() != expected:
+                raise ValueError("new snapshot failed its post-write hash check")
+        except BaseException:
+            if BUNDLE.exists():
+                for path in sorted(BUNDLE.rglob("*"), key=lambda item: len(item.parts), reverse=True):
+                    if path.is_dir():
+                        path.rmdir()
+                    else:
+                        path.unlink()
+                BUNDLE.rmdir()
+            if backup.exists():
+                backup.replace(BUNDLE)
+            raise
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--update", metavar="COMMIT", help="vendor the exact upstream commit")
     action.add_argument("--check", action="store_true", help="compare all files and hashes with the pinned commit")
     parser.add_argument("--require-main", action="store_true", help="require the upstream pin on DCC-CUA main")
+    parser.add_argument("--repair", action="store_true", help="repair a partially written snapshot from its manifest")
     args = parser.parse_args()
     actual = local_files()
-    if actual or args.check:
+    if args.repair:
+        if not args.update:
+            raise ValueError("--repair requires --update; the manifest must declare the target commit")
+    elif actual or args.check:
         current = json.loads(actual[MANIFEST])["commit"]
         verify(actual, snapshot(current, require_main=args.check and args.require_main))
     if args.update:
         expected = snapshot(args.update, require_main=args.require_main)
-        for name in sorted(actual.keys() - expected.keys()):
-            (BUNDLE / name).unlink()
-        for name, content in expected.items():
-            destination = BUNDLE / name
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_bytes(content)
+        replace_bundle(expected)
     print(f"Backpack snapshot matches DCC-CUA {args.update or current}")
     return 0
 

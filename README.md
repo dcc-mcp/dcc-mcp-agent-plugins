@@ -330,6 +330,16 @@ bump. `python scripts/sync_backpack_bundle.py --check` verifies the complete
 snapshot against the pinned Git commit. Releases also require the pin on
 DCC-CUA `main`.
 
+The updater stages every upstream file and swaps the whole bundle at once, so
+an interrupted run leaves the previous committed snapshot intact. If files were
+edited outside the updater or a checkout was left inconsistent, restore the
+bundle with
+`git restore plugins/dcc-mcp/skills/dcc-mcp/references/backpack-modeling` and
+remove untracked files from that directory, then rerun the pinned `--update`
+command. For a mixed snapshot whose manifest names the desired commit, use
+`--update <commit-sha> --require-main --repair` to rewrite the exact snapshot
+without relying on the mixed files.
+
 [Publication gates](docs/publication-gates.md) check canonical manifest
 coverage and version increases against a trusted Git baseline. Its first-time
 activation and branch-protection requirements are documented separately from
