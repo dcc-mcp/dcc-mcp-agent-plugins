@@ -66,7 +66,8 @@ def source_files(commit: str, *, require_main: bool) -> dict[str, bytes]:
 def snapshot(commit: str, *, require_main: bool = False) -> dict[str, bytes]:
     files = source_files(commit, require_main=require_main)
     override_name = "scripts/checkpoint_plan.py"
-    override = DOWNSTREAM_OVERRIDE.read_bytes()
+    # Upstream blobs are LF; normalize a CRLF working-tree checkout on Windows.
+    override = DOWNSTREAM_OVERRIDE.read_bytes().replace(b"\r\n", b"\n")
     upstream_override = files[override_name]
     changed = upstream_override == override
     manifest = {

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -177,7 +178,15 @@ class PackagedProductDiscoveryTests(unittest.TestCase):
                 override["downstream_sha256"],
             )
             override_bytes = (ROOT / override["source"]).read_bytes()
-            self.assertEqual(override_bytes, expected_bytes["references/backpack-modeling/scripts/checkpoint_plan.py"])
+            normalized_override = override_bytes.replace(b"\r\n", b"\n")
+            self.assertEqual(
+                normalized_override,
+                expected_bytes["references/backpack-modeling/scripts/checkpoint_plan.py"],
+            )
+            self.assertEqual(
+                hashlib.sha256(normalized_override).hexdigest(),
+                override["downstream_sha256"],
+            )
 
             regression = subprocess.run(
                 [
@@ -192,12 +201,23 @@ class PackagedProductDiscoveryTests(unittest.TestCase):
             )
             self.assertEqual(0, regression.returncode, regression.stdout + regression.stderr)
 
-            upstream_bytes = subprocess.check_output(
-                [
-                    "git", "-C", "F:/github/dcc-cua", "show",
-                    f"{override['upstream_commit']}:plugins/dcc-cua-computer-use/skills/dcc-backpack-modeling/"
-                    "scripts/checkpoint_plan.py",
-                ],
+            patched = (
+                b"            # A proof observed as applied must survive a failed final readback.\n"
+                b"            # Record it before the next dispatch so resume cannot replay it.\n"
+                b"            if applied:\n"
+                b"                _record(path, journal, applied, proofs)\n"
+                b"            for action in pending:\n"
+            )
+            original = (
+                b"            for action in batch.actions:\n"
+                b"                entries.setdefault(action.id, {\"status\": \"in_flight\", \"evidence\": {}})\n"
+                b"            for action in pending:\n"
+            )
+            upstream_bytes = normalized_override.replace(patched, original)
+            self.assertNotEqual(normalized_override, upstream_bytes)
+            self.assertEqual(
+                hashlib.sha256(upstream_bytes).hexdigest(),
+                override["upstream_sha256"],
             )
             with TemporaryDirectory() as upstream_directory:
                 upstream_modules = Path(upstream_directory) / "scripts"
