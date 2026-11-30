@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/dcc-mcp/dcc-cua.git",
-  "commit": "c554cab2e0f61b2a626aa5a1579135344591a403",
+  "commit": "b639b304459852a00c624257000c5866253008dc",
   "skill_path": "plugins/dcc-cua-computer-use/skills/dcc-backpack-modeling",
   "sha256": {
     "LICENSE": "b497f43f3f2affae408c4926dfcef62b5725e231a2976f2f24ee4aa3f2e152a7",
@@ -25,7 +25,7 @@
   },
   "downstream_override": {
     "path": "scripts/checkpoint_plan.py",
-    "upstream_commit": "c554cab2e0f61b2a626aa5a1579135344591a403",
+    "upstream_commit": "b639b304459852a00c624257000c5866253008dc",
     "upstream_sha256": "f200870995bc93b1fdf42f5402a007763642039d4c7524a7580cda7c7e26d830",
     "downstream_sha256": "54e5be73353af6be29501b3ae8f713987fa024d2a18b7aeb84625d30dcf5da3c",
     "reason": "Persist applied proofs as verified before dispatching pending actions, preventing replay if a resumed final readback fails.",
