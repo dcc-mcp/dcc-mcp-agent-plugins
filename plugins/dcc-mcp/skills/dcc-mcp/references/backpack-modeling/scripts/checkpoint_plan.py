@@ -172,7 +172,9 @@ def _durable_replace(source, destination, *, replace_existing=True):
 
 def _create_checkpoint_directory(path):
     if path.is_dir():
-        if os.name != "nt":
+        # A completed program.json proves the directory entry survived its
+        # creation sync. Recovery from an interrupted mkdir still needs one.
+        if os.name != "nt" and not (path / "program.json").is_file():
             _sync_directory(path.parent)
         return
     if path == path.parent:
@@ -402,8 +404,9 @@ def _run_program_batch(plan, history, path, decision_state, state_after, dispatc
                 expected = state_after(expected, deepcopy(applied))
             if not _state_matches(expected, observed):
                 raise CheckpointBlocked("application state no longer matches the frozen decision")
-            # Journal applied proofs and pending actions in one write before
-            # dispatch, so resume never sees a partial batch or replays it.
+            # Applied proofs and pending dispatch markers share one durable
+            # write. A crash between separate writes would leave a partial
+            # batch that resume cannot reconcile.
             for action in applied:
                 entries[action.id] = {
                     "status": "verified",
