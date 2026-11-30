@@ -1,7 +1,7 @@
 ---
 name: dcc-cua
 description: >-
-  Control application UI through project-owned DCC-CUA. Use for explicit DCC-CUA requests, including browsers and non-DCC apps, or DCC-MCP UI fallback.
+  Control application UI through project-owned DCC-CUA. Use for explicit DCC-CUA requests, including browsers and non-DCC apps, or DCC-MCP UI fallback. Plan complex workflows as bounded batches and parallelize isolated work by default.
 license: MIT-0
 allowed-tools: Bash Read
 metadata:
@@ -9,7 +9,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform routing contract. The current DCC-CUA host is independently released and reached through the official dccmcp CUA forwarding contract; exact platform capabilities remain runtime-discovered.
-    version: "0.19.131"
+    version: "0.19.132"
     search-hint: "dcc-cua DCC CUA dcc cua our dcc-cua our dcc cua 我们的 dcc-cua 我们的 dcc cua project-owned UI control browser DOM exact PID HWND computer use automation task-jsonl mcp-server terminal_task response_projection"
     tags: "dcc-cua, dcc-ui-control, ui-control, browser-dom, exact-window, computer-use, infrastructure"
   openclaw:
@@ -161,20 +161,15 @@ semantic menu click or Alt mnemonic cannot prove that a popup opened. A menu
 invocation invalidates the current observation; honor `verification_required`
 and verify the popup or resulting application state with a fresh snapshot.
 
-## Long-running tasks and batching
+## Default execution for complex tasks
 
-For a repeatable Blender, Maya, or 3ds Max backpack build, use the `dcc-mcp`
-skill's bundled runner and
-[backpack modeling instructions](https://github.com/dcc-mcp/dcc-mcp-agent-plugins/blob/main/plugins/dcc-mcp/skills/dcc-mcp/references/BACKPACK_MODELING.md).
-The standalone DCC-CUA plugin exposes the original `dcc-backpack-modeling`
-skill and its own installed `scripts/run.py`.
-For a recorded UI run, use [cua-cli](https://github.com/dcc-mcp/dcc-cua/tree/main/skills/cua-cli)
-with the same exact-window binding and readback requirements.
+Use one bounded [decision program](https://github.com/dcc-mcp/dcc-mcp-agent-plugins/blob/main/plugins/dcc-mcp/skills/dcc-mcp/references/backpack-modeling/references/decision-programs.md) for known steps. Read back the result at a dependency, visual decision or commit. Apply this to browser forms, native tools and mixed workflows without waiting for a scripting request.
+Schedule independent branches concurrently when their target, input and mutable application state are isolated. An app adapter must explicitly support object-bound gestures before sharing a scene across workers. Each worker keeps its binding, connection, and checkpoint.
+On a shared desktop keep the entire focus-dependent sequence together, including mouse-down through release, selection through shortcut, and IME composition through commit. Resume from [verified application evidence](references/CONTINUITY.md) and reconcile uncertain effects before replay.
 
-For long-running visual tasks or batching, read
-[continuity and evidence epochs](references/CONTINUITY.md). Use Host-held state
-only when the running version advertises it; otherwise keep sequential verified
-steps. Discovery must not invalidate an active action chain.
+For the three-backpack example use the [packaged modeling instructions](https://github.com/dcc-mcp/dcc-mcp-agent-plugins/blob/main/plugins/dcc-mcp/skills/dcc-mcp/references/BACKPACK_MODELING.md).
+The standalone DCC-CUA plugin exposes the original `dcc-backpack-modeling` skill and its own installed `scripts/run.py`.
+For a recorded UI run, use [cua-cli](https://github.com/dcc-mcp/dcc-cua/tree/main/skills/cua-cli) with the same exact-window binding and readback requirements.
 
 For runtimes advertising `response_projection`, keep one persistent CLI
 `host-jsonl` or MCP task connection and set `"response_projection":"structured_only"`
