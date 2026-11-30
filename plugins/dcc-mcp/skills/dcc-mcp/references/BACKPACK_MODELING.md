@@ -18,6 +18,13 @@ Provide the task's `readback`, `decide` and guarded `dispatch` callbacks. Resume
 with the same program ID, document binding and checkpoint directory so pending
 actions are reconciled against application evidence before further input.
 
+The installed `checkpoint_plan.py` carries a scoped downstream replay-safety
+patch relative to its pinned upstream commit. It persists an already-applied
+proof as verified before pending actions are dispatched, so a failed final
+readback cannot leave that effect eligible for replay. `source.json` records
+the upstream and downstream SHA-256 values and the override source path. The
+sync tool drops the delta when upstream ships identical bytes.
+
 ### Project a partially applied batch
 
 When verified actions change the facts used to select their batch, provide

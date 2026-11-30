@@ -18,6 +18,7 @@ BUNDLE = ROOT / "plugins/dcc-mcp/skills/dcc-mcp/references/backpack-modeling"
 REPOSITORY = "https://github.com/dcc-mcp/dcc-cua.git"
 SOURCE = "plugins/dcc-cua-computer-use/skills/dcc-backpack-modeling"
 MANIFEST = "source.json"
+DOWNSTREAM_OVERRIDE = ROOT / "scripts" / "downstream_overrides" / "checkpoint_plan.py"
 COMMIT = re.compile(r"[0-9a-f]{40}")
 COMPONENT = re.compile(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*")
 REQUIRED = {"LICENSE", "scripts/run.py", "references/rebuild.md"}
@@ -64,11 +65,32 @@ def source_files(commit: str, *, require_main: bool) -> dict[str, bytes]:
 
 def snapshot(commit: str, *, require_main: bool = False) -> dict[str, bytes]:
     files = source_files(commit, require_main=require_main)
+    override_name = "scripts/checkpoint_plan.py"
+    override = DOWNSTREAM_OVERRIDE.read_bytes()
+    upstream_override = files[override_name]
+    changed = upstream_override == override
     manifest = {
         "repository": REPOSITORY,
         "commit": commit,
         "skill_path": SOURCE,
         "sha256": {name: hashlib.sha256(content).hexdigest() for name, content in sorted(files.items())},
+    }
+    if changed:
+        # Upstream has adopted the override; stop recording a downstream delta.
+        return {**files, MANIFEST: (json.dumps(manifest, indent=2) + "\n").encode("utf-8")}
+    files[override_name] = override
+    manifest["sha256"][override_name] = hashlib.sha256(override).hexdigest()
+    manifest["downstream_override"] = {
+        "path": override_name,
+        "upstream_commit": commit,
+        "upstream_sha256": hashlib.sha256(upstream_override).hexdigest(),
+        "downstream_sha256": manifest["sha256"][override_name],
+        "reason": (
+            "Persist applied proofs as verified before dispatching pending actions, "
+            "preventing replay if a resumed final readback fails."
+        ),
+        "source": DOWNSTREAM_OVERRIDE.relative_to(ROOT).as_posix(),
+        "upstream_followup": "dcc-cua checkpoint_plan.py replay-safety change after PR #455",
     }
     return {**files, MANIFEST: (json.dumps(manifest, indent=2) + "\n").encode("utf-8")}
 

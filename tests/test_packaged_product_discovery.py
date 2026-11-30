@@ -164,6 +164,59 @@ class PackagedProductDiscoveryTests(unittest.TestCase):
             )
             self.assertEqual(0, imported.returncode, imported.stdout + imported.stderr)
 
+            source_manifest = json.loads(
+                (ROOT / "plugins/dcc-mcp/skills/dcc-mcp/references/backpack-modeling/source.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            override = source_manifest["downstream_override"]
+            self.assertEqual("scripts/checkpoint_plan.py", override["path"])
+            self.assertEqual(source_manifest["commit"], override["upstream_commit"])
+            self.assertEqual(
+                source_manifest["sha256"]["scripts/checkpoint_plan.py"],
+                override["downstream_sha256"],
+            )
+            override_bytes = (ROOT / override["source"]).read_bytes()
+            self.assertEqual(override_bytes, expected_bytes["references/backpack-modeling/scripts/checkpoint_plan.py"])
+
+            regression = subprocess.run(
+                [
+                    sys.executable, "-I", "-B",
+                    str(ROOT / "tests" / "checkpoint_override_regression.py"),
+                    str(installed_modules),
+                ],
+                cwd=output,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(0, regression.returncode, regression.stdout + regression.stderr)
+
+            upstream_bytes = subprocess.check_output(
+                [
+                    "git", "-C", "F:/github/dcc-cua", "show",
+                    f"{override['upstream_commit']}:plugins/dcc-cua-computer-use/skills/dcc-backpack-modeling/"
+                    "scripts/checkpoint_plan.py",
+                ],
+            )
+            with TemporaryDirectory() as upstream_directory:
+                upstream_modules = Path(upstream_directory) / "scripts"
+                upstream_modules.mkdir()
+                (upstream_modules / "checkpoint_plan.py").write_bytes(upstream_bytes)
+                negative = subprocess.run(
+                    [
+                        sys.executable, "-I", "-B",
+                        str(ROOT / "tests" / "checkpoint_override_regression.py"),
+                        str(upstream_modules),
+                    ],
+                    cwd=upstream_directory,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+            self.assertNotEqual(0, negative.returncode)
+            self.assertIn("AssertionError", negative.stderr)
+
             routing = (ROOT / "plugins/dcc-mcp/skills/dcc-cua/SKILL.md").read_bytes()
             self.assertIn(b"response_projection", routing)
             for needle in terminal_discoveries:

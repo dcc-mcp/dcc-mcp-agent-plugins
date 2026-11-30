@@ -400,8 +400,10 @@ def _run_program_batch(plan, history, path, decision_state, state_after, dispatc
                 expected = state_after(expected, deepcopy(applied))
             if not _state_matches(expected, observed):
                 raise CheckpointBlocked("application state no longer matches the frozen decision")
-            for action in batch.actions:
-                entries.setdefault(action.id, {"status": "in_flight", "evidence": {}})
+            # A proof observed as applied must survive a failed final readback.
+            # Record it before the next dispatch so resume cannot replay it.
+            if applied:
+                _record(path, journal, applied, proofs)
             for action in pending:
                 entries[action.id] = {"status": "in_flight", "evidence": {}}
             _save(path, journal)

@@ -102,9 +102,10 @@ accepted and ignored. Read `dcc_cua_metrics` from that connection when comparing
 transport or observation costs. The outcome tool updates debug counters and
 grants no input authority. An unconfirmed effect still requires application
 readback.
-Report exact Agent Host token counts through `dcc_cua_record_model_usage`
-using its `usage` object. Protocol-byte token estimates remain separately
-identified in `dcc_cua_metrics`.
+When the installed runtime advertises `dcc_cua_record_model_usage`, report
+exact Agent Host token counts through it using its `usage` object.
+Protocol-byte token estimates remain separately identified in
+`dcc_cua_metrics`.
 
 ## Unbound discovery and application launch
 
