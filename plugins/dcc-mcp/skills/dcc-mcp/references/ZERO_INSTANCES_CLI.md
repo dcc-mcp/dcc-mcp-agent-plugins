@@ -6,6 +6,13 @@ only runtime-registration evidence. It does not prove that the application is
 unsupported, uninstalled, impossible to bootstrap from a project, or
 incompatible because of a version string or custom fork.
 
+Before treating zero inventory as setup, distinguish a continuation from a new
+task. If the user asked to continue prior work or an authorized DCC-CUA
+process/document is still available, diagnose the adapter and reattach the same
+exact target. Zero registry rows do not prove the application is closed. Do not
+launch a replacement or manufacture IDs from titles, counts, or sessions. See
+[continuation identity](CONTINUATION.md).
+
 - `dccmcp health` succeeds,
 - `dccmcp list` returns `"total": 0` for local inventory, or
   `dccmcp list --gateway <name>` returns `"total": 0` for a remote profile, and
@@ -53,7 +60,7 @@ dccmcp --output json --non-interactive install --dcc-type <dcc>
 | Check | Meaning | Next step |
 |-------|---------|-----------|
 | `dccmcp doctor` reports local profile, registry path, zero local inventory, and server binary diagnostics | Confirms which local state the CLI is reading before adapter setup | Use the reported registry path when checking sidecar/server logs |
-| `dccmcp list` returns `total == 0` in local mode | The loopback gateway was ensured, but no local DCC sidecar/server is registered in the FileRegistry | Start a DCC adapter |
+| `dccmcp list` returns `total == 0` in local mode | The loopback gateway was ensured, but no matching local DCC sidecar/server is registered in the FileRegistry. This is not process-liveness evidence | For a continuation, diagnose and reattach the authorized process/document. For a new task, start or enable the DCC adapter |
 | `dccmcp list --gateway <name>` fails | Remote gateway profile is unreachable; remote gateways cannot be auto-started | Inspect the selected profile and remote gateway URL before adapter setup |
 | `dccmcp health` fails | CLI auto-ensure could not start or reach the local loopback gateway | Inspect structured CLI output before endpoint/admin/update workflows |
 

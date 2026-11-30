@@ -476,6 +476,14 @@
       "post-action state readback",
       "stop on interruption or permission failure"
     ],
+    "continuation_contract": [
+      "a continuation resumes the same authorized process and application document or scene",
+      "a stats or UI control session identifies logical work, not the OS process",
+      "zero live registry rows prove only that no matching adapter row was found",
+      "reattach the same authorized process/document or diagnose the adapter before replacement",
+      "never synthesize or silently replace process, window, instance, session, or document identifiers",
+      "an explicit independent new task may use a new instance or document"
+    ],
     "human_handoff": [
       "CAPTCHA",
       "authentication challenge",

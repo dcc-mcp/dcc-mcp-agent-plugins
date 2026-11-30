@@ -49,6 +49,22 @@ readiness errors.
 | `dccmcp gateway daemon status` | Explicit local daemon lifecycle check with registry dir, PID file, health URL, and CLI version |
 | `dccmcp list --pretty` | Human-readable JSON |
 
+## Continuation identity
+
+On a continuation, `dccmcp list` identifies registered routes, not process
+liveness. Preserve the exact prior instance and document/scene, then run
+`dccmcp doctor` if the row is absent or not ready. A zero `live_instances` count
+does not prove the GUI application is closed. If the original task had an
+authorized DCC-CUA process/document, use bounded metadata discovery and reattach
+that exact target instead of launching a replacement.
+
+Stats and UI Control session IDs are logical workflow/control identifiers. They
+are not OS process IDs and cannot stand in for an instance, PID, HWND, or
+document identity. Never synthesize a value or substitute one identifier for
+another. A new instance/document is valid when the user explicitly requests an
+independent new task or agrees after the original target is proven
+unrecoverable. See [continuation identity](CONTINUATION.md).
+
 ## Capability workflow
 
 | Command | Purpose |

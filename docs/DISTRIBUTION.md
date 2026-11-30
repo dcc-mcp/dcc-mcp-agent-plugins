@@ -127,8 +127,11 @@ These routes are sourced from the current Core catalog and may precede a release
 ## Application UI routing contract
 
 Prefer typed DCC-MCP tools. DCC-CUA and ui-control identify the same project-owned canonical/default dcc-cua route across DCC application UI, browser UI, non-DCC application UI; they are not competing automation systems.
-Before UI observation or input, attest provider=dcc-cua, runtime=<version>, pid=<exact-pid>, hwnd=<exact-hwnd>.
+With no target, use runtime-advertised list_apps/list_windows for bounded metadata-only discovery without PID/HWND. Bind a discovered exact PID/HWND without launching an application. Use launch_app only when the user requests a launch and the task grant permits it; bind the returned exact PID/HWND. Discovery must not capture pixels, read a DOM or accessibility tree, or send input.
+Before the first application-window observation or input, attest provider=dcc-cua, runtime=<version>, pid=<exact-pid>, hwnd=<exact-hwnd>.
 For every state-dependent action: fresh observation before every state-dependent action; latest snapshot or semantic reference only; post-action state readback; stop on interruption or permission failure.
+Continuation contract: a continuation resumes the same authorized process and application document or scene; a stats or UI control session identifies logical work, not the OS process; zero live registry rows prove only that no matching adapter row was found; reattach the same authorized process/document or diagnose the adapter before replacement; never synthesize or silently replace process, window, instance, session, or document identifiers; an explicit independent new task may use a new instance or document.
+A running host process and a registry row are different observations. For example, eight live maya.exe processes with live_instances: 0 require adapter diagnosis or bounded discovery of the same authorized DCC-CUA process/document.
 Explicit DCC-CUA requests are a hard provider boundary; never substitute or fall back to Codex/OpenAI Computer Use, computer-use Skill, @oai/sky, Browser plugin, Chrome plugin.
 Human-only handoff: CAPTCHA, authentication challenge, security challenge; never solve or bypass these challenges.
 

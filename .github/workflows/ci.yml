@@ -67,7 +67,9 @@ jobs:
           for path in \
             .agents .claude .codebuddy .continue .kiro .openhands .roo .windsurf; do
             test -f "$path/skills/dcc-mcp/SKILL.md"
+            test -f "$path/skills/dcc-mcp/references/CONTINUATION.md"
             grep -q "虚幻引擎" "$path/skills/dcc-mcp/SKILL.md"
+            grep -q "Continuation and exact target identity" "$path/skills/dcc-mcp/SKILL.md"
           done
           python .agents/skills/dcc-mcp/references/backpack-modeling/scripts/run.py --help
       - name: Build the GEO catalog and site
@@ -82,7 +84,7 @@ jobs:
           version=$(python -c 'import json; print(json.load(open("plugins/dcc-mcp/.codex-plugin/plugin.json"))["version"])')
           archive="dist/dcc-mcp-agent-plugin-${version}.zip"
           git archive --format=zip --prefix=dcc-mcp/ --output="$archive" HEAD:plugins/dcc-mcp
-          python -c 'import sys, zipfile; archive=zipfile.ZipFile(sys.argv[1]); assert "虚幻引擎" in archive.read("dcc-mcp/skills/dcc-mcp/SKILL.md").decode("utf-8"); assert "dcc-mcp/skills/dcc-mcp/references/backpack-modeling/scripts/run.py" in archive.namelist()' "$archive"
+          python -c 'import sys, zipfile; archive=zipfile.ZipFile(sys.argv[1]); skill=archive.read("dcc-mcp/skills/dcc-mcp/SKILL.md").decode("utf-8"); assert "虚幻引擎" in skill; assert "Continuation and exact target identity" in skill; assert "dcc-mcp/skills/dcc-mcp/references/CONTINUATION.md" in archive.namelist(); assert "dcc-mcp/skills/dcc-mcp/references/backpack-modeling/scripts/run.py" in archive.namelist()' "$archive"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: agent-plugin-packages

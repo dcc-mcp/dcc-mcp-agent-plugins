@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parent.parent
 
 from scripts import product_discovery
-from scripts.build_geo_site import _llms_txt, build
+from scripts.build_geo_site import _distribution_doc, _llms_txt, build
 from scripts.distribution import build_catalog
 
 
@@ -510,8 +510,22 @@ class IndependentReviewRegressionTests(unittest.TestCase):
     def test_built_llms_txt_preserves_the_complete_ui_routing_contract(self) -> None:
         with TemporaryDirectory() as directory:
             output = Path(directory) / "site"
-            build(output, ROOT)
+            catalog = build(output, ROOT)
             llms = (output / "llms.txt").read_text(encoding="utf-8")
+
+        for document in (llms, _distribution_doc(catalog)):
+            self.assertIn("bounded metadata-only discovery without PID/HWND", document)
+            self.assertIn("Bind a discovered exact PID/HWND", document)
+            self.assertIn(
+                "Use launch_app only when the user requests a launch and the task grant permits it",
+                document,
+            )
+            self.assertIn(
+                "Discovery must not capture pixels, read a DOM or accessibility tree, or send input",
+                document,
+            )
+            self.assertIn("Before the first application-window observation or input, attest", document)
+            self.assertNotIn("Before UI observation or input, attest", document)
 
         route = self.catalog["ui_routing"]
         self.assertIn("typed DCC-MCP tools", llms)
@@ -531,6 +545,9 @@ class IndependentReviewRegressionTests(unittest.TestCase):
         for action in route["action_contract"]:
             with self.subTest(action=action):
                 self.assertIn(action, llms)
+        for continuation_rule in route["continuation_contract"]:
+            with self.subTest(continuation_rule=continuation_rule):
+                self.assertIn(continuation_rule, llms)
         for fallback in route["forbidden_fallbacks"]:
             with self.subTest(fallback=fallback):
                 self.assertIn(fallback, llms)
@@ -543,11 +560,13 @@ class IndependentReviewRegressionTests(unittest.TestCase):
         catalog["ui_routing"]["canonical_provider"] = "review-provider"
         catalog["ui_routing"]["forbidden_fallbacks"] = ["Review Fallback"]
         catalog["ui_routing"]["human_handoff"] = ["review challenge"]
+        catalog["ui_routing"]["continuation_contract"] = ["review continuation identity"]
 
         llms = _llms_txt(catalog)
         self.assertIn("provider=review-provider", llms)
         self.assertIn("Review Fallback", llms)
         self.assertIn("review challenge", llms)
+        self.assertIn("review continuation identity", llms)
 
     def test_alias_fields_are_arrays_of_non_empty_strings(self) -> None:
         invalid_values = (
