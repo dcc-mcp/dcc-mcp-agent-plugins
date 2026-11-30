@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -111,6 +112,161 @@ class PackagedProductDiscoveryTests(unittest.TestCase):
                 "references/FIRST_RUN.md",
                 "references/SOFTWARE_REQUEST.md",
             ):
+                expected = (ROOT / "plugins/dcc-mcp/skills/dcc-mcp" / relative).read_bytes()
+                self.assertEqual(expected, (npm / "skills/dcc-mcp" / relative).read_bytes())
+                with ZipFile(archives[0]) as archive:
+                    self.assertEqual(expected, archive.read(f"dcc-mcp/{relative}"))
+
+            projection_guide = ROOT / "plugins/dcc-mcp/skills/dcc-mcp/references/BACKPACK_MODELING.md"
+            projection_text = projection_guide.read_text(encoding="utf-8")
+            self.assertIn("response_projection", projection_text)
+
+            terminal_discoveries = (
+                "task-jsonl",
+                "mcp-server",
+                "manifest.core_bridge.terminal_task",
+            )
+            for needle in terminal_discoveries:
+                self.assertIn(needle, projection_text)
+            self.assertIn("dcc_cua_record_task_outcome", projection_text)
+            self.assertIn("dcc_cua_record_model_usage", projection_text)
+            self.assertIn("dcc_cua_metrics", projection_text)
+            self.assertIn("elapsed_ms", projection_text)
+            self.assertIn("same connection", projection_text.lower())
+
+            adaptive = (
+                "references/backpack-modeling/references/decision-programs.md",
+                "references/backpack-modeling/scripts/checkpoint_plan.py",
+                "references/backpack-modeling/scripts/index_workflows.py",
+            )
+            expected_bytes = {
+                relative: (ROOT / "plugins/dcc-mcp/skills/dcc-mcp" / relative).read_bytes()
+                for relative in adaptive
+            }
+            for relative, expected in expected_bytes.items():
+                self.assertEqual(expected, (npm / "skills/dcc-mcp" / relative).read_bytes())
+                with ZipFile(archives[0]) as archive:
+                    self.assertEqual(expected, archive.read(f"dcc-mcp/{relative}"))
+
+            installed_modules = npm / "skills/dcc-mcp/references/backpack-modeling/scripts"
+            imported = subprocess.run(
+                [
+                    sys.executable, "-I", "-B", "-c",
+                    "import sys; sys.path.insert(0, sys.argv[1]); "
+                    "from checkpoint_plan import Action, AskPlanner, Batch, Binding, Proof, Readback, run_plan, run_program; "
+                    "from index_workflows import compile_notes; "
+                    "assert callable(run_plan) and callable(run_program) and callable(compile_notes)",
+                    str(installed_modules),
+                ],
+                cwd=output,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(0, imported.returncode, imported.stdout + imported.stderr)
+
+            source_manifest = json.loads(
+                (ROOT / "plugins/dcc-mcp/skills/dcc-mcp/references/backpack-modeling/source.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            regression = subprocess.run(
+                [
+                    sys.executable, "-I", "-B",
+                    str(ROOT / "tests" / "checkpoint_override_regression.py"),
+                    str(installed_modules),
+                ],
+                cwd=output,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(0, regression.returncode, regression.stdout + regression.stderr)
+
+            if "downstream_override" in source_manifest:
+                override = source_manifest["downstream_override"]
+                self.assertEqual("scripts/checkpoint_plan.py", override["path"])
+                self.assertEqual(source_manifest["commit"], override["upstream_commit"])
+                self.assertEqual(
+                    source_manifest["sha256"]["scripts/checkpoint_plan.py"],
+                    override["downstream_sha256"],
+                )
+                override_bytes = (ROOT / override["source"]).read_bytes()
+                normalized_override = override_bytes.replace(b"\r\n", b"\n")
+                self.assertEqual(
+                    normalized_override,
+                    expected_bytes["references/backpack-modeling/scripts/checkpoint_plan.py"],
+                )
+                self.assertEqual(
+                    hashlib.sha256(normalized_override).hexdigest(),
+                    override["downstream_sha256"],
+                )
+                patched = (
+                    b"            # Journal applied proofs and pending actions in one write before\n"
+                    b"            # dispatch, so resume never sees a partial batch or replays it.\n"
+                    b"            for action in applied:\n"
+                    b"                entries[action.id] = {\n"
+                    b"                    \"status\": \"verified\",\n"
+                    b"                    \"evidence\": deepcopy(proofs[action.id].evidence) or {},\n"
+                    b"                }\n"
+                )
+                original = (
+                    b"            for action in batch.actions:\n"
+                    b"                entries.setdefault(action.id, {\"status\": \"in_flight\", \"evidence\": {}})\n"
+                )
+                # Undo the unrelated downstream durability fix as well, so the
+                # reconstructed bytes are the exact upstream checkpoint module.
+                durability_patch = (
+                    b"    if path.is_dir():\n"
+                    b"        if os.name != \"nt\":\n"
+                    b"            _sync_directory(path.parent)\n"
+                    b"        return\n"
+                )
+                upstream_bytes = normalized_override.replace(
+                    durability_patch, b"    if path.is_dir():\n        return\n"
+                ).replace(patched, original)
+                self.assertNotEqual(normalized_override, upstream_bytes)
+                self.assertEqual(
+                    hashlib.sha256(upstream_bytes).hexdigest(),
+                    override["upstream_sha256"],
+                )
+                with TemporaryDirectory() as upstream_directory:
+                    upstream_modules = Path(upstream_directory) / "scripts"
+                    upstream_modules.mkdir()
+                    (upstream_modules / "checkpoint_plan.py").write_bytes(upstream_bytes)
+                    negative = subprocess.run(
+                        [
+                            sys.executable, "-I", "-B",
+                            str(ROOT / "tests" / "checkpoint_override_regression.py"),
+                            str(upstream_modules),
+                        ],
+                        cwd=upstream_directory,
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                self.assertNotEqual(0, negative.returncode)
+                self.assertIn("AssertionError", negative.stderr)
+
+            routing = (ROOT / "plugins/dcc-mcp/skills/dcc-cua/SKILL.md").read_bytes()
+            self.assertIn(b"response_projection", routing)
+            for needle in terminal_discoveries:
+                self.assertIn(needle.encode("utf-8"), routing)
+            self.assertIn(b"dcc_cua_record_task_outcome", routing)
+            self.assertIn(b"dcc_cua_record_model_usage", routing)
+            self.assertIn(b"dcc_cua_metrics", routing)
+            self.assertIn(b"elapsed_ms", routing)
+            self.assertEqual(routing, (npm / "skills/dcc-cua/SKILL.md").read_bytes())
+            routing_archives = list(skills.glob("dcc-cua-[0-9]*.zip"))
+            self.assertEqual(1, len(routing_archives))
+            with ZipFile(routing_archives[0]) as archive:
+                self.assertEqual(routing, archive.read("dcc-cua/SKILL.md"))
+
+            canonical_references = (
+                "SKILL.md",
+                "references/BACKPACK_MODELING.md",
+            )
+            for relative in canonical_references:
                 expected = (ROOT / "plugins/dcc-mcp/skills/dcc-mcp" / relative).read_bytes()
                 self.assertEqual(expected, (npm / "skills/dcc-mcp" / relative).read_bytes())
                 with ZipFile(archives[0]) as archive:
