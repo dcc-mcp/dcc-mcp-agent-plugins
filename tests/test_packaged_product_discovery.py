@@ -136,8 +136,10 @@ class PackagedProductDiscoveryTests(unittest.TestCase):
 
             adaptive = (
                 "references/backpack-modeling/references/decision-programs.md",
+                "references/backpack-modeling/references/native-ui.md",
                 "references/backpack-modeling/scripts/checkpoint_plan.py",
                 "references/backpack-modeling/scripts/index_workflows.py",
+                "references/backpack-modeling/scripts/task_jsonl_modeling.py",
             )
             expected_bytes = {
                 relative: (ROOT / "plugins/dcc-mcp/skills/dcc-mcp" / relative).read_bytes()
@@ -164,12 +166,27 @@ class PackagedProductDiscoveryTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(0, imported.returncode, imported.stdout + imported.stderr)
+            task_jsonl_help = subprocess.run(
+                [
+                    sys.executable, "-B",
+                    str(installed_modules / "task_jsonl_modeling.py"),
+                    "--help",
+                ],
+                cwd=output,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(0, task_jsonl_help.returncode, task_jsonl_help.stdout + task_jsonl_help.stderr)
+            self.assertIn("--repo", task_jsonl_help.stdout)
+            self.assertIn("--output", task_jsonl_help.stdout)
 
             source_manifest = json.loads(
                 (ROOT / "plugins/dcc-mcp/skills/dcc-mcp/references/backpack-modeling/source.json").read_text(
                     encoding="utf-8"
                 )
             )
+            self.assertNotIn("downstream_override", source_manifest)
             regression = subprocess.run(
                 [
                     sys.executable, "-I", "-B",

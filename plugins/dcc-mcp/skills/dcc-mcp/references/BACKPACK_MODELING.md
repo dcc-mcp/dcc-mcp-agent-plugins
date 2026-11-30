@@ -9,6 +9,7 @@ exact DCC-CUA commit and file hashes. Run the bundled files directly from the
 skill installation.
 
 For a hand-built demonstration, use the [native UI plan and workflow index](backpack-modeling/references/native-ui.md).
+The same guide includes a runnable [Task JSONL modeling and crash-resume example](backpack-modeling/references/native-ui.md#run-the-task-jsonl-modeling-and-recovery-example) backed by the bundled [task_jsonl_modeling.py](backpack-modeling/scripts/task_jsonl_modeling.py).
 Observe the current modeling context, group known toolbar actions and shortcuts into a bounded CUA plan, and verify each geometry milestone in the application. The installed index compiler takes reviewed operation notes from multiple DCCs and writes a separate version- and mode-scoped knowledge root for each profile.
 
 For batches selected from live application state, read the
@@ -18,12 +19,10 @@ Provide the task's `readback`, `decide` and guarded `dispatch` callbacks. Resume
 with the same program ID, document binding and checkpoint directory so pending
 actions are reconciled against application evidence before further input.
 
-The installed `checkpoint_plan.py` carries a scoped downstream replay-safety
-patch relative to its pinned upstream commit. It persists an already-applied
-proof as verified before pending actions are dispatched, so a failed final
-readback cannot leave that effect eligible for replay. `source.json` records
-the upstream and downstream SHA-256 values and the override source path. The
-sync tool drops the delta when upstream ships identical bytes.
+The bundled `checkpoint_plan.py` is the exact pinned upstream implementation.
+Upstream now contains atomic replay-safety journaling and POSIX directory
+durability, so the earlier downstream override is retired. The bundled
+regression verifies that an applied proof survives a failed final readback.
 
 ### Project a partially applied batch
 

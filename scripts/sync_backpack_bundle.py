@@ -23,6 +23,7 @@ COMMIT = re.compile(r"[0-9a-f]{40}")
 COMPONENT = re.compile(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*")
 REQUIRED = {"LICENSE", "scripts/run.py", "references/rebuild.md"}
 UPSTREAM_OVERRIDE_SHA256 = "f200870995bc93b1fdf42f5402a007763642039d4c7524a7580cda7c7e26d830"
+UPSTREAM_FIXED_SHA256 = "790342f3ae830446a9bc200b8249409ca65e365fde1d4abefca39ddfeca6b645"
 
 
 def git(repository: Path, *args: str) -> bytes:
@@ -82,6 +83,10 @@ def snapshot(commit: str, *, require_main: bool = False) -> dict[str, bytes]:
     upstream_override_sha256 = hashlib.sha256(upstream_override).hexdigest()
     if upstream_override == override:
         # Upstream has adopted the override; stop recording a downstream delta.
+        return {**files, MANIFEST: (json.dumps(manifest, indent=2) + "\n").encode("utf-8")}
+    if upstream_override_sha256 == UPSTREAM_FIXED_SHA256:
+        # Upstream PR #457 fixed the same replay-safety and durability issues.
+        # Keep its native checkpoint module and omit the downstream delta.
         return {**files, MANIFEST: (json.dumps(manifest, indent=2) + "\n").encode("utf-8")}
     if upstream_override_sha256 != UPSTREAM_OVERRIDE_SHA256:
         raise ValueError(

@@ -164,6 +164,19 @@ class SnapshotOverrideTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "rebase the downstream override"):
                 updater.snapshot("a" * 40)
 
+    def test_upstream_fixed_plan_drops_the_downstream_override(self) -> None:
+        fixed = b"upstream fixed checkpoint plan\n"
+        source = {**self.source, "scripts/checkpoint_plan.py": fixed}
+        digest = hashlib.sha256(fixed).hexdigest()
+        with patch.object(updater, "source_files", return_value=source), patch.object(
+            updater, "UPSTREAM_FIXED_SHA256", digest
+        ):
+            result = updater.snapshot("a" * 40)
+        manifest = json.loads(result[updater.MANIFEST])
+        self.assertEqual(result["scripts/checkpoint_plan.py"], fixed)
+        self.assertNotIn("downstream_override", manifest)
+        self.assertEqual(manifest["sha256"]["scripts/checkpoint_plan.py"], digest)
+
     def test_known_upstream_base_gets_the_documented_override(self) -> None:
         source = {
             **self.source,
