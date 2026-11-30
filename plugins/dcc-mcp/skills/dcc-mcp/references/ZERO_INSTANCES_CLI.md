@@ -6,12 +6,13 @@ only runtime-registration evidence. It does not prove that the application is
 unsupported, uninstalled, impossible to bootstrap from a project, or
 incompatible because of a version string or custom fork.
 
-Before treating zero inventory as setup, distinguish a continuation from a new
-task. If the user asked to continue prior work or an authorized DCC-CUA
-process/document is still available, diagnose the adapter and reattach the same
-exact target. Zero registry rows do not prove the application is closed. Do not
-launch a replacement or manufacture IDs from titles, counts, or sessions. See
-[continuation identity](CONTINUATION.md).
+Before treating zero inventory as setup, classify the request. A continuation
+of prior work must diagnose the adapter and reattach that exact authorized
+process/document. If the user explicitly requests an independent new task, do
+not reattach the prior target merely because it remains available; follow the
+new-task branch below. Zero registry rows do not prove the application is
+closed. Do not launch a replacement or manufacture IDs from titles, counts, or
+sessions. See [continuation identity](CONTINUATION.md).
 
 - `dccmcp health` succeeds,
 - `dccmcp list` returns `"total": 0` for local inventory, or

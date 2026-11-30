@@ -54,6 +54,18 @@ class ContinuationGuidanceTests(unittest.TestCase):
                 self.assertIn("closed", document)
         self.assertIn("eight running `maya.exe` processes with zero registry rows", normalized(SKILL))
         self.assertIn("diagnose the adapter", normalized(UI))
+        self.assertIn(
+            "if the user explicitly requests an independent new task, do not reattach the prior target",
+            normalized(ZERO),
+        )
+        self.assertIn(
+            "reattach that exact authorized process/document",
+            normalized(ZERO),
+        )
+        self.assertIn(
+            "for a continuation, diagnose the adapter and reattach the same authorized process/document",
+            normalized(SKILL),
+        )
 
     def test_no_fabricated_identifiers_and_new_tasks_remain_allowed(self) -> None:
         guide = normalized(GUIDE)

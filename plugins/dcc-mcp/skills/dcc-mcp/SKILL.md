@@ -434,7 +434,13 @@ Interpret the result:
 
 ## Step 1 — Select a Live Instance
 
-Run `dccmcp list` whenever a DCC starts or stops. Report `total`, counts by `dcc_type`, stale rows, and the chosen instance. If `total == 0`, stop and ask whether the user wants setup guidance; continue only after approval.
+Run `dccmcp list` whenever a DCC starts or stops. Report `total`, counts by
+`dcc_type`, stale rows, and the chosen instance. If `total == 0`, classify the
+request before setup. For a continuation, diagnose the adapter and reattach the
+same authorized process/document. An explicitly independent new task does not
+reuse the prior target merely because it remains available. If the independent
+task has no instance and setup is needed, stop and ask whether the user wants
+setup guidance; continue only after approval.
 
 ## Step 2 — Search Tools
 
