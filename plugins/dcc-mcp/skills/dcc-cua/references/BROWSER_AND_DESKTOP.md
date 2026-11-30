@@ -17,6 +17,13 @@ do not authorize a screenshot, DOM read, or input action. Do not infer a target
 from a title when an exact identifier exists, and do not select the first
 candidate from an ambiguous result.
 
+Independent browser tabs may run as separate workers when each worker owns its
+exact tab, persistent connection, checkpoint, and document state. Browser DOM
+discovery and non-focus form operations may run in parallel when the Host
+advertises that concurrency. Serialize active-tab changes, focused form entry,
+field dependencies, submit, and any other work that shares native focus,
+selection, or application-global transaction state.
+
 - Bind the exact tab/target returned by DCC-CUA; do not infer it from a title
   alone when an exact target identifier exists.
 - Keep connection-scoped sessions and capabilities on one Host connection.

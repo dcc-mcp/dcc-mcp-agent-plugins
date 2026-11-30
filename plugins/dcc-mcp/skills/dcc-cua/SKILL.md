@@ -1,7 +1,11 @@
 ---
 name: dcc-cua
 description: >-
-  Control application UI through project-owned DCC-CUA. Use for explicit DCC-CUA requests, including browsers and non-DCC apps, or DCC-MCP UI fallback.
+  Default complex-task route for project-owned DCC-CUA control across DCC,
+  browser, form, and independent background UI workflows. Explicit DCC-CUA
+  requests must select it. Automatically use bounded decision programs,
+  parallelize isolated focus domains, serialize shared native focus, and retain
+  checkpoint evidence for resume.
 license: MIT-0
 allowed-tools: Bash Read
 metadata:
@@ -9,8 +13,8 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform routing contract. The current DCC-CUA host is independently released and reached through the official dccmcp CUA forwarding contract; exact platform capabilities remain runtime-discovered.
-    version: "0.19.131"
-    search-hint: "dcc-cua DCC CUA dcc cua our dcc-cua our dcc cua 我们的 dcc-cua 我们的 dcc cua project-owned UI control browser DOM exact PID HWND computer use automation task-jsonl mcp-server terminal_task response_projection"
+    version: "0.19.132"
+    search-hint: "default complex task dcc-cua DCC CUA dcc cua our dcc-cua our dcc cua 我们的 dcc-cua 我们的 dcc cua project-owned UI control automatic bounded long decision programs parallel isolated browser DOM form independent background controls shared native focus serialized checkpoint evidence resume exact PID HWND computer use automation task-jsonl mcp-server terminal_task response_projection"
     tags: "dcc-cua, dcc-ui-control, ui-control, browser-dom, exact-window, computer-use, infrastructure"
   openclaw:
     emoji: "🖱️"
@@ -155,6 +159,40 @@ Continue within the existing task grant until the requested destination state
 is verified, or a concrete blocker requires user action. Do not ask again for
 authorized steps. An `input sent` acknowledgement is not completion evidence.
 
+## Default complex-task routing
+
+Treat a workflow as complex when its next actions depend on repeated
+observations, it spans multiple targets or documents, or it coordinates several
+application routes. Select this general DCC-CUA route automatically for complex
+DCC UI, browser, form, and independent background-control work. The user does
+not need to request a program, script, or parallel workers.
+
+1. Use an owning typed DCC-MCP tool or an explicit application gesture adapter
+   when it directly expresses the operation. Verify the typed result before
+   routing the remaining work through DCC-CUA.
+2. Partition work by exact target and native focus domain. A focus domain
+   includes one interactive desktop, its foreground keyboard and pointer
+   stream, active controls, modal chains, and application state changed by
+   those inputs.
+3. Run isolated work in parallel when every worker has its own exact PID/HWND
+   or browser tab binding, persistent connection, checkpoint, and application
+   state. This can include independent browser DOM discovery, non-focus form
+   operations, and Windows background UIA controls when the running Host
+   advertises the required concurrency.
+4. Serialize workers that share native focus, an active tab, a document,
+   selection, modal chain, or application-global transaction. Foreground
+   gestures, held keys, focused form entry, and dependent background controls
+   execute one step at a time on one persistent session.
+5. Automatically select a bounded [decision program](https://github.com/dcc-mcp/dcc-cua/blob/main/skills/cua-cli/references/decision-programs.md)
+   for the long portion of the workflow. Use finite batches of at most 64 named
+   actions, choose each batch from a fresh readback, and stop at visual or
+   creative decisions.
+6. Persist the exact binding, observation epoch, decision facts, proofs, and
+   checkpoint before dispatch. Verify application state after delivery. Resume
+   the same checkpoint only after revalidating the binding and settled proofs.
+   An unknown or in-flight input blocks replay until the application establishes
+   a settled outcome.
+
 For native application menu bars, prefer the negotiated `native_menu_path`
 route through `ui_control__act(action="invoke_menu", menu_path=[...])` when a
 semantic menu click or Alt mnemonic cannot prove that a popup opened. A menu
@@ -163,18 +201,19 @@ and verify the popup or resulting application state with a fresh snapshot.
 
 ## Long-running tasks and batching
 
+For long-running visual tasks or batching, read
+[continuity and evidence epochs](references/CONTINUITY.md). Use Host-held state
+only when the running version advertises it; otherwise keep sequential verified
+steps. Discovery must not invalidate an active action chain.
+
+For a recorded UI run, use [cua-cli](https://github.com/dcc-mcp/dcc-cua/tree/main/skills/cua-cli)
+with the same exact-window binding and readback requirements.
+
 For a repeatable Blender, Maya, or 3ds Max backpack build, use the `dcc-mcp`
 skill's bundled runner and
 [backpack modeling instructions](https://github.com/dcc-mcp/dcc-mcp-agent-plugins/blob/main/plugins/dcc-mcp/skills/dcc-mcp/references/BACKPACK_MODELING.md).
 The standalone DCC-CUA plugin exposes the original `dcc-backpack-modeling`
 skill and its own installed `scripts/run.py`.
-For a recorded UI run, use [cua-cli](https://github.com/dcc-mcp/dcc-cua/tree/main/skills/cua-cli)
-with the same exact-window binding and readback requirements.
-
-For long-running visual tasks or batching, read
-[continuity and evidence epochs](references/CONTINUITY.md). Use Host-held state
-only when the running version advertises it; otherwise keep sequential verified
-steps. Discovery must not invalidate an active action chain.
 
 For runtimes advertising `response_projection`, keep one persistent CLI
 `host-jsonl` or MCP task connection and set `"response_projection":"structured_only"`

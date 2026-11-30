@@ -237,6 +237,11 @@ application UI route. Typed DCC-MCP tools remain first. `DCC-CUA` and
 `ui-control` are searchable names for the same project-owned application UI
 provider across DCC, browser, and non-DCC apps; explicit DCC-CUA requests never
 fall back to generic Computer Use, Browser, or Chrome providers.
+Complex UI work routes to bounded decision programs by default. Isolated browser
+DOM, form, UIA, and background control tasks can run in parallel while workers
+that share native focus, tabs, selections, modal chains, or application-global
+transactions remain serialized. Evidence and checkpoint state support safe
+resume.
 
 `docs/DISTRIBUTION.md` is generated from the same source and lists every
 channel plus ready-to-paste entries for the directories that need a human
@@ -254,7 +259,7 @@ python scripts/build_geo_site.py --check  # fail when the committed doc is stale
 | `dcc-mcp` | Operate live DCC applications through structured tools |
 | `dcc-mcp-skills-creator` | Create and validate DCC-MCP Skills |
 | `dcc-mcp-creator` | Create and modernize DCC-MCP adapters |
-| `dcc-cua` | Route bounded DCC, browser, and non-DCC UI actions through project-owned DCC-CUA |
+| `dcc-cua` | Default complex-task DCC-CUA route with automatic bounded decision programs, isolated parallel work, shared-native-focus serialization, evidence, and resume across DCC, browser, form, and background UI workflows |
 
 This repository is the sole source of truth for all four public Skills. It
 owns their instruction bodies, helpers, tests, versions, product discovery

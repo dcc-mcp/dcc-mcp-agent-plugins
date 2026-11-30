@@ -43,3 +43,26 @@ class AgentPluginContractTests(unittest.TestCase):
         self.assertIn("dccmcp cua -- host-ensure", skill)
         self.assertNotIn("components status dcc-cua", skill)
         self.assertNotIn("components ensure dcc-cua", skill)
+
+    def test_cua_skill_discovers_default_complex_task_routing(self) -> None:
+        def normalized(relative: str) -> str:
+            text = (ROOT / relative).read_text(encoding="utf-8")
+            return " ".join(text.replace("[", " ").replace("]", " ").split()).casefold()
+
+        skill = normalized("plugins/dcc-mcp/skills/dcc-cua/SKILL.md")
+        interface = normalized("plugins/dcc-mcp/skills/dcc-cua/agents/openai.yaml")
+        required = (
+            "complex",
+            "automatically select a bounded decision program",
+            "browser",
+            "form",
+            "independent background",
+            "parallel",
+            "shared native focus",
+            "checkpoint",
+            "resume",
+        )
+        for document in (skill, interface):
+            for term in required:
+                with self.subTest(document=document[:24], term=term):
+                    self.assertIn(term, document)

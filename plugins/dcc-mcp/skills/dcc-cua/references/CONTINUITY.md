@@ -5,6 +5,20 @@ latest frame and observation ID, action-evidence epoch, last receipt, pending
 candidates and completed targets in the Host. Do not reconstruct authority by
 replaying model history or assume that a packaged skill installs this capability.
 
+## Focus domains and parallel work
+
+Partition a complex task by exact PID/HWND or browser tab and by native focus
+domain. Independent browser DOM discovery, non-focus form operations, and
+Windows background UIA controls may run in parallel when each worker has a
+separate persistent connection, checkpoint, target, and application state, and
+the Host advertises the required concurrency.
+
+Serialize work that shares the native keyboard or pointer stream, active tab,
+focused editor, selection, modal chain, document, or application-global
+transaction. Run foreground gestures and held keys one at a time. Keep browser
+form entry and its submit on one worker when focus or field dependencies are
+shared. If concurrency readiness is ambiguous, serialize that focus domain.
+
 ## Epoch ownership and discovery
 
 The Host owns the action-evidence epoch. It advances when action-scoped evidence
@@ -21,15 +35,18 @@ Never suppress or renumber a Host epoch to hide a gap.
 
 ## Receipt chain
 
-Batching is a bounded sequence, not coordinate replay. Each mutating step consumes
-the preceding action receipt and a newly published observation. Require matching
-PID/HWND, a completed receipt, a non-empty transition fence, and the observation
-parent matching the receipt's `post_observation_id`. Its epoch must be exactly
+Batching is a bounded sequence, not coordinate replay. Within one mutation chain,
+each mutating step consumes the preceding action receipt and a newly published
+observation. Require matching PID/HWND, a completed receipt, a non-empty
+transition fence, and the observation parent matching the receipt's
+`post_observation_id`. Its epoch must be exactly
 `receipt.post_action_evidence_epoch + 1` (the chain's `previous_epoch + 1`).
 
 Abort on stale observation, changed target, missing receipt, failed effect
 verification or epoch gap. If this chain is unavailable, batch only independent
-non-mutating discovery. Serialize all mutating actions.
+non-mutating discovery. Serialize mutating actions that share a focus domain,
+document, or transaction. Isolated background mutations may use separate
+workers while the Host's concurrency guarantees remain proven.
 
 ## Checkpoint and resume
 
@@ -42,6 +59,11 @@ checkpoint before continuing. If refresh or intervening activity breaks the
 required receipt chain, discard pending candidates and establish a fresh verified
 chain; do not replay the previous mutation or reset the Host counter. User
 interruption still requires fresh authorization before resuming.
+
+Persist each finite batch, decision facts, exact binding, epoch, proofs and
+application readback before dispatch. Resume only the same checkpoint after
+revalidating the binding and settled proofs. An unknown or in-flight input blocks
+replay until the application establishes a settled outcome.
 
 ## Compact evidence
 
