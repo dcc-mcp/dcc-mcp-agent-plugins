@@ -143,6 +143,8 @@ Read only the reference needed for the selected task:
 | Read a YouTube/other video tutorial or reproduce its DCC technique | [Tutorial reading and native replay](references/TUTORIAL_REPLAY.md); use supplied timestamped captions or frames and validate a bounded native result |
 | Menus, dialogs, browser or other application UI | [UI workflows](references/UI_WORKFLOWS.md) and the bundled `dcc-cua` skill; keep its exact binding and interruption contract |
 | Rebuild the three showcase backpacks in Blender, Maya, or 3ds Max | [Bundled backpack modeling and batch scripts](references/BACKPACK_MODELING.md) |
+| Choose native UI batches from observed state or resume a checkpointed program | [Decision-program guide](references/backpack-modeling/references/decision-programs.md) and [checkpoint_plan module](references/backpack-modeling/scripts/checkpoint_plan.py), using the existing guarded DCC-CUA task |
+| Drive a bounded native UI plan from a terminal script | [Backpack modeling guide](references/BACKPACK_MODELING.md) and bundled `dcc-cua` skill; verify `task-jsonl`, `mcp-server` and `manifest.core_bridge.terminal_task` against the running release |
 | DCC-MCP marketplace discovery, package installation or binary update | [Marketplace maintenance](references/MARKETPLACE_MAINTENANCE.md); catalog discovery needs no live instance |
 | Installing or probing an open-source application, including a portable build | [Host software deployment](references/HOST_SOFTWARE_DEPLOYMENT.md); software availability and adapter support are separate facts |
 | Recreating vector artwork through a native adapter or extension | [Native vector workflow](references/NATIVE_VECTOR_WORKFLOW.md); require real host creation, export and acceptance evidence |

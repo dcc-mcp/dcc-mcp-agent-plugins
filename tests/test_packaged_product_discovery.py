@@ -116,6 +116,78 @@ class PackagedProductDiscoveryTests(unittest.TestCase):
                 with ZipFile(archives[0]) as archive:
                     self.assertEqual(expected, archive.read(f"dcc-mcp/{relative}"))
 
+            projection_guide = ROOT / "plugins/dcc-mcp/skills/dcc-mcp/references/BACKPACK_MODELING.md"
+            projection_text = projection_guide.read_text(encoding="utf-8")
+            self.assertIn("response_projection", projection_text)
+
+            terminal_discoveries = (
+                "task-jsonl",
+                "mcp-server",
+                "manifest.core_bridge.terminal_task",
+            )
+            for needle in terminal_discoveries:
+                self.assertIn(needle, projection_text)
+            self.assertIn("dcc_cua_record_task_outcome", projection_text)
+            self.assertIn("dcc_cua_record_model_usage", projection_text)
+            self.assertIn("dcc_cua_metrics", projection_text)
+            self.assertIn("elapsed_ms", projection_text)
+            self.assertIn("same connection", projection_text.lower())
+
+            adaptive = (
+                "references/backpack-modeling/references/decision-programs.md",
+                "references/backpack-modeling/scripts/checkpoint_plan.py",
+                "references/backpack-modeling/scripts/index_workflows.py",
+            )
+            expected_bytes = {
+                relative: (ROOT / "plugins/dcc-mcp/skills/dcc-mcp" / relative).read_bytes()
+                for relative in adaptive
+            }
+            for relative, expected in expected_bytes.items():
+                self.assertEqual(expected, (npm / "skills/dcc-mcp" / relative).read_bytes())
+                with ZipFile(archives[0]) as archive:
+                    self.assertEqual(expected, archive.read(f"dcc-mcp/{relative}"))
+
+            installed_modules = npm / "skills/dcc-mcp/references/backpack-modeling/scripts"
+            imported = subprocess.run(
+                [
+                    sys.executable, "-I", "-B", "-c",
+                    "import sys; sys.path.insert(0, sys.argv[1]); "
+                    "from checkpoint_plan import Action, AskPlanner, Batch, Binding, Proof, Readback, run_plan, run_program; "
+                    "from index_workflows import compile_notes; "
+                    "assert callable(run_plan) and callable(run_program) and callable(compile_notes)",
+                    str(installed_modules),
+                ],
+                cwd=output,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(0, imported.returncode, imported.stdout + imported.stderr)
+
+            routing = (ROOT / "plugins/dcc-mcp/skills/dcc-cua/SKILL.md").read_bytes()
+            self.assertIn(b"response_projection", routing)
+            for needle in terminal_discoveries:
+                self.assertIn(needle.encode("utf-8"), routing)
+            self.assertIn(b"dcc_cua_record_task_outcome", routing)
+            self.assertIn(b"dcc_cua_record_model_usage", routing)
+            self.assertIn(b"dcc_cua_metrics", routing)
+            self.assertIn(b"elapsed_ms", routing)
+            self.assertEqual(routing, (npm / "skills/dcc-cua/SKILL.md").read_bytes())
+            routing_archives = list(skills.glob("dcc-cua-[0-9]*.zip"))
+            self.assertEqual(1, len(routing_archives))
+            with ZipFile(routing_archives[0]) as archive:
+                self.assertEqual(routing, archive.read("dcc-cua/SKILL.md"))
+
+            canonical_references = (
+                "SKILL.md",
+                "references/BACKPACK_MODELING.md",
+            )
+            for relative in canonical_references:
+                expected = (ROOT / "plugins/dcc-mcp/skills/dcc-mcp" / relative).read_bytes()
+                self.assertEqual(expected, (npm / "skills/dcc-mcp" / relative).read_bytes())
+                with ZipFile(archives[0]) as archive:
+                    self.assertEqual(expected, archive.read(f"dcc-mcp/{relative}"))
+
     def test_unreal_chinese_identity_reaches_every_installable_projection(self) -> None:
         alias = "虚幻引擎"
         canonical = load_product_catalog()
