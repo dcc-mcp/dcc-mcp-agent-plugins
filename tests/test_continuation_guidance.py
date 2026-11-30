@@ -66,6 +66,14 @@ class ContinuationGuidanceTests(unittest.TestCase):
             "for a continuation, diagnose the adapter and reattach the same authorized process/document",
             normalized(SKILL),
         )
+        self.assertIn(
+            "for a continuation, diagnose and reattach the authorized target before setup",
+            normalized(SKILL),
+        )
+        self.assertIn(
+            "for a continuation, diagnose and reattach the authorized target",
+            normalized(CLI),
+        )
 
     def test_no_fabricated_identifiers_and_new_tasks_remain_allowed(self) -> None:
         guide = normalized(GUIDE)

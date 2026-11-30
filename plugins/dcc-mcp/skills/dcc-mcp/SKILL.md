@@ -137,12 +137,13 @@ agrees after the original target is proven unrecoverable. See
   instance that owns the requested scene. Ask only if ownership is ambiguous.
 - A launched CLI with a health error needs `dccmcp doctor`, not reinstallation.
   If the executable is missing, use the official CLI setup after user approval.
-- With zero instances, stop tool search and calls. Only local zero inventory
-  uses `dccmcp --output json dcc-types --dcc-type <dcc>`;
-  remote zero inventory uses exact catalog matching followed by a plan-only
-  install command. Follow [zero-instance recovery](references/ZERO_INSTANCES_CLI.md).
-  `live_instances: 0` proves no registration, not missing support, installation,
-  or process closure. For a continuation, diagnose and reattach before setup.
+- With zero instances, classify the request before setup. For a continuation,
+  diagnose and reattach the authorized target before setup. For a new task,
+  stop tool search and calls. Only local zero inventory uses
+  `dccmcp --output json dcc-types --dcc-type <dcc>`; remote zero inventory uses
+  exact catalog matching followed by a plan-only install command. Follow
+  [zero-instance recovery](references/ZERO_INSTANCES_CLI.md). `live_instances: 0`
+  proves no registration, not missing support, installation, or process closure.
 - Search narrowly by intent and target, copy the returned slug, and follow its
   validated `next_step`: call, describe, or load with correlated arguments.
   Use the current schema; never invent slugs. Prefer `--output toon` for agent
