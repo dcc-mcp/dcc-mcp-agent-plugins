@@ -18,7 +18,7 @@ enter or copy credentials, tokens, or recovery codes.
 Load the **DCC UI Control** runtime with `dccmcp load-skill ui-control` only
 when structured DCC capabilities cannot reach the required semantic UI:
 
-1. `ui_control__snapshot` with an exact `process_id`, `window_handle`, or `window_title`.
+1. `ui_control__snapshot` with the bound exact `process_id` and `window_handle`; `window_title` alone is not a binding.
 2. `ui_control__find` and one semantic `ui_control__act` when possible. For native menus, use `invoke_menu` with an explicit `menu_path` when semantic delivery cannot prove a Qt popup opened; require `native_menu_path`, honor `verification_required`, and re-observe.
 3. `ui_control__snapshot` after every action before choosing the next action.
 4. `ui_control__stop_computer_use` when the fallback completes, fails, or is abandoned.
@@ -32,6 +32,20 @@ confirmations remain trusted human boundaries even with full agent access.
 
 The UI Control `session_id` identifies its scoped UI session, not stats
 attribution. Use `--agent-session-id <task-id>` for `_meta.agent_context.session_id`.
+
+### Continuation and exact target identity
+
+When the user continues prior UI work, reattach the same authorized process and
+application document. Preserve the exact instance ID, PID, native HWND, and
+document identity separately. A stats session and a UI Control `session_id` are
+logical identifiers, not process identity. If the adapter registration is
+missing, diagnose the adapter and use bounded metadata discovery to recover the
+same authorized target. `live_instances: 0` does not prove the process closed.
+For example, eight running `maya.exe` processes with zero registry rows require
+adapter diagnosis or reattachment of the same authorized DCC-CUA
+process/document. Never invent or silently replace an identifier. An explicit
+independent new task may use a new instance or document. See
+[continuation identity](CONTINUATION.md).
 
 ### Scoped window recovery
 

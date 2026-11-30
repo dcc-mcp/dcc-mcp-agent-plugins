@@ -36,7 +36,7 @@ jobs:
           python scripts/build_npm_package.py
           archive="dist/dcc-mcp-agent-plugin-${version}.zip"
           git archive --format=zip --prefix=dcc-mcp/ --output="$archive" HEAD:plugins/dcc-mcp
-          python -c 'import sys, zipfile; archive=zipfile.ZipFile(sys.argv[1]); assert "虚幻引擎" in archive.read("dcc-mcp/skills/dcc-mcp/SKILL.md").decode("utf-8")' "$archive"
+          python -c 'import sys, zipfile; archive=zipfile.ZipFile(sys.argv[1]); skill=archive.read("dcc-mcp/skills/dcc-mcp/SKILL.md").decode("utf-8"); assert "虚幻引擎" in skill; assert "Continuation and exact target identity" in skill; assert "dcc-mcp/skills/dcc-mcp/references/CONTINUATION.md" in archive.namelist()' "$archive"
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}

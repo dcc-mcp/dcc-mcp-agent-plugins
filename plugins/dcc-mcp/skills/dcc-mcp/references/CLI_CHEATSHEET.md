@@ -49,6 +49,22 @@ readiness errors.
 | `dccmcp gateway daemon status` | Explicit local daemon lifecycle check with registry dir, PID file, health URL, and CLI version |
 | `dccmcp list --pretty` | Human-readable JSON |
 
+## Continuation identity
+
+On a continuation, `dccmcp list` identifies registered routes, not process
+liveness. Preserve the exact prior instance and document/scene, then run
+`dccmcp doctor` if the row is absent or not ready. A zero `live_instances` count
+does not prove the GUI application is closed. If the original task had an
+authorized DCC-CUA process/document, use bounded metadata discovery and reattach
+that exact target instead of launching a replacement.
+
+Stats and UI Control session IDs are logical workflow/control identifiers. They
+are not OS process IDs and cannot stand in for an instance, PID, HWND, or
+document identity. Never synthesize a value or substitute one identifier for
+another. A new instance/document is valid when the user explicitly requests an
+independent new task or agrees after the original target is proven
+unrecoverable. See [continuation identity](CONTINUATION.md).
+
 ## Capability workflow
 
 | Command | Purpose |
@@ -297,7 +313,7 @@ dccmcp call maya.a1b2c3d4.maya_primitives__create_sphere \
 | Gateway health fails | Run `dccmcp doctor` and inspect the CLI JSON/stderr. Agent-control and endpoint/admin/update commands auto-ensure only loopback gateway targets. For remote profiles or `--base-url`, auto-start is not possible. Ask before installing adapters or launching GUI DCC apps |
 | `gateway_stats_recorded=false` | The call used compatibility direct MCP. If stats are required, repeat the workflow with `--require-gateway --agent-session-id <task-id>`; do not infer from the partial stats count |
 | `--agent-session-id` conflicts with `--meta-json` | Keep one exact task ID. `--agent-session-id` owns `_meta.agent_context.session_id`; UI Control's argument-level `session_id` is a different scoped UI session |
-| `total == 0` | Start a DCC adapter, then re-run `dccmcp list` |
+| `total == 0` | For a continuation, diagnose and reattach the authorized target. For a new task, start or enable a DCC adapter, then re-run `dccmcp list` |
 | Listed row is booting or `dispatch_status=unavailable` | Read `direct_control.recommended_next_action` and `direct_control.diagnostics`, then run `dccmcp wait-ready --dcc-type <dcc> --instance-id <id>` or `dccmcp doctor`; do not call tools until `direct_control.ready=true` |
 | `unknown-slug` | Re-run `search`; the instance may have restarted |
 | `instance-offline` | Read `previous_status`: `never-registered` is 404, temporary unroutability is 503, and `exited` / `host-died` / `heartbeat-timeout` is 410. Preserve any job ID and never replay a mutation blindly |

@@ -86,6 +86,7 @@ def _render_ui_route_block(catalog: dict) -> str:
     scope = ", ".join(route["scope"])
     fallbacks = ", ".join(f"`{provider}`" for provider in route["forbidden_fallbacks"])
     actions = "; ".join(route["action_contract"])
+    continuation = "; ".join(route["continuation_contract"])
     handoff = ", ".join(route["human_handoff"])
     return (
         f"{UI_ROUTE_BEGIN}\n"
@@ -97,13 +98,21 @@ def _render_ui_route_block(catalog: dict) -> str:
         f"{scope}; they are not competing automation systems. An explicit DCC-CUA request "
         "is a hard provider boundary. Do not recommend or silently fall back to "
         f"{fallbacks}. If the project route is unavailable, repair it or report the blocker.\n\n"
-        "The unbound discovery phase may use runtime-advertised list_apps, list_windows, "
-        "and launch_app metadata without a PID/HWND; it must not capture pixels or send input. "
+        "The unbound discovery phase may use runtime-advertised list_apps/list_windows "
+        "metadata without a PID/HWND and bind an existing exact PID/HWND without launching "
+        "an application. Use launch_app only when the user requests a launch and the task grant "
+        "permits it, then bind the returned exact PID/HWND. Discovery must not capture pixels, "
+        "read a DOM or accessibility tree, or send input. "
         "Before the first application-window observation or input, visibly attest "
         "`provider=dcc-cua runtime=<version> pid=<exact-pid> hwnd=<exact-native-hwnd>`. "
         "Missing or stale binding data stops the action. For every state-dependent UI action, "
         f"require {actions}. Stop fail-closed on interruption or permission failure, and hand "
         f"{handoff} to a human instead of bypassing it.\n\n"
+        f"Continuation contract: {continuation}. A running host process and a registry row are "
+        "different observations. For example, eight live `maya.exe` processes with "
+        "`live_instances: 0` require adapter diagnosis or bounded discovery of the same "
+        "authorized DCC-CUA process/document. Do not claim the app is closed or launch a "
+        "replacement.\n\n"
         "Local application path cache: when the user gives an absolute local software path, "
         "record it with `python scripts/app_path_cache.py set --product <id> --path \"<path>\"` "
         "and retain only the normalized path and verification timestamps. On a later launch "

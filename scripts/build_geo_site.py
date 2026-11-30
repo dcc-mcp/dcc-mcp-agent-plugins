@@ -647,6 +647,7 @@ def _ui_routing_lines(route: dict) -> list[str]:
     search_terms = " and ".join(route["search_terms"])
     scope = ", ".join(route["scope"])
     actions = "; ".join(route["action_contract"])
+    continuation = "; ".join(route["continuation_contract"])
     fallbacks = ", ".join(route["forbidden_fallbacks"])
     challenges = ", ".join(route["human_handoff"])
     attestation = []
@@ -663,8 +664,23 @@ def _ui_routing_lines(route: dict) -> list[str]:
             f"canonical/default {provider} route across {scope}; they are not competing "
             "automation systems."
         ),
-        "Before UI observation or input, attest " + ", ".join(attestation) + ".",
+        (
+            "With no target, use runtime-advertised list_apps/list_windows for bounded "
+            "metadata-only discovery without PID/HWND. Bind a discovered exact PID/HWND "
+            "without launching an application. Use launch_app only when the user requests "
+            "a launch and the task grant permits it; bind the returned exact PID/HWND. "
+            "Discovery must not capture pixels, read a DOM or accessibility tree, or send input."
+        ),
+        "Before the first application-window observation or input, attest "
+        + ", ".join(attestation)
+        + ".",
         f"For every state-dependent action: {actions}.",
+        f"Continuation contract: {continuation}.",
+        (
+            "A running host process and a registry row are different observations. For "
+            "example, eight live maya.exe processes with live_instances: 0 require adapter "
+            "diagnosis or bounded discovery of the same authorized DCC-CUA process/document."
+        ),
         (
             f"Explicit {route['search_terms'][0]} requests are a hard provider boundary; "
             f"never substitute or fall back to {fallbacks}."

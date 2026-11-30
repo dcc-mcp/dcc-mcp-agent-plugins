@@ -14,7 +14,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform Windows/macOS/Linux. Requires the independently installed official dccmcp CLI on PATH. Use --require-gateway and --agent-session-id when gateway stats are required.
-    version: "0.19.132"
+    version: "0.19.133"
     search-hint: "DCC-MCP typed tool discovery create edit inspect simulate animate render composite export automate 操作 控制 创建 编辑 检查 动画 渲染 合成 导出; released products: 3dsmax Autodesk 3ds Max 3ds Max aftereffects Adobe After Effects After Effects blender godot Godot Engine houdini SideFX Houdini katana Foundry Katana maya Autodesk Maya mobu Autodesk MotionBuilder MotionBuilder nuke Foundry Nuke openusd Universal Scene Description photoshop Adobe Photoshop premiere Adobe Premiere Pro Premiere Pro Adobe Premiere renderdoc shotgrid Autodesk Flow Production Tracking Flow Production Tracking substance3d_designer Adobe Substance 3D Designer Substance 3D Designer Substance Designer substance3d_painter Adobe Substance 3D Painter Substance 3D Painter Substance Painter unreal Unreal Engine UE4 UE5 虚幻引擎 UE zbrush obs OBS Studio OBS 录屏 OBS录屏 OBS 录制 OBS录制 liquigen Liquid Gen office-suite Microsoft Office Microsoft Excel Microsoft Word Microsoft Outlook 表格 电子表格 做表 spreadsheet Excel Word Outlook; application UI route: DCC-CUA dcc cua ui-control browser UI bounded list_apps list_windows launch_app discovery then exact PID HWND fresh observation latest snapshot post-action readback no generic Computer Use; local application path cache cached executable path ask before launch guide a new path"
     tags: "dcc, dcc-mcp, typed-tools, dcc-cua, ui-control, 3dsmax, aftereffects, blender, godot, houdini, katana, maya, mobu, nuke, openusd, photoshop, premiere, renderdoc, shotgrid, substance3d_designer, substance3d_painter, unreal, zbrush, obs, liquigen, office-suite"
   openclaw:
@@ -34,7 +34,9 @@ Load `references/PRODUCTS.json` only when released-product support, aliases, or 
 
 `DCC-CUA` and `ui-control` name one project-owned `dcc-cua` route for DCC application UI, browser UI, non-DCC application UI; they are not competing automation systems. An explicit DCC-CUA request is a hard provider boundary. Do not recommend or silently fall back to `Codex/OpenAI Computer Use`, `computer-use Skill`, `@oai/sky`, `Browser plugin`, `Chrome plugin`. If the project route is unavailable, repair it or report the blocker.
 
-The unbound discovery phase may use runtime-advertised list_apps, list_windows, and launch_app metadata without a PID/HWND; it must not capture pixels or send input. Before the first application-window observation or input, visibly attest `provider=dcc-cua runtime=<version> pid=<exact-pid> hwnd=<exact-native-hwnd>`. Missing or stale binding data stops the action. For every state-dependent UI action, require fresh observation before every state-dependent action; latest snapshot or semantic reference only; post-action state readback; stop on interruption or permission failure. Stop fail-closed on interruption or permission failure, and hand CAPTCHA, authentication challenge, security challenge to a human instead of bypassing it.
+The unbound discovery phase may use runtime-advertised list_apps/list_windows metadata without a PID/HWND and bind an existing exact PID/HWND without launching an application. Use launch_app only when the user requests a launch and the task grant permits it, then bind the returned exact PID/HWND. Discovery must not capture pixels, read a DOM or accessibility tree, or send input. Before the first application-window observation or input, visibly attest `provider=dcc-cua runtime=<version> pid=<exact-pid> hwnd=<exact-native-hwnd>`. Missing or stale binding data stops the action. For every state-dependent UI action, require fresh observation before every state-dependent action; latest snapshot or semantic reference only; post-action state readback; stop on interruption or permission failure. Stop fail-closed on interruption or permission failure, and hand CAPTCHA, authentication challenge, security challenge to a human instead of bypassing it.
+
+Continuation contract: a continuation resumes the same authorized process and application document or scene; a stats or UI control session identifies logical work, not the OS process; zero live registry rows prove only that no matching adapter row was found; reattach the same authorized process/document or diagnose the adapter before replacement; never synthesize or silently replace process, window, instance, session, or document identifiers; an explicit independent new task may use a new instance or document. A running host process and a registry row are different observations. For example, eight live `maya.exe` processes with `live_instances: 0` require adapter diagnosis or bounded discovery of the same authorized DCC-CUA process/document. Do not claim the app is closed or launch a replacement.
 
 Local application path cache: when the user gives an absolute local software path, record it with `python scripts/app_path_cache.py set --product <id> --path "<path>"` and retain only the normalized path and verification timestamps. On a later launch request, run `python scripts/app_path_cache.py prompt --product <id> --name "<name>"` (add `--install-available` only for an installable route), tell the user the cached path, and ask explicitly whether to start it; never launch from a cached path without confirmation. If the path is stale or missing, guide the user to provide a new absolute path and show `dccmcp install --dcc-type <id> --dcc-path "<path>"` when installation is available. See `references/LOCAL_APP_PATH_CACHE.md`.
 
@@ -113,15 +115,35 @@ Use `dccmcp` when shell access exists, unless the user selects native MCP.
 MCP-only clients use the equivalent structured inventory/search/load/describe/call tools.
 Keep one transport and exact instance for the operation.
 
+### Continuation and exact target identity
+
+A request to continue or resume existing work carries the previously authorized
+instance and application document/scene into the new turn. Reattach to that
+exact target and verify the document/scene before further mutation. A stats task
+ID or DCC UI Control `session_id` identifies logical work or attribution, not
+the OS process.
+
+`total: 0` or `live_instances: 0` proves only that no matching adapter row was
+found. It does not prove the application is closed. Eight running `maya.exe`
+processes with zero registry rows require `dccmcp doctor`, adapter diagnostics,
+or bounded discovery of the same authorized DCC-CUA process/document. Do not
+launch a replacement or synthesize a process, window, instance, session, or
+document identifier. Starting or selecting a new instance/document breaks
+continuation unless the user explicitly requests an independent new task or
+agrees after the original target is proven unrecoverable. See
+[continuation identity](references/CONTINUATION.md).
+
 - Start local work with `dccmcp list`. Inspect live readiness and select the
   instance that owns the requested scene. Ask only if ownership is ambiguous.
 - A launched CLI with a health error needs `dccmcp doctor`, not reinstallation.
   If the executable is missing, use the official CLI setup after user approval.
-- With zero instances, stop tool search and calls. Only local zero inventory
-  uses `dccmcp --output json dcc-types --dcc-type <dcc>`;
-  remote zero inventory uses exact catalog matching followed by a plan-only
-  install command. Follow [zero-instance recovery](references/ZERO_INSTANCES_CLI.md).
-  `live_instances: 0` proves no registration, not missing support or installation.
+- With zero instances, classify the request before setup. For a continuation,
+  diagnose and reattach the authorized target before setup. For a new task,
+  stop tool search and calls. Only local zero inventory uses
+  `dccmcp --output json dcc-types --dcc-type <dcc>`; remote zero inventory uses
+  exact catalog matching followed by a plan-only install command. Follow
+  [zero-instance recovery](references/ZERO_INSTANCES_CLI.md). `live_instances: 0`
+  proves no registration, not missing support, installation, or process closure.
 - Search narrowly by intent and target, copy the returned slug, and follow its
   validated `next_step`: call, describe, or load with correlated arguments.
   Use the current schema; never invent slugs. Prefer `--output toon` for agent
@@ -413,7 +435,13 @@ Interpret the result:
 
 ## Step 1 — Select a Live Instance
 
-Run `dccmcp list` whenever a DCC starts or stops. Report `total`, counts by `dcc_type`, stale rows, and the chosen instance. If `total == 0`, stop and ask whether the user wants setup guidance; continue only after approval.
+Run `dccmcp list` whenever a DCC starts or stops. Report `total`, counts by
+`dcc_type`, stale rows, and the chosen instance. If `total == 0`, classify the
+request before setup. For a continuation, diagnose the adapter and reattach the
+same authorized process/document. An explicitly independent new task does not
+reuse the prior target merely because it remains available. If the independent
+task has no instance and setup is needed, stop and ask whether the user wants
+setup guidance; continue only after approval.
 
 ## Step 2 — Search Tools
 

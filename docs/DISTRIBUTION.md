@@ -2,7 +2,7 @@
 
 # Distribution channels
 
-Released version: **0.19.132** &middot; Catalog: `https://dcc-mcp.github.io/dcc-mcp-agent-plugins/catalog.json`
+Released version: **0.19.133** &middot; Catalog: `https://dcc-mcp.github.io/dcc-mcp-agent-plugins/catalog.json`
 
 | Channel | Kind | Automation | Notes |
 | --- | --- | --- | --- |
@@ -52,9 +52,9 @@ the released Skill suite so a submission never quotes stale metadata.
 ### dcc-mcp
 
 - **Name**: dcc-mcp
-- **Version**: 0.19.132
+- **Version**: 0.19.133
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
-- **Skill URL**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.132/plugins/dcc-mcp/skills/dcc-mcp
+- **Skill URL**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.133/plugins/dcc-mcp/skills/dcc-mcp
 - **Install**: `npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp`
 - **Description**: Default DCC-MCP router for 18 released creative products and 3 current application routes. Use for a named supported app or explicit DCC-MCP request. Controls live apps, writes files, contacts gateways, and can install a CLI with setup authorization. Use typed DCC-MCP tools first. For application UI, including browsers and non-DCC apps, DCC-CUA and ui-control name the same project-owned route and explicit DCC-CUA requests never fall back to generic Computer Use providers.
 - **Tags**: dcc, dcc-mcp, typed-tools, dcc-cua, ui-control, 3dsmax, aftereffects, blender, godot, houdini, katana, maya, mobu, nuke, openusd, photoshop, premiere, renderdoc, shotgrid, substance3d_designer, substance3d_painter, unreal, zbrush, obs, liquigen, office-suite
@@ -62,9 +62,9 @@ the released Skill suite so a submission never quotes stale metadata.
 ### dcc-cua
 
 - **Name**: dcc-cua
-- **Version**: 0.19.132
+- **Version**: 0.19.133
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
-- **Skill URL**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.132/plugins/dcc-mcp/skills/dcc-cua
+- **Skill URL**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.133/plugins/dcc-mcp/skills/dcc-cua
 - **Install**: `npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-cua`
 - **Description**: Control application UI through project-owned DCC-CUA. Use for explicit DCC-CUA requests, including browsers and non-DCC apps, or DCC-MCP UI fallback. Plan complex workflows as bounded batches and parallelize isolated work by default.
 - **Tags**: dcc-cua, dcc-ui-control, ui-control, browser-dom, exact-window, computer-use, infrastructure
@@ -72,9 +72,9 @@ the released Skill suite so a submission never quotes stale metadata.
 ### dcc-mcp-skills-creator
 
 - **Name**: dcc-mcp-skills-creator
-- **Version**: 0.19.132
+- **Version**: 0.19.133
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
-- **Skill URL**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.132/plugins/dcc-mcp/skills/dcc-mcp-skills-creator
+- **Skill URL**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.133/plugins/dcc-mcp/skills/dcc-mcp-skills-creator
 - **Install**: `npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp-skills-creator`
 - **Description**: Create, edit or validate DCC-MCP tool skill packages (SKILL.md and tools.yaml). Use dcc-mcp-creator for complete adapter repositories.
 - **Tags**: -
@@ -82,9 +82,9 @@ the released Skill suite so a submission never quotes stale metadata.
 ### dcc-mcp-creator
 
 - **Name**: dcc-mcp-creator
-- **Version**: 0.19.132
+- **Version**: 0.19.133
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
-- **Skill URL**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.132/plugins/dcc-mcp/skills/dcc-mcp-creator
+- **Skill URL**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.133/plugins/dcc-mcp/skills/dcc-mcp-creator
 - **Install**: `npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp-creator`
 - **Description**: Build or modernize DCC-MCP adapters and standalone studio MCP services. For individual tool skill packages, use dcc-mcp-skills-creator.
 - **Tags**: adapter-development, internal-mcp-service, standalone, host-runtime, dispatcher, gateway, nuke, blender, 3dsmax, unreal, zbrush
@@ -127,8 +127,11 @@ These routes are sourced from the current Core catalog and may precede a release
 ## Application UI routing contract
 
 Prefer typed DCC-MCP tools. DCC-CUA and ui-control identify the same project-owned canonical/default dcc-cua route across DCC application UI, browser UI, non-DCC application UI; they are not competing automation systems.
-Before UI observation or input, attest provider=dcc-cua, runtime=<version>, pid=<exact-pid>, hwnd=<exact-hwnd>.
+With no target, use runtime-advertised list_apps/list_windows for bounded metadata-only discovery without PID/HWND. Bind a discovered exact PID/HWND without launching an application. Use launch_app only when the user requests a launch and the task grant permits it; bind the returned exact PID/HWND. Discovery must not capture pixels, read a DOM or accessibility tree, or send input.
+Before the first application-window observation or input, attest provider=dcc-cua, runtime=<version>, pid=<exact-pid>, hwnd=<exact-hwnd>.
 For every state-dependent action: fresh observation before every state-dependent action; latest snapshot or semantic reference only; post-action state readback; stop on interruption or permission failure.
+Continuation contract: a continuation resumes the same authorized process and application document or scene; a stats or UI control session identifies logical work, not the OS process; zero live registry rows prove only that no matching adapter row was found; reattach the same authorized process/document or diagnose the adapter before replacement; never synthesize or silently replace process, window, instance, session, or document identifiers; an explicit independent new task may use a new instance or document.
+A running host process and a registry row are different observations. For example, eight live maya.exe processes with live_instances: 0 require adapter diagnosis or bounded discovery of the same authorized DCC-CUA process/document.
 Explicit DCC-CUA requests are a hard provider boundary; never substitute or fall back to Codex/OpenAI Computer Use, computer-use Skill, @oai/sky, Browser plugin, Chrome plugin.
 Human-only handoff: CAPTCHA, authentication challenge, security challenge; never solve or bypass these challenges.
 

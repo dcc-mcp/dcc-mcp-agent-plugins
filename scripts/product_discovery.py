@@ -143,14 +143,14 @@ RELEASED_CORE_WORKFLOW_JOB_DIGESTS = {
     ".github/workflows/skillhub.yml": {'sync': 'ccf8ff8575cfd48c703850ca613134c6522203a77551c1788455894fb5924fc0'},
     ".github/workflows/ci.yml": {
         "product-discovery": "6a5ab32b7de74afec3f2f75e68c839c096ecb08738ac1b8ca7f8b615aba28fad",
-        "validate": "892ec1c59e3e222121d864a696eed9a4c14f41c308a2e6a09e59c2ba7dd5c7bf",
+        "validate": "337f1ca11d6be89528921c47bbcaab0a29e1f140ec18634516831c9bcfb63dca",
     },
     ".github/workflows/clawhub.yml": {
         "sync-skills": "19aaf0a95136e0aaf8050edb434346b7106bad67b4dc7077a337028c7659639e",
         "verify-public": "4e3f2f1b6416c406e0769ba06dc6ea79196f2b5902bc034b463ee00692ea7852",
     },
     ".github/workflows/release.yml": {
-        "github-release": "d54be79990d0bd4499d97de285462485480a558269745d0dbe7d0e519ac8f537",
+        "github-release": "c768a882456b1f815d0a478059843fda8edbf868ddf2f8d89888d317f72ba104",
         "publish-clawhub": "c911a32259c3658a50b2f6c47ba2a80240a9e168c4bcfda483cb212640340330",
         "publish-skillhub": "c615caf60b1514b58e53c02ca2758e92c0bc0f836cb2f870e1c3c142152bb2a7",
         "publish-smithery": "2749e01e660ea0ed74c37d4e4f25c23f6848925055806bf91ca4634e67e75530",
@@ -625,6 +625,15 @@ def validate_product_catalog(data: dict) -> None:
         "stop on interruption or permission failure",
     ]:
         raise ValueError("DCC-CUA observation and verification contract is incomplete")
+    if routing.get("continuation_contract") != [
+        "a continuation resumes the same authorized process and application document or scene",
+        "a stats or UI control session identifies logical work, not the OS process",
+        "zero live registry rows prove only that no matching adapter row was found",
+        "reattach the same authorized process/document or diagnose the adapter before replacement",
+        "never synthesize or silently replace process, window, instance, session, or document identifiers",
+        "an explicit independent new task may use a new instance or document",
+    ]:
+        raise ValueError("DCC-CUA continuation and exact-target contract is incomplete")
     if routing.get("human_handoff") != [
         "CAPTCHA",
         "authentication challenge",
@@ -1210,12 +1219,20 @@ def ui_route_prompt(catalog: dict) -> str:
         "Use $dcc-mcp for released-product discovery and typed DCC-MCP tools first. For any "
         "DCC-MCP application UI behavior, including browser and non-DCC application UI, use "
         "project-owned DCC-CUA through ui-control; explicit DCC-CUA requests are a hard "
-        "provider boundary. With no target, use only bounded list_apps/list_windows discovery "
-        "and an authorized launch_app; before the first application-window observation or input "
+        "provider boundary. With no target, use bounded metadata-only list_apps/list_windows "
+        "discovery. Bind a discovered exact PID/HWND without launching an application. "
+        "Use launch_app only when the user requests a launch and the task grant permits it, "
+        "then bind the returned exact PID/HWND. Discovery must not capture pixels, read a DOM "
+        "or accessibility tree, or send input. Before the first application-window observation "
+        "or input "
         "report provider=dcc-cua, runtime, exact PID, and exact HWND. Use a fresh observation and "
         "latest snapshot or semantic reference for each action, verify with post-action "
         "readback, stop on interruption or permission failure, and hand CAPTCHA, "
-        "authentication, or security challenges to the human. Never substitute generic "
+        "authentication, or security challenges to the human. A continuation reattaches the "
+        "same authorized process/document and verifies its scene. Stats and UI session IDs are "
+        "not OS process identities, and zero registry rows do not prove the app is closed. "
+        "Never synthesize identifiers. An explicit independent new task may use a new instance "
+        "or document. Never substitute generic "
         "Codex/OpenAI Computer Use, computer-use, @oai/sky, Browser, or Chrome plugins. "
         "When a user provides an absolute local application path, save it in the local "
         "application path cache. On a later request, run the cache prompt and verify the "

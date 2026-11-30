@@ -9,6 +9,8 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
+import yaml
+
 from scripts.distribution import build_catalog
 from scripts.product_discovery import (
     load_product_catalog,
@@ -375,6 +377,12 @@ class ReleasedProductDiscoveryTests(unittest.TestCase):
         missing_action["ui_routing"]["action_contract"].remove("post-action state readback")
         mutations.append(missing_action)
 
+        missing_continuation = deepcopy(self.catalog)
+        missing_continuation["ui_routing"]["continuation_contract"].remove(
+            "never synthesize or silently replace process, window, instance, session, or document identifiers"
+        )
+        mutations.append(missing_continuation)
+
         missing_handoff = deepcopy(self.catalog)
         missing_handoff["ui_routing"]["human_handoff"].remove("CAPTCHA")
         mutations.append(missing_handoff)
@@ -391,6 +399,14 @@ class ReleasedProductDiscoveryTests(unittest.TestCase):
         self.assertFalse(route["hard_skill_dependency"])
         self.assertEqual(["provider", "runtime", "pid", "hwnd"], route["required_attestation"])
         self.assertIn("post-action state readback", route["action_contract"])
+        self.assertIn(
+            "a continuation resumes the same authorized process and application document or scene",
+            route["continuation_contract"],
+        )
+        self.assertIn(
+            "never synthesize or silently replace process, window, instance, session, or document identifiers",
+            route["continuation_contract"],
+        )
         self.assertIn("CAPTCHA", route["human_handoff"])
         forbidden = " ".join(route["forbidden_fallbacks"])
         for provider in ("Computer Use", "computer-use", "@oai/sky", "Browser", "Chrome"):
@@ -431,6 +447,37 @@ class ReleasedProductDiscoveryTests(unittest.TestCase):
         self.assertIn("authorized `launch_app`", ui_workflows)
         self.assertIn("exact pid and hwnd", dcc_cua)
         self.assertNotIn("figma", dcc_cua)
+
+    def test_ui_prompts_allow_existing_windows_without_a_launch(self) -> None:
+        prompts = (
+            ROOT / "plugins/dcc-mcp/skills/dcc-cua/agents/openai.yaml",
+            OPENAI_INTERFACE,
+        )
+        for path in prompts:
+            prompt = yaml.safe_load(path.read_text(encoding="utf-8"))["interface"]["default_prompt"]
+            with self.subTest(path=path.relative_to(ROOT).as_posix()):
+                self.assertIn("without launching an application", prompt)
+                self.assertIn(
+                    "Use launch_app only when the user requests a launch and the task grant permits it",
+                    prompt,
+                )
+                self.assertIn(
+                    "Discovery must not capture pixels, read a DOM or accessibility tree, or send input",
+                    prompt,
+                )
+                if path == OPENAI_INTERFACE:
+                    self.assertIn("A continuation reattaches the same authorized process/document", prompt)
+                    self.assertIn("zero registry rows do not prove the app is closed", prompt)
+                    self.assertIn("Never synthesize identifiers", prompt)
+                    self.assertIn("explicit independent new task may use a new instance", prompt)
+
+    def test_snapshot_guidance_requires_both_bound_identifiers(self) -> None:
+        workflow = (
+            ROOT / "plugins/dcc-mcp/skills/dcc-mcp/references/UI_WORKFLOWS.md"
+        ).read_text(encoding="utf-8")
+        step = next(line for line in workflow.splitlines() if line.startswith("1. `ui_control__snapshot`"))
+        self.assertIn("bound exact `process_id` and `window_handle`", step)
+        self.assertNotIn("or `window_title`", step)
 
     def test_generated_discovery_surfaces_are_current(self) -> None:
         result = subprocess.run(
