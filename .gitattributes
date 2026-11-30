@@ -1,3 +1,4 @@
 # Preserve upstream Git blob bytes for the verified companion snapshot.
 /plugins/dcc-mcp/skills/dcc-mcp/references/backpack-modeling/** -text
 /scripts/downstream_overrides/** -text
+/tests/checkpoint_override_regression.py -text

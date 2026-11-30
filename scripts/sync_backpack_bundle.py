@@ -22,6 +22,7 @@ DOWNSTREAM_OVERRIDE = ROOT / "scripts" / "downstream_overrides" / "checkpoint_pl
 COMMIT = re.compile(r"[0-9a-f]{40}")
 COMPONENT = re.compile(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*")
 REQUIRED = {"LICENSE", "scripts/run.py", "references/rebuild.md"}
+UPSTREAM_OVERRIDE_SHA256 = "f200870995bc93b1fdf42f5402a007763642039d4c7524a7580cda7c7e26d830"
 
 
 def git(repository: Path, *args: str) -> bytes:
@@ -68,23 +69,31 @@ def snapshot(commit: str, *, require_main: bool = False) -> dict[str, bytes]:
     override_name = "scripts/checkpoint_plan.py"
     # Upstream blobs are LF; normalize a CRLF working-tree checkout on Windows.
     override = DOWNSTREAM_OVERRIDE.read_bytes().replace(b"\r\n", b"\n")
-    upstream_override = files[override_name]
-    changed = upstream_override == override
     manifest = {
         "repository": REPOSITORY,
         "commit": commit,
         "skill_path": SOURCE,
         "sha256": {name: hashlib.sha256(content).hexdigest() for name, content in sorted(files.items())},
     }
-    if changed:
+    # A pin before the checkpoint-plan feature has nothing to patch.
+    if override_name not in files:
+        return {**files, MANIFEST: (json.dumps(manifest, indent=2) + "\n").encode("utf-8")}
+    upstream_override = files[override_name]
+    upstream_override_sha256 = hashlib.sha256(upstream_override).hexdigest()
+    if upstream_override == override:
         # Upstream has adopted the override; stop recording a downstream delta.
         return {**files, MANIFEST: (json.dumps(manifest, indent=2) + "\n").encode("utf-8")}
+    if upstream_override_sha256 != UPSTREAM_OVERRIDE_SHA256:
+        raise ValueError(
+            "upstream checkpoint_plan.py changed outside the documented replay-safety fix; "
+            "rebase the downstream override before updating the pin"
+        )
     files[override_name] = override
     manifest["sha256"][override_name] = hashlib.sha256(override).hexdigest()
     manifest["downstream_override"] = {
         "path": override_name,
         "upstream_commit": commit,
-        "upstream_sha256": hashlib.sha256(upstream_override).hexdigest(),
+        "upstream_sha256": upstream_override_sha256,
         "downstream_sha256": manifest["sha256"][override_name],
         "reason": (
             "Persist applied proofs as verified before dispatching pending actions, "

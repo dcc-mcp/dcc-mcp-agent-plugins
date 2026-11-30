@@ -12,7 +12,7 @@
     "scripts/blender_shapes.py": "15ca114ed38a93e4c5880b50e3ea9d9f207fc6792664f06f36b94fa91270d81d",
     "scripts/blender_sleeve_comparison.py": "775de4db0afe707d3a351eee1c2259959e5f648e3ba8946a545a6a54d503cc26",
     "scripts/blender_verify.py": "5aea16c6c4f710cc7b7f346e8ee14a76e573ab4a85cd691a19acaf9426c6aff4",
-    "scripts/checkpoint_plan.py": "54e5be73353af6be29501b3ae8f713987fa024d2a18b7aeb84625d30dcf5da3c",
+    "scripts/checkpoint_plan.py": "27884bb3c30b2a0f4513ce5cf5847995c1a0b71b6eac07aad73f81c505553691",
     "scripts/index_workflows.py": "0ea87c48b4cee06a7474e4e899e0909f0023efd3ba98940197424ac2b7163d44",
     "scripts/max_steps.py": "9466626d34795bce0cbebb33d756ec4e7c0bfc99295eb40b21fa71c77c4f4121",
     "scripts/max_verify.py": "66beb16b8039d5d9a684844bcbaa26e8bf131d555312775d3f5bb44ba9e7aa5e",
@@ -27,7 +27,7 @@
     "path": "scripts/checkpoint_plan.py",
     "upstream_commit": "b639b304459852a00c624257000c5866253008dc",
     "upstream_sha256": "f200870995bc93b1fdf42f5402a007763642039d4c7524a7580cda7c7e26d830",
-    "downstream_sha256": "54e5be73353af6be29501b3ae8f713987fa024d2a18b7aeb84625d30dcf5da3c",
+    "downstream_sha256": "27884bb3c30b2a0f4513ce5cf5847995c1a0b71b6eac07aad73f81c505553691",
     "reason": "Persist applied proofs as verified before dispatching pending actions, preventing replay if a resumed final readback fails.",
     "source": "scripts/downstream_overrides/checkpoint_plan.py",
     "upstream_followup": "dcc-cua checkpoint_plan.py replay-safety change after PR #455"

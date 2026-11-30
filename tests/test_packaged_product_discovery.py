@@ -170,24 +170,6 @@ class PackagedProductDiscoveryTests(unittest.TestCase):
                     encoding="utf-8"
                 )
             )
-            override = source_manifest["downstream_override"]
-            self.assertEqual("scripts/checkpoint_plan.py", override["path"])
-            self.assertEqual(source_manifest["commit"], override["upstream_commit"])
-            self.assertEqual(
-                source_manifest["sha256"]["scripts/checkpoint_plan.py"],
-                override["downstream_sha256"],
-            )
-            override_bytes = (ROOT / override["source"]).read_bytes()
-            normalized_override = override_bytes.replace(b"\r\n", b"\n")
-            self.assertEqual(
-                normalized_override,
-                expected_bytes["references/backpack-modeling/scripts/checkpoint_plan.py"],
-            )
-            self.assertEqual(
-                hashlib.sha256(normalized_override).hexdigest(),
-                override["downstream_sha256"],
-            )
-
             regression = subprocess.run(
                 [
                     sys.executable, "-I", "-B",
@@ -201,41 +183,70 @@ class PackagedProductDiscoveryTests(unittest.TestCase):
             )
             self.assertEqual(0, regression.returncode, regression.stdout + regression.stderr)
 
-            patched = (
-                b"            # A proof observed as applied must survive a failed final readback.\n"
-                b"            # Record it before the next dispatch so resume cannot replay it.\n"
-                b"            if applied:\n"
-                b"                _record(path, journal, applied, proofs)\n"
-                b"            for action in pending:\n"
-            )
-            original = (
-                b"            for action in batch.actions:\n"
-                b"                entries.setdefault(action.id, {\"status\": \"in_flight\", \"evidence\": {}})\n"
-                b"            for action in pending:\n"
-            )
-            upstream_bytes = normalized_override.replace(patched, original)
-            self.assertNotEqual(normalized_override, upstream_bytes)
-            self.assertEqual(
-                hashlib.sha256(upstream_bytes).hexdigest(),
-                override["upstream_sha256"],
-            )
-            with TemporaryDirectory() as upstream_directory:
-                upstream_modules = Path(upstream_directory) / "scripts"
-                upstream_modules.mkdir()
-                (upstream_modules / "checkpoint_plan.py").write_bytes(upstream_bytes)
-                negative = subprocess.run(
-                    [
-                        sys.executable, "-I", "-B",
-                        str(ROOT / "tests" / "checkpoint_override_regression.py"),
-                        str(upstream_modules),
-                    ],
-                    cwd=upstream_directory,
-                    capture_output=True,
-                    text=True,
-                    check=False,
+            if "downstream_override" in source_manifest:
+                override = source_manifest["downstream_override"]
+                self.assertEqual("scripts/checkpoint_plan.py", override["path"])
+                self.assertEqual(source_manifest["commit"], override["upstream_commit"])
+                self.assertEqual(
+                    source_manifest["sha256"]["scripts/checkpoint_plan.py"],
+                    override["downstream_sha256"],
                 )
-            self.assertNotEqual(0, negative.returncode)
-            self.assertIn("AssertionError", negative.stderr)
+                override_bytes = (ROOT / override["source"]).read_bytes()
+                normalized_override = override_bytes.replace(b"\r\n", b"\n")
+                self.assertEqual(
+                    normalized_override,
+                    expected_bytes["references/backpack-modeling/scripts/checkpoint_plan.py"],
+                )
+                self.assertEqual(
+                    hashlib.sha256(normalized_override).hexdigest(),
+                    override["downstream_sha256"],
+                )
+                patched = (
+                    b"            # Journal applied proofs and pending actions in one write before\n"
+                    b"            # dispatch, so resume never sees a partial batch or replays it.\n"
+                    b"            for action in applied:\n"
+                    b"                entries[action.id] = {\n"
+                    b"                    \"status\": \"verified\",\n"
+                    b"                    \"evidence\": deepcopy(proofs[action.id].evidence) or {},\n"
+                    b"                }\n"
+                )
+                original = (
+                    b"            for action in batch.actions:\n"
+                    b"                entries.setdefault(action.id, {\"status\": \"in_flight\", \"evidence\": {}})\n"
+                )
+                # Undo the unrelated downstream durability fix as well, so the
+                # reconstructed bytes are the exact upstream checkpoint module.
+                durability_patch = (
+                    b"    if path.is_dir():\n"
+                    b"        if os.name != \"nt\":\n"
+                    b"            _sync_directory(path.parent)\n"
+                    b"        return\n"
+                )
+                upstream_bytes = normalized_override.replace(
+                    durability_patch, b"    if path.is_dir():\n        return\n"
+                ).replace(patched, original)
+                self.assertNotEqual(normalized_override, upstream_bytes)
+                self.assertEqual(
+                    hashlib.sha256(upstream_bytes).hexdigest(),
+                    override["upstream_sha256"],
+                )
+                with TemporaryDirectory() as upstream_directory:
+                    upstream_modules = Path(upstream_directory) / "scripts"
+                    upstream_modules.mkdir()
+                    (upstream_modules / "checkpoint_plan.py").write_bytes(upstream_bytes)
+                    negative = subprocess.run(
+                        [
+                            sys.executable, "-I", "-B",
+                            str(ROOT / "tests" / "checkpoint_override_regression.py"),
+                            str(upstream_modules),
+                        ],
+                        cwd=upstream_directory,
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                self.assertNotEqual(0, negative.returncode)
+                self.assertIn("AssertionError", negative.stderr)
 
             routing = (ROOT / "plugins/dcc-mcp/skills/dcc-cua/SKILL.md").read_bytes()
             self.assertIn(b"response_projection", routing)

@@ -10,6 +10,7 @@ from checkpoint_plan import (  # noqa: E402
     Action,
     Batch,
     Binding,
+    CheckpointBlocked,
     Proof,
     Readback,
     run_program,
@@ -35,13 +36,15 @@ def readback(bound, ids):
     return Readback(bound, {name: proof for name, proof in proofs.items() if name in requested}, state)
 
 with TemporaryDirectory() as directory:
+    blocked = False
     try:
         run_program(
             "program", binding, ("A", "B"), directory,
             decide=decide, dispatch=dispatch, readback=readback,
         )
-    except RuntimeError:
-        pass
+    except CheckpointBlocked:
+        blocked = True
+    assert blocked, "missing final readback contradiction: run_program returned normally"
     journal = json.loads((Path(directory) / "batch-0000.json").read_text(encoding="utf-8"))
     assert journal["entries"]["a"]["status"] == "verified"
     assert journal["entries"]["b"]["status"] == "verified"

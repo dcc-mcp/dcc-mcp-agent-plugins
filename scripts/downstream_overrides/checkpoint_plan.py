@@ -172,6 +172,8 @@ def _durable_replace(source, destination, *, replace_existing=True):
 
 def _create_checkpoint_directory(path):
     if path.is_dir():
+        if os.name != "nt":
+            _sync_directory(path.parent)
         return
     if path == path.parent:
         raise FileNotFoundError(f"checkpoint filesystem root is unavailable: {path}")
@@ -400,10 +402,13 @@ def _run_program_batch(plan, history, path, decision_state, state_after, dispatc
                 expected = state_after(expected, deepcopy(applied))
             if not _state_matches(expected, observed):
                 raise CheckpointBlocked("application state no longer matches the frozen decision")
-            # A proof observed as applied must survive a failed final readback.
-            # Record it before the next dispatch so resume cannot replay it.
-            if applied:
-                _record(path, journal, applied, proofs)
+            # Journal applied proofs and pending actions in one write before
+            # dispatch, so resume never sees a partial batch or replays it.
+            for action in applied:
+                entries[action.id] = {
+                    "status": "verified",
+                    "evidence": deepcopy(proofs[action.id].evidence) or {},
+                }
             for action in pending:
                 entries[action.id] = {"status": "in_flight", "evidence": {}}
             _save(path, journal)

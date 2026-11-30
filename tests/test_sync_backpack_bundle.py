@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -132,3 +134,48 @@ class ReplaceBundleTests(unittest.TestCase):
         backups = list(self.bundle.parent.glob("dcc-backpack-stage-*/previous"))
         self.assertEqual(len(backups), 1)
         self.assertEqual((backups[0] / "old.txt").read_bytes(), b"original")
+
+
+class SnapshotOverrideTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.override = updater.DOWNSTREAM_OVERRIDE.read_bytes().replace(b"\r\n", b"\n")
+        self.upstream = b"upstream checkpoint plan\n"
+        self.source = {
+            "LICENSE": b"license",
+            "scripts/run.py": b"runner",
+            "references/rebuild.md": b"guide",
+        }
+
+    def test_snapshot_without_an_upstream_plan_keeps_the_unpatched_source(self) -> None:
+        with patch.object(updater, "source_files", return_value=dict(self.source)):
+            result = updater.snapshot("a" * 40)
+        self.assertEqual(
+            set(result),
+            {*self.source, updater.MANIFEST},
+        )
+        self.assertNotIn("downstream_override", json.loads(result[updater.MANIFEST]))
+
+    def test_unrelated_upstream_plan_change_stops_the_pin(self) -> None:
+        source = {
+            **self.source,
+            "scripts/checkpoint_plan.py": self.upstream,
+        }
+        with patch.object(updater, "source_files", return_value=source):
+            with self.assertRaisesRegex(ValueError, "rebase the downstream override"):
+                updater.snapshot("a" * 40)
+
+    def test_known_upstream_base_gets_the_documented_override(self) -> None:
+        source = {
+            **self.source,
+            "scripts/checkpoint_plan.py": b"known upstream base\n",
+        }
+        with patch.object(updater, "source_files", return_value=source), patch.object(
+            updater, "UPSTREAM_OVERRIDE_SHA256", hashlib.sha256(source["scripts/checkpoint_plan.py"]).hexdigest()
+        ):
+            result = updater.snapshot("a" * 40)
+        manifest = json.loads(result[updater.MANIFEST])
+        self.assertEqual(result["scripts/checkpoint_plan.py"], self.override)
+        self.assertEqual(
+            manifest["sha256"]["scripts/checkpoint_plan.py"],
+            hashlib.sha256(self.override).hexdigest(),
+        )
