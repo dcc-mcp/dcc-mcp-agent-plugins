@@ -5,16 +5,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
-
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = REPO_ROOT / ".github" / "smithery-skills.json"
 API_BASE = "https://api.smithery.ai"
+USER_AGENT = "dcc-mcp-agent-plugins"
 SLUG_RE = re.compile(r"^[a-z0-9-]+$")
 NAME_RE = re.compile(r"^name:\s*[\"']?([a-z0-9-]+)[\"']?\s*$", re.MULTILINE)
 
@@ -31,7 +31,7 @@ def validate_manifest(path: Path = MANIFEST, repo_root: Path = REPO_ROOT) -> lis
     validated = []
     for entry in skills:
         if not isinstance(entry, dict):
-            raise ValueError("Smithery skill entries must be objects")
+            raise TypeError("Smithery skill entries must be objects")
         slug = entry.get("slug")
         relative_path = entry.get("path")
         git_url = entry.get("git_url")
@@ -67,6 +67,7 @@ def publish(namespace: str, skill: dict[str, str], api_key: str) -> dict:
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
             "Accept": "application/json",
+            "User-Agent": USER_AGENT,
         },
         method="PUT",
     )
