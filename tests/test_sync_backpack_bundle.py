@@ -29,6 +29,18 @@ class ReplaceBundleTests(unittest.TestCase):
         self.assertEqual(updater.local_files(), self.expected)
         self.assertEqual(list(self.bundle.parent.glob("dcc-backpack-stage-*")), [])
 
+    def test_replaces_an_explicit_bundle_with_a_custom_stage_prefix(self) -> None:
+        other = Path(self.directory.name) / "other"
+        other.mkdir()
+        (other / "old.txt").write_bytes(b"other")
+        updater.replace_bundle(
+            self.expected,
+            bundle=other,
+            prefix="shared-stage-",
+        )
+        self.assertEqual(updater.local_files(other), self.expected)
+        self.assertEqual(list(other.parent.glob("shared-stage-*")), [])
+
     def test_restores_original_after_backup_rename_is_interrupted(self) -> None:
         replace = Path.replace
 

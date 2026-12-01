@@ -152,7 +152,7 @@ publisher fails without publishing success. The initial PR still requires
 independent self-tests and review.
 
 For the initial bootstrap's packager refactor, require separate byte-for-byte
-equality evidence for all four canonical Skill ZIPs produced before and after
+equality evidence for all five canonical Skill ZIPs produced before and after
 the change. That evidence supports accepting the initial policy seam without
 manufacturing a Skill release; it is not trusted-gate enforcement or an ongoing
 waiver. After activation, packager-only changes require a suite version increase.

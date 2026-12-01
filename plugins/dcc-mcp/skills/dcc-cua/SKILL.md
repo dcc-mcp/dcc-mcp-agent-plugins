@@ -1,7 +1,7 @@
 ---
 name: dcc-cua
 description: >-
-  Control application UI through project-owned DCC-CUA. Use for explicit DCC-CUA requests, including browsers and non-DCC apps, or DCC-MCP UI fallback. Plan complex workflows as bounded batches and parallelize isolated work by default.
+  Default general DCC-CUA route for DCC, browser, form, independent background, and non-DCC UI work. Use for explicit DCC-CUA requests or complex and dependent workflows, including reuse of an existing live process, window, and document. Plan bounded batches, parallelize isolated targets, serialize shared focus, and preserve evidence for resume.
 license: MIT-0
 allowed-tools: Bash Read
 metadata:
@@ -9,8 +9,8 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform routing contract. The current DCC-CUA host is independently released and reached through the official dccmcp CUA forwarding contract; exact platform capabilities remain runtime-discovered.
-    version: "0.19.133"
-    search-hint: "dcc-cua DCC CUA dcc cua our dcc-cua our dcc cua 我们的 dcc-cua 我们的 dcc cua project-owned UI control browser DOM exact PID HWND computer use automation task-jsonl mcp-server terminal_task response_projection"
+    version: "0.19.134"
+    search-hint: "default general dcc-cua DCC CUA dcc cua our dcc-cua our dcc cua 我们的 dcc-cua 我们的 dcc cua browser form independent background complex dependent workflow existing live process window document arbitrary continuing application project-owned UI control browser DOM exact PID HWND computer use automation task-jsonl mcp-server terminal_task response_projection same process scene instance continuation registry zero"
     tags: "dcc-cua, dcc-ui-control, ui-control, browser-dom, exact-window, computer-use, infrastructure"
   openclaw:
     emoji: "🖱️"
@@ -21,6 +21,8 @@ metadata:
 
 Use this Skill as the canonical route whenever the user explicitly names
 `dcc-cua`, `DCC CUA`, `our dcc-cua`, or `我们的 dcc-cua`.
+It is also the default project route for complex or dependent DCC, browser,
+form, independent background, and non-DCC application UI work.
 
 ## Non-substitution contract
 
@@ -136,6 +138,21 @@ password, SSO, MFA, CAPTCHA, security, or account-permission UI, stop at that
 boundary and hand it to the user. Never enter or copy credentials, tokens,
 recovery codes, or session data through DCC-CUA. If the user completes the
 login, resume only after a fresh exact-window observation.
+
+## Continuation and exact target identity
+
+A request to continue or resume existing work carries the previously authorized
+OS process and application document or scene into the new turn. Inspect the
+local task journal for its launch identity, PID, HWND, and document; reattach to
+that exact live target and take a fresh observation before acting. A DCC-CUA UI
+`session_id`, task ID, or DCC-MCP instance does not identify the OS process.
+
+A zero session-registry count proves only that no matching CUA session was
+registered. It does not prove that the application or its window is absent. Do
+not launch a replacement or synthesize a process, window, instance, session,
+or document identifier. If the same target cannot be reattached, diagnose the
+project route and report the blocker. An explicitly requested independent new
+task may use a new process or document.
 
 ## Execution order
 

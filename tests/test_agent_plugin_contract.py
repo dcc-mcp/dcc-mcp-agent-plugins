@@ -43,3 +43,29 @@ class AgentPluginContractTests(unittest.TestCase):
         self.assertIn("dccmcp cua -- host-ensure", skill)
         self.assertNotIn("components status dcc-cua", skill)
         self.assertNotIn("components ensure dcc-cua", skill)
+
+    def test_cua_skill_preserves_exact_continuation_identity(self) -> None:
+        source = (ROOT / "plugins" / "dcc-mcp" / "skills" / "dcc-cua" / "SKILL.md").read_text(
+            encoding="utf-8"
+        )
+        metadata = source.split("---", 2)[1].lower()
+        skill = " ".join(source.lower().split())
+        for trigger in (
+            "default general dcc-cua",
+            "browser",
+            "form",
+            "independent background",
+            "complex and dependent workflow",
+            "existing live process",
+            "continuing",
+        ):
+            with self.subTest(trigger=trigger):
+                self.assertIn(trigger, " ".join(metadata.split()))
+        self.assertIn(
+            "previously authorized os process and application document or scene",
+            skill,
+        )
+        self.assertIn("a zero session-registry count proves only", skill)
+        self.assertIn("does not prove that the application or its window is absent", skill)
+        self.assertIn("do not launch a replacement", skill)
+        self.assertIn("explicitly requested independent new task", skill)
