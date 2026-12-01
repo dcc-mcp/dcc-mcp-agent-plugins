@@ -110,13 +110,14 @@ def snapshot(commit: str, *, require_main: bool = False) -> dict[str, bytes]:
     return {**files, MANIFEST: (json.dumps(manifest, indent=2) + "\n").encode("utf-8")}
 
 
-def local_files() -> dict[str, bytes]:
+def local_files(bundle: Path | None = None) -> dict[str, bytes]:
+    bundle = BUNDLE if bundle is None else bundle
     files = {}
-    for path in BUNDLE.rglob("*"):
+    for path in bundle.rglob("*"):
         if path.is_symlink():
-            raise ValueError(f"unexpected symlink in backpack snapshot: {path.relative_to(BUNDLE)}")
-        if path.is_file() and "__pycache__" not in path.relative_to(BUNDLE).parts:
-            files[path.relative_to(BUNDLE).as_posix()] = path.read_bytes()
+            raise ValueError(f"unexpected symlink in snapshot: {path.relative_to(bundle)}")
+        if path.is_file() and "__pycache__" not in path.relative_to(bundle).parts:
+            files[path.relative_to(bundle).as_posix()] = path.read_bytes()
     return files
 
 
@@ -126,9 +127,15 @@ def verify(actual: dict[str, bytes], expected: dict[str, bytes]) -> None:
         raise ValueError("backpack snapshot differs from its pinned source: " + ", ".join(changed))
 
 
-def replace_bundle(expected: dict[str, bytes]) -> None:
+def replace_bundle(
+    expected: dict[str, bytes],
+    *,
+    bundle: Path | None = None,
+    prefix: str = "dcc-backpack-stage-",
+) -> None:
     """Stage a complete snapshot and restore the previous bundle on handled failures."""
-    directory = Path(mkdtemp(prefix="dcc-backpack-stage-", dir=BUNDLE.parent))
+    bundle = BUNDLE if bundle is None else bundle
+    directory = Path(mkdtemp(prefix=prefix, dir=bundle.parent))
     backup = directory / "previous"
     installed = False
     try:
@@ -137,21 +144,21 @@ def replace_bundle(expected: dict[str, bytes]) -> None:
             destination = staged / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(content)
-        had_bundle = BUNDLE.exists()
+        had_bundle = bundle.exists()
         try:
             if had_bundle:
-                BUNDLE.replace(backup)
-            staged.replace(BUNDLE)
-            if local_files() != expected:
+                bundle.replace(backup)
+            staged.replace(bundle)
+            if local_files(bundle) != expected:
                 raise ValueError("new snapshot failed its post-write hash check")
             installed = True
         except BaseException:
             try:
-                # A failed backup rename leaves the original bundle at BUNDLE.
-                if (backup.exists() or not had_bundle) and BUNDLE.exists():
-                    rmtree(BUNDLE)
+                # A failed backup rename leaves the original bundle in place.
+                if (backup.exists() or not had_bundle) and bundle.exists():
+                    rmtree(bundle)
                 if backup.exists():
-                    backup.replace(BUNDLE)
+                    backup.replace(bundle)
             except BaseException as recovery_error:
                 raise OSError(
                     f"Snapshot rollback failed; recovery directory retained at {directory}"

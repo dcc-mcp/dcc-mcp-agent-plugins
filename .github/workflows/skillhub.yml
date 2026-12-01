@@ -22,6 +22,7 @@ on:
           - ""
           - dcc-cua
           - dcc-mcp
+          - dcc-model-quality
           - dcc-mcp-creator
           - dcc-mcp-skills-creator
       publish:

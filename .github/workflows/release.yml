@@ -25,6 +25,7 @@ jobs:
       - run: python scripts/setup_released_core.py --with-catalog-dependencies --ensure-cli-dir .released-cli
       - run: python scripts/validate_repository.py
       - run: python scripts/sync_backpack_bundle.py --check --require-main
+      - run: python scripts/sync_model_quality_skill.py --check --require-main
       - run: python scripts/sync_product_discovery.py --check --check-core-catalog --check-cli --cli .released-cli/dccmcp
       - run: python scripts/build_geo_site.py --check
       - name: Package release
@@ -36,7 +37,7 @@ jobs:
           python scripts/build_npm_package.py
           archive="dist/dcc-mcp-agent-plugin-${version}.zip"
           git archive --format=zip --prefix=dcc-mcp/ --output="$archive" HEAD:plugins/dcc-mcp
-          python -c 'import sys, zipfile; archive=zipfile.ZipFile(sys.argv[1]); skill=archive.read("dcc-mcp/skills/dcc-mcp/SKILL.md").decode("utf-8"); assert "虚幻引擎" in skill; assert "Continuation and exact target identity" in skill; assert "dcc-mcp/skills/dcc-mcp/references/CONTINUATION.md" in archive.namelist()' "$archive"
+          python -c 'import sys, zipfile; archive=zipfile.ZipFile(sys.argv[1]); names=set(archive.namelist()); skill=archive.read("dcc-mcp/skills/dcc-mcp/SKILL.md").decode("utf-8"); assert "虚幻引擎" in skill; assert "Continuation and exact target identity" in skill; assert "dcc-mcp/skills/dcc-mcp/references/CONTINUATION.md" in names; assert "dcc-mcp/skills/dcc-model-quality/agents/openai.yaml" in names; assert "dcc-mcp/skills/dcc-model-quality/scripts/check_obj.py" in names' "$archive"
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -150,9 +151,9 @@ jobs:
           install_root=$(mktemp -d)
           cd "$install_root"
           npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins \
-            --skill dcc-mcp dcc-mcp-creator dcc-mcp-skills-creator dcc-cua \
+            --skill dcc-mcp dcc-model-quality dcc-mcp-creator dcc-mcp-skills-creator dcc-cua \
             --agent claude-code codex cursor --copy --yes
-          for slug in dcc-mcp dcc-mcp-creator dcc-mcp-skills-creator dcc-cua; do
+          for slug in dcc-mcp dcc-model-quality dcc-mcp-creator dcc-mcp-skills-creator dcc-cua; do
             skill=".claude/skills/$slug/SKILL.md"
             test -f "$skill"
             grep -q "\"$version\"" "$skill" \

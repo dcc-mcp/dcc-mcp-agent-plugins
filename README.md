@@ -100,6 +100,7 @@ openclaw skills install @loonghao/dcc-mcp
 openclaw skills install @loonghao/dcc-mcp-skills-creator
 openclaw skills install @loonghao/dcc-mcp-creator
 openclaw skills install @loonghao/dcc-cua
+openclaw skills install @loonghao/dcc-model-quality
 ```
 
 Direct ClawHub installs are also supported (ClawHub 0.24.1 requires Node.js
@@ -110,6 +111,7 @@ npx --yes clawhub@0.24.1 install @loonghao/dcc-mcp
 npx --yes clawhub@0.24.1 install @loonghao/dcc-mcp-skills-creator
 npx --yes clawhub@0.24.1 install @loonghao/dcc-mcp-creator
 npx --yes clawhub@0.24.1 install @loonghao/dcc-cua
+npx --yes clawhub@0.24.1 install @loonghao/dcc-model-quality
 ```
 
 #### Keep installed Skills current
@@ -179,7 +181,7 @@ for the rollout and drift-check contract.
 
 ### Smithery Skills
 
-The four canonical Skills are mapped to Smithery's GitHub-backed Skills
+The five canonical Skills are mapped to Smithery's GitHub-backed Skills
 Registry. Search and install them with the Smithery CLI:
 
 ```bash
@@ -255,10 +257,15 @@ python scripts/build_geo_site.py --check  # fail when the committed doc is stale
 | `dcc-mcp-skills-creator` | Create and validate DCC-MCP Skills |
 | `dcc-mcp-creator` | Create and modernize DCC-MCP adapters |
 | `dcc-cua` | Route bounded DCC, browser, and non-DCC UI actions through project-owned DCC-CUA |
+| `dcc-model-quality` | Audit cross-DCC topology, normals, materials, lighting, and UVs against an editable deliverable |
 
-This repository is the sole source of truth for all four public Skills. It
-owns their instruction bodies, helpers, tests, versions, product discovery
-metadata, vendor manifests, archives, GitHub Releases, ClawHub, and Smithery.
+This repository is the source of truth for four authored public Skills. It owns
+their instruction bodies, helpers, tests, versions, product discovery metadata,
+vendor manifests, archives, GitHub Releases, ClawHub, and Smithery.
+`dcc-model-quality` is published through the same channels from an exact,
+hash-verified DCC-CUA `main` commit. Its `source.json` records upstream hashes
+and the only downstream projections, which are the suite version, the `MIT` to
+`MIT-0` publication license, and Codex interface metadata.
 Core owns runtime code, schemas, the CLI, and Core-only/runtime Skills; public
 Skill bodies are no longer copied from Core. See
 [`docs/adr/0003-agent-plugins-source-of-truth.md`](docs/adr/0003-agent-plugins-source-of-truth.md).
@@ -270,8 +277,9 @@ provider unless UI behavior is actually required.
 The Skill suite version is this repository's own release line, deliberately
 decoupled from `dcc-mcp-core` release numbers: Skill content can be re-published
 without a Core release, and Core can release without changing Skill content.
-`metadata.dcc-mcp.version` in each `SKILL.md` follows this repository's suite
-version.
+`metadata.dcc-mcp.version` in each installed `SKILL.md` follows this
+repository's suite version, including the deterministic projection applied to
+the upstream-vendored model-quality Skill.
 
 Core skill synchronization and product discovery are separate contracts. The
 weekly `core-sync.yml` job compares the three canonical Skill bodies with the
@@ -311,12 +319,14 @@ separate from the DCC-MCP adapter install hint. See
 ```powershell
 # After editing a public Skill, bump the suite and regenerate distribution data.
 python scripts/bump_version.py --patch
+$modelQualityCommit = (Get-Content plugins/dcc-mcp/skills/dcc-model-quality/source.json | ConvertFrom-Json).commit
+python scripts/sync_model_quality_skill.py --update $modelQualityCommit --require-main --repair
 python scripts/sync_product_discovery.py
 python scripts/build_geo_site.py
 python scripts/sync_product_discovery.py --check --check-core-catalog --check-cli
 ```
 
-Merging any validated Skill version change publishes the four Skills to
+Merging any validated Skill version change publishes the five Skills to
 ClawHub. Tagging `v<version>` creates the cross-channel GitHub Release,
 Smithery, and Pages releases, with optional npm publication. A coordinated Core runtime change uses a
 separate Core pull request; each repository reviews and validates its own
@@ -329,6 +339,18 @@ commit the generated files and source manifest with the normal suite version
 bump. `python scripts/sync_backpack_bundle.py --check` verifies the complete
 snapshot against the pinned Git commit. Releases also require the pin on
 DCC-CUA `main`.
+
+`dcc-model-quality` follows the same main-only pinning rule:
+
+```powershell
+python scripts/sync_model_quality_skill.py --update <commit-sha> --require-main
+python scripts/sync_model_quality_skill.py --check --require-main
+```
+
+The updater copies `SKILL.md`, `references/host-tools.md`, and
+`scripts/check_obj.py`. It records upstream and installed hashes and projects the
+supported `MIT` source and bundled license to the suite's `MIT-0` publication
+license, the suite version, and Codex interface metadata.
 
 The updater stages every upstream file and restores the previous bundle when
 a handled update failure occurs. If restoration also fails, it retains the
@@ -380,7 +402,7 @@ released version, so a broken public install fails the release.
 | `SMITHERY_API_KEY` | Smithery |
 | `NPM_TOKEN` | npm (`@dcc-mcp/skills`, published with provenance) |
 
-SkillHub uses the same four Skills and independent versions in
+SkillHub uses the same five Skills and independent versions in
 `.github/clawhub-skills.json`. The `Sync SkillHub Skills` workflow runs CLI
 preflight on pull requests, supports manual dispatch (dry-run by default), and
 publishes after the GitHub Release succeeds. Add `SKILLHUB_KEY` from
@@ -417,7 +439,7 @@ module, hosted guide or persistent MCP configuration is bundled here.
 
 For compatibility, request `$polyfork-assets` after separately selecting/installing
 the Skill from that reviewed repository. This marketplace entry is a reference,
-not an installer or a fifth target in the canonical four-Skill release suite.
+not an installer or a target in the canonical five-Skill release suite.
 
 ## Security boundary
 

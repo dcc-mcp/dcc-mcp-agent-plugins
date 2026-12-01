@@ -52,7 +52,7 @@ real capability beyond Skill discovery.
 ## Smithery Skills
 
 Smithery supports GitHub-backed Skills under a namespace and slug. The
-repository keeps the three source paths in `.github/smithery-skills.json` and
+repository keeps the five source paths in `.github/smithery-skills.json` and
 validates them in CI. The default command is read-only; publish only after
 reviewing the target paths:
 
@@ -78,7 +78,7 @@ npm pack ./dist/npm --dry-run
 skills.sh has no publish API or submission form. It indexes public repositories
 and ranks them from anonymous telemetry emitted by the `skills` CLI, so the only
 honest action is keeping the public repository installable. `release.yml`
-installs all three Skills from the public repository on Linux, macOS, and
+installs all five Skills from the public repository on Linux, macOS, and
 Windows with telemetry disabled and asserts the released version. Do not
 generate install telemetry to influence ranking.
 
@@ -109,5 +109,5 @@ package. Do not represent an Agent Skill ZIP as an MCP Server.
 ## ClawHub
 
 Pull requests dry-run the official ClawHub CLI. A `v<version>` tag publishes
-the three entries in `.github/clawhub-skills.json` after GitHub Release
+the five entries in `.github/clawhub-skills.json` after GitHub Release
 creation. Configure `CLAWHUB_TOKEN` before pushing a release tag.

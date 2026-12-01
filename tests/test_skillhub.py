@@ -80,10 +80,17 @@ class SkillHubPublishTests(unittest.TestCase):
         from publish_skillhub import selected_skills
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            for slug in ('dcc-cua', 'dcc-mcp', 'dcc-mcp-creator', 'dcc-mcp-skills-creator'):
+            for slug in (
+                'dcc-cua',
+                'dcc-mcp',
+                'dcc-model-quality',
+                'dcc-mcp-creator',
+                'dcc-mcp-skills-creator',
+            ):
                 (root / slug).mkdir()
             self.assertEqual([p.name for p in selected_skills(root)],
-                             ['dcc-cua', 'dcc-mcp', 'dcc-mcp-creator', 'dcc-mcp-skills-creator'])
+                             ['dcc-cua', 'dcc-mcp', 'dcc-mcp-creator',
+                              'dcc-mcp-skills-creator', 'dcc-model-quality'])
             self.assertEqual([p.name for p in selected_skills(root, 'dcc-mcp-skills-creator')],
                              ['dcc-mcp-skills-creator'])
             for value in ('unknown', '../dcc-mcp', '*', 'dcc-mcp,dcc-cua'):
@@ -164,7 +171,8 @@ class SkillHubPublishTests(unittest.TestCase):
         events = workflow[True]
         self.assertEqual(events['workflow_call']['inputs']['slug']['default'], '')
         self.assertEqual(events['workflow_dispatch']['inputs']['slug']['options'],
-                         ['', 'dcc-cua', 'dcc-mcp', 'dcc-mcp-creator', 'dcc-mcp-skills-creator'])
+                         ['', 'dcc-cua', 'dcc-mcp', 'dcc-model-quality',
+                          'dcc-mcp-creator', 'dcc-mcp-skills-creator'])
         for step in workflow['jobs']['sync']['steps']:
             self.assertNotIn('${{ inputs.slug }}', step.get('run', ''))
         clawhub = yaml.safe_load((root / '.github/workflows/publish-clawhub.yml').read_text())

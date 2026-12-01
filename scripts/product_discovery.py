@@ -76,6 +76,7 @@ RELEASED_CORE_WORKFLOW_REQUIRED_TRIGGERS = {
                                            'options': ['',
                                                        'dcc-cua',
                                                        'dcc-mcp',
+                                                       'dcc-model-quality',
                                                        'dcc-mcp-creator',
                                                        'dcc-mcp-skills-creator']},
                                   'publish': {'description': 'Publish instead of dry-running',
@@ -143,20 +144,20 @@ RELEASED_CORE_WORKFLOW_JOB_DIGESTS = {
     ".github/workflows/skillhub.yml": {'sync': 'ccf8ff8575cfd48c703850ca613134c6522203a77551c1788455894fb5924fc0'},
     ".github/workflows/ci.yml": {
         "product-discovery": "6a5ab32b7de74afec3f2f75e68c839c096ecb08738ac1b8ca7f8b615aba28fad",
-        "validate": "337f1ca11d6be89528921c47bbcaab0a29e1f140ec18634516831c9bcfb63dca",
+        "validate": "e64cdf25d6aca10edd35821298ce4bf750e9ac59a8c2b8e55e67aa4b004178a9",
     },
     ".github/workflows/clawhub.yml": {
         "sync-skills": "19aaf0a95136e0aaf8050edb434346b7106bad67b4dc7077a337028c7659639e",
         "verify-public": "4e3f2f1b6416c406e0769ba06dc6ea79196f2b5902bc034b463ee00692ea7852",
     },
     ".github/workflows/release.yml": {
-        "github-release": "c768a882456b1f815d0a478059843fda8edbf868ddf2f8d89888d317f72ba104",
+        "github-release": "1a68b46569cd955c2ac86150c1aa0618e43c5a5bcfe6c9b5c993b76ddc04fbec",
         "publish-clawhub": "c911a32259c3658a50b2f6c47ba2a80240a9e168c4bcfda483cb212640340330",
         "publish-skillhub": "c615caf60b1514b58e53c02ca2758e92c0bc0f836cb2f870e1c3c142152bb2a7",
         "publish-smithery": "2749e01e660ea0ed74c37d4e4f25c23f6848925055806bf91ca4634e67e75530",
         "publish-npm": "759bba76578a1932da298a1cd69bf9e6f5a3c4bc401ef50678c60148dd1c1063",
         "request-pages": "dbd45e5b5be1b6a425c322459d59dd14ced3e8e6c14f9a27db6f4c71ed52c785",
-        "verify-public-install": "b9085914c4bc18c5618ac2e0108edd77f0c42fd5e3783add8668030e02ffc93c",
+        "verify-public-install": "ab02888d78297f59caf9c47411aa2d79757bb57e05d6bab4586fcd5658881979",
     },
     ".github/workflows/pages.yml": {
         "resolve": "f285a91c8a4a3b85515d05e7616798bd2df616e67624f2e21c26fe231ddd22f7",

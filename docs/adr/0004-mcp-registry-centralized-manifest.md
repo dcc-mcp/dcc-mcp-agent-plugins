@@ -7,8 +7,9 @@
 
 ## Context
 
-ADR 0003 made `dcc-mcp-agent-plugins` the single source of truth for the four
-public Agent Skills. Registration of the MCP server itself, however, was still
+ADR 0003 made `dcc-mcp-agent-plugins` the public distribution source of truth
+for five Agent Skills, including exact-source vendoring for one upstream-owned
+Skill. Registration of the MCP server itself, however, was still
 driven from `dcc-mcp/dcc-mcp-core`: Core owns `server.json` and the
 `publish-mcp-registry.yml` workflow that publishes it to the official MCP
 Registry (`io.github.dcc-mcp/dcc-mcp-core`).

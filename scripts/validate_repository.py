@@ -7,16 +7,17 @@ import sys
 from pathlib import Path
 
 import dcc_mcp_core
+from clawhub_sync import CLAWHUB_LICENSE, skill_license
 from distribution import build_catalog, load_manifest
 from product_discovery import (
     RELEASED_CORE_WORKFLOW_JOBS,
     load_product_catalog,
     validate_released_core_workflows,
 )
-from smithery_sync import validate_manifest as validate_smithery_manifest
 from publication_manifest import load_canonical_manifest
-from sync_product_discovery import rendered_outputs
+from smithery_sync import validate_manifest as validate_smithery_manifest
 from sync_adapter_readme import load_entry, render
+from sync_product_discovery import rendered_outputs
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = ROOT / "plugins" / "dcc-mcp"
@@ -153,10 +154,22 @@ def main() -> int:
         metadata = dcc_mcp_core.parse_skill_md(str(skill_dir))
         if metadata is None or metadata.name != entry["slug"] or metadata.version != entry["version"]:
             raise ValueError(f"Skill metadata differs from ClawHub manifest: {entry['slug']}")
+        if skill_license(skill_dir) != CLAWHUB_LICENSE:
+            raise ValueError(
+                f"Skill license differs from ClawHub contract: {entry['slug']}"
+            )
         if not (skill_dir / "agents" / "openai.yaml").is_file():
             raise ValueError(f"missing Codex interface metadata: {entry['slug']}")
 
-    validate_smithery_manifest(SMITHERY_MANIFEST, ROOT)
+    smithery_entries = validate_smithery_manifest(SMITHERY_MANIFEST, ROOT)
+    canonical_slugs = {entry["slug"] for entry in entries}
+    smithery_slugs = {entry["slug"] for entry in smithery_entries}
+    if smithery_slugs != canonical_slugs:
+        raise ValueError(
+            "Smithery manifest differs from canonical Skills: "
+            f"missing={sorted(canonical_slugs - smithery_slugs)}, "
+            f"extra={sorted(smithery_slugs - canonical_slugs)}"
+        )
 
     # build_catalog re-checks every Skill against the ClawHub manifest, so a
     # catalog that builds is a catalog every downstream channel can render.
