@@ -1,9 +1,9 @@
 """Exercise the anonymous release check without contacting a registry."""
 
-from io import BytesIO
 import json
 import unittest
-from unittest.mock import patch
+from io import BytesIO
+from unittest.mock import Mock, patch
 from zipfile import ZipFile
 
 from scripts import verify_clawhub_release as public
@@ -39,8 +39,25 @@ class PublicDownloadTests(unittest.TestCase):
                     public.verify(self.entry, self.files)
                 fetch.assert_called_once()
 
+    def test_stale_listing_is_retried_with_a_bounded_wait(self):
+        wait = Mock()
+        with patch.object(
+            public,
+            "verify",
+            side_effect=[public.PublicationNotVisible("stale"), None],
+        ) as verify:
+            public.verify_with_retry(
+                self.entry,
+                self.files,
+                wait=wait,
+                attempts=2,
+            )
+        self.assertEqual(2, verify.call_count)
+        wait.assert_called_once_with(public.PUBLICATION_RETRY_DELAY_SECONDS)
+
     def test_stale_metadata_and_changed_bytes_fail_even_on_a_current_listing(self):
         for archive in [self.archive(version="1.2.2"), self.archive(content=b"changed")]:
-            with patch.object(public, "fetch", side_effect=[json.dumps(self.listing), archive]):
-                with self.assertRaises(ValueError):
-                    public.verify(self.entry, self.files)
+            with patch.object(
+                public, "fetch", side_effect=[json.dumps(self.listing), archive]
+            ), self.assertRaises(ValueError):
+                public.verify(self.entry, self.files)

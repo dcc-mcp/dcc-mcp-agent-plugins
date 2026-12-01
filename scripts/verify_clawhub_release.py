@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import argparse
-from io import BytesIO
 import json
-from pathlib import Path, PurePosixPath
 import stat
 import subprocess
 import sys
+import time
+from io import BytesIO
+from pathlib import Path, PurePosixPath
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
@@ -17,6 +18,12 @@ from scripts.package_openclaw_skill import is_packable_path
 
 API = "https://clawhub.ai/api/v1"
 ROOT = Path(__file__).resolve().parents[1]
+PUBLICATION_RETRY_ATTEMPTS = 12
+PUBLICATION_RETRY_DELAY_SECONDS = 10
+
+
+class PublicationNotVisible(ValueError):
+    """The public latest version or tag has not caught up with publication yet."""
 
 
 def fetch(url: str, limit: int) -> bytes:
@@ -37,7 +44,9 @@ def verify(entry: dict, files: dict[str, bytes]) -> None:
     latest = listing["latestVersion"]["version"]
     tag = listing["skill"]["tags"].get("latest")
     if (latest, tag) != (version, version):
-        raise ValueError(f"public listing shows {latest} (latest tag {tag}), expected {version}")
+        raise PublicationNotVisible(
+            f"public listing shows {latest} (latest tag {tag}), expected {version}"
+        )
 
     # Allow archive headers and registry metadata in addition to the local payload.
     limit = sum(map(len, files.values())) + 2 * 1024 * 1024
@@ -60,6 +69,31 @@ def verify(entry: dict, files: dict[str, bytes]) -> None:
         for name, expected in files.items():
             if archive.getinfo(name).file_size != len(expected) or archive.read(name) != expected:
                 raise ValueError(f"default ZIP differs from the release at {name}")
+
+
+def verify_with_retry(
+    entry: dict,
+    files: dict[str, bytes],
+    *,
+    wait=time.sleep,
+    attempts: int = PUBLICATION_RETRY_ATTEMPTS,
+) -> None:
+    """Wait a bounded interval for ClawHub's public latest pointer to advance."""
+    identity = f"@{entry['owner']}/{entry['slug']}@{entry['version']}"
+    for attempt in range(1, attempts + 1):
+        try:
+            verify(entry, files)
+            return
+        except PublicationNotVisible as error:
+            if attempt == attempts:
+                raise
+            print(
+                f"{identity}: waiting for public listing update after attempt "
+                f"{attempt}/{attempts}: {error}",
+                file=sys.stderr,
+                flush=True,
+            )
+            wait(PUBLICATION_RETRY_DELAY_SECONDS)
 
 
 def release_files(snapshot: ZipFile, directory: str) -> dict[str, bytes]:
@@ -95,7 +129,7 @@ def main() -> int:
         for entry in entries:
             identity = f"@{entry['owner']}/{entry['slug']}@{entry['version']}"
             try:
-                verify(entry, release_files(snapshot, entry["path"]))
+                verify_with_retry(entry, release_files(snapshot, entry["path"]))
             except (OSError, ValueError, KeyError, TypeError, BadZipFile) as error:
                 print(f"{identity}: public release unverified: {error}", file=sys.stderr)
                 failed = True
