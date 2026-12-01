@@ -10,11 +10,12 @@
   },
   "projection": {
     "SKILL.md": "metadata.dcc-mcp.version -> \"0.19.134\"",
+    "LICENSE": "bundled upstream license -> MIT-0",
     "SKILL.md.license": "MIT -> MIT-0",
     "agents/openai.yaml": "Codex interface metadata for the DCC-MCP suite"
   },
   "sha256": {
-    "LICENSE": "b497f43f3f2affae408c4926dfcef62b5725e231a2976f2f24ee4aa3f2e152a7",
+    "LICENSE": "0f10111e45e6f21b81886b0caabd92b3c4165c635c1efff90547389ba5567cbf",
     "SKILL.md": "3b59174c49ee6b418f0f3a0079c4f4365a6f4ed449a7e71cc5f654ab3c7d05b6",
     "agents/openai.yaml": "1f37f057ed33aac07ba9ff2ef79c9c486f3f6e7e576ccdca9832f0fa80368d2e",
     "references/host-tools.md": "38fa063e7da7c8ce8f18627d142d45426ac9ae3431d5ee675241d28b49a08e52",

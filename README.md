@@ -319,6 +319,8 @@ separate from the DCC-MCP adapter install hint. See
 ```powershell
 # After editing a public Skill, bump the suite and regenerate distribution data.
 python scripts/bump_version.py --patch
+$modelQualityCommit = (Get-Content plugins/dcc-mcp/skills/dcc-model-quality/source.json | ConvertFrom-Json).commit
+python scripts/sync_model_quality_skill.py --update $modelQualityCommit --require-main --repair
 python scripts/sync_product_discovery.py
 python scripts/build_geo_site.py
 python scripts/sync_product_discovery.py --check --check-core-catalog --check-cli
@@ -345,10 +347,10 @@ python scripts/sync_model_quality_skill.py --update <commit-sha> --require-main
 python scripts/sync_model_quality_skill.py --check --require-main
 ```
 
-The updater copies `SKILL.md`, `references/host-tools.md`,
-`scripts/check_obj.py`, and the upstream license. It records upstream and
-installed hashes and changes only the supported `MIT` source to the suite's
-`MIT-0` publication license, the suite version, and Codex interface metadata.
+The updater copies `SKILL.md`, `references/host-tools.md`, and
+`scripts/check_obj.py`. It records upstream and installed hashes and projects the
+supported `MIT` source and bundled license to the suite's `MIT-0` publication
+license, the suite version, and Codex interface metadata.
 
 The updater stages every upstream file and restores the previous bundle when
 a handled update failure occurs. If restoration also fails, it retains the

@@ -54,9 +54,14 @@ class SourceContractTests(unittest.TestCase):
         self.assertEqual(
             result[updater.INTERFACE], updater.OPENAI_INTERFACE.encode("utf-8")
         )
+        self.assertEqual(result["LICENSE"], updater.MIT0_LICENSE)
 
         manifest = json.loads(result[updater.MANIFEST])
         self.assertEqual(manifest["commit"], commit)
+        self.assertEqual(
+            manifest["projection"]["LICENSE"],
+            "bundled upstream license -> MIT-0",
+        )
         self.assertEqual(manifest["projection"]["SKILL.md.license"], "MIT -> MIT-0")
         self.assertEqual(
             manifest["upstream_sha256"]["SKILL.md"],
@@ -68,6 +73,14 @@ class SourceContractTests(unittest.TestCase):
                     manifest["sha256"][path],
                     hashlib.sha256(content).hexdigest(),
                 )
+
+    def test_projected_license_is_mit0_without_an_attribution_condition(
+        self,
+    ) -> None:
+        license_text = updater.MIT0_LICENSE.decode("utf-8")
+        self.assertTrue(license_text.startswith("MIT No Attribution\n"))
+        self.assertIn('THE SOFTWARE IS PROVIDED "AS IS"', license_text)
+        self.assertNotIn("The above copyright notice", license_text)
 
     def test_skill_projection_requires_one_version_field(self) -> None:
         with self.assertRaisesRegex(ValueError, "one metadata.dcc-mcp.version"):

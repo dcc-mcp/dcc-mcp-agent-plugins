@@ -35,6 +35,23 @@ INTERFACE = "agents/openai.yaml"
 COMMIT = re.compile(r"[0-9a-f]{40}")
 SEMVER = re.compile(r"^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$")
 SUITE_LICENSE = "MIT-0"
+MIT0_LICENSE = b"""MIT No Attribution
+
+Copyright (c) 2024 Hal
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this
+software and associated documentation files (the "Software"), to deal in the Software
+without restriction, including without limitation the rights to use, copy, modify,
+merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+"""
 LICENSE_LINE = re.compile(
     r"^license:[ \t]*(?P<license>MIT(?:-0)?)(?P<tail>[ \t]*(?:#.*)?)$"
 )
@@ -240,6 +257,9 @@ def snapshot(commit: str, *, require_main: bool = False) -> dict[str, bytes]:
     files = dict(source)
     files["SKILL.md"] = project_skill_md(source["SKILL.md"], version)
     projection = {"SKILL.md": f'metadata.dcc-mcp.version -> "{version}"'}
+    if files["LICENSE"] != MIT0_LICENSE:
+        files["LICENSE"] = MIT0_LICENSE
+        projection["LICENSE"] = "bundled upstream license -> MIT-0"
     if upstream_license != SUITE_LICENSE:
         projection["SKILL.md.license"] = f"{upstream_license} -> {SUITE_LICENSE}"
     if INTERFACE not in files:
