@@ -19,6 +19,7 @@ run typed DCC-MCP tools, and route scoped application UI through project-owned `
 | `dcc-mcp` | Discover supported apps, run typed DCC-MCP tools, and verify scene/document results | Default for all users |
 | `dcc-cua` | Route bounded DCC, browser, and non-DCC UI actions through project-owned DCC-CUA | Bundled / explicit UI control |
 | `dcc-model-quality` | Audit cross-DCC topology, normals, materials, lighting, and UVs against an editable deliverable | Bundled / model QA |
+| `dcc-tree-workflow` | Coordinate reference-guided tree creation and verification across SpeedTree and Blender | Cross-host tree QA |
 | `dcc-mcp-creator` | Create and modernize DCC-MCP adapters and standalone studio MCP services | Adapter developers |
 | `dcc-mcp-skills-creator` | Author, scaffold, and validate DCC-MCP tool Skill packages | Skill authors |
 
@@ -126,6 +127,7 @@ openclaw skills install @loonghao/dcc-mcp-skills-creator
 openclaw skills install @loonghao/dcc-mcp-creator
 openclaw skills install @loonghao/dcc-cua
 openclaw skills install @loonghao/dcc-model-quality
+openclaw skills install @loonghao/dcc-tree-workflow
 ```
 
 Direct ClawHub installs are also supported (`clawhub@0.24.1` requires Node.js 22.13+ on
@@ -137,11 +139,12 @@ npx --yes clawhub@0.24.1 install @loonghao/dcc-mcp-skills-creator
 npx --yes clawhub@0.24.1 install @loonghao/dcc-mcp-creator
 npx --yes clawhub@0.24.1 install @loonghao/dcc-cua
 npx --yes clawhub@0.24.1 install @loonghao/dcc-model-quality
+npx --yes clawhub@0.24.1 install @loonghao/dcc-tree-workflow
 ```
 
 #### Smithery Skills
 
-The five canonical Skills are mapped to Smithery's GitHub-backed Skills Registry:
+The six canonical Skills are mapped to Smithery's GitHub-backed Skills Registry:
 
 ```bash
 npm install -g smithery@latest
@@ -290,7 +293,7 @@ untracked files, and rerun `--update <commit-sha> --require-main --repair`.
 
 ### Release channels
 
-Merging any validated Skill version change publishes the five Skills to ClawHub. Tagging
+Merging any validated Skill version change publishes the six Skills to ClawHub. Tagging
 `v<version>` creates a GitHub Release with plugin and standalone Skill archives, then fans
 out to ClawHub, SkillHub, Smithery, GitHub Pages, and npm (when `NPM_TOKEN` is configured).
 Pages builds the latest published tag from the protected `main` branch, and a separate
@@ -303,7 +306,7 @@ matrix job verifies public installs on Linux, macOS, and Windows.
 | `SMITHERY_API_KEY` | Smithery |
 | `NPM_TOKEN` | npm (`@dcc-mcp/skills`, published with provenance) |
 
-- **SkillHub**: Uses the same five Skills and versions in `.github/clawhub-skills.json`.
+- **SkillHub**: Uses the same six Skills and versions in `.github/clawhub-skills.json`.
   `scripts/stage_skillhub.py` stages packable files into `dist/skillhub` while preserving
   canonical content and the MIT-0 license. The SkillHub CLI is pinned to `2026.8.5` with
   SHA-256 verification and self-upgrade disabled. Add `SKILLHUB_KEY` from
