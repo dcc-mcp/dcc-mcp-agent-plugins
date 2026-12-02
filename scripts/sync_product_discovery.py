@@ -187,9 +187,10 @@ def _render_skill_md(current: str, catalog: dict) -> str:
 
 def _render_openai_interface(catalog: dict) -> str:
     route_count = len(catalog.get("application_routes", []))
+    route_noun = "route" if route_count == 1 else "routes"
     short = (
         f"Route {len(catalog['products'])} released creative products and {route_count} "
-        "current application routes "
+        f"current application {route_noun} "
         "and DCC-CUA application UI"
     )
     prompt = ui_route_prompt(catalog)

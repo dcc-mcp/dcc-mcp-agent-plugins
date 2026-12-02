@@ -9,7 +9,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform routing contract. The current DCC-CUA host is independently released and reached through the official dccmcp CUA forwarding contract; exact platform capabilities remain runtime-discovered.
-    version: "0.19.134"
+    version: "0.19.135"
     search-hint: "default general dcc-cua DCC CUA dcc cua our dcc-cua our dcc cua 我们的 dcc-cua 我们的 dcc cua browser form independent background complex dependent workflow existing live process window document arbitrary continuing application project-owned UI control browser DOM exact PID HWND computer use automation task-jsonl mcp-server terminal_task response_projection same process scene instance continuation registry zero"
     tags: "dcc-cua, dcc-ui-control, ui-control, browser-dom, exact-window, computer-use, infrastructure"
   openclaw:
@@ -128,9 +128,10 @@ stage metadata-only:
 4. Bind the exact PID/HWND, emit the route attestation, and only then enter the
    normal observation -> one action -> fresh observation loop.
 
-This supports broad requests such as “列出当前可用的软件，打开看看能不能
-用” without widening an application session to the whole desktop. Desktop-wide
-capture or desktop input remains a separate, explicitly authorized target.
+This supports broad requests such as "list available software and test launching one"
+(“列出当前可用的软件，打开看看能不能用”) without widening an application session to
+the whole desktop. Desktop-wide capture or desktop input remains a separate, explicitly
+authorized target.
 
 For any application that may require authentication, inspect whether an
 existing session is usable after binding its exact window. If the flow reaches

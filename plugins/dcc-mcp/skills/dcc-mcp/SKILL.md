@@ -14,7 +14,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform Windows/macOS/Linux. Requires the independently installed official dccmcp CLI on PATH. Use --require-gateway and --agent-session-id when gateway stats are required.
-    version: "0.19.134"
+    version: "0.19.135"
     search-hint: "DCC-MCP typed tool discovery create edit inspect simulate animate render composite export automate 操作 控制 创建 编辑 检查 动画 渲染 合成 导出; released products: 3dsmax Autodesk 3ds Max 3ds Max aftereffects Adobe After Effects After Effects blender godot Godot Engine houdini SideFX Houdini katana Foundry Katana maya Autodesk Maya mobu Autodesk MotionBuilder MotionBuilder nuke Foundry Nuke openusd Universal Scene Description photoshop Adobe Photoshop premiere Adobe Premiere Pro Premiere Pro Adobe Premiere renderdoc shotgrid Autodesk Flow Production Tracking Flow Production Tracking substance3d_designer Adobe Substance 3D Designer Substance 3D Designer Substance Designer substance3d_painter Adobe Substance 3D Painter Substance 3D Painter Substance Painter unreal Unreal Engine UE4 UE5 虚幻引擎 UE zbrush obs OBS Studio OBS 录屏 OBS录屏 OBS 录制 OBS录制 liquigen Liquid Gen office-suite Microsoft Office Microsoft Excel Microsoft Word Microsoft Outlook 表格 电子表格 做表 spreadsheet Excel Word Outlook; application UI route: DCC-CUA dcc cua ui-control browser UI bounded list_apps list_windows launch_app discovery then exact PID HWND fresh observation latest snapshot post-action readback no generic Computer Use; local application path cache cached executable path ask before launch guide a new path"
     tags: "dcc, dcc-mcp, typed-tools, dcc-cua, ui-control, 3dsmax, aftereffects, blender, godot, houdini, katana, maya, mobu, nuke, openusd, photoshop, premiere, renderdoc, shotgrid, substance3d_designer, substance3d_painter, unreal, zbrush, obs, liquigen, office-suite"
   openclaw:
@@ -54,64 +54,8 @@ Reuse the verified installers only after the user chooses setup.
 
 ## Live application workflow
 
-Before creating or materially revising DCC content, MUST read and execute the
-[production reuse gate](https://github.com/dcc-mcp/dcc-mcp-core/blob/main/crates/dcc-mcp-gateway/src/gateway/native_resources/agent_workflows.md#production-reuse-gate),
-or the running gateway's `gateway://docs/agent-workflows` resource. A readable
-URI alone is insufficient: confirm the actual `Production reuse gate` section
-and `dcc-mcp-production-reuse/v1` contract, then read its substantive rules.
-Save the decoded JSON payload from the resource's `contents[].text` (or trusted
-source Markdown) to a task-local file and run
-`python scripts/check_production_guide.py <file>` to detect an old
-or missing contract. This checks document shape, not source authenticity or task
-execution. For an old gateway, try the canonical Core source URL above; this
-allows the new guide to be used without an automatic runtime upgrade. If neither
-contains the contract (including when Core main has not received it yet), report
-the Core-first rollout dependency and stop dependent production; planning and
-read-only discovery may continue. Never silently skip the gate, install an update
-without authorization, or claim that an older deployed gateway enforces it.
-
-Do bounded
-initial discovery (about one minute) across existing skills/providers, our
-marketplace, the host's official plugin/asset market and trusted upstream sources.
-Evaluate free-first fit, rights, compatibility and callable interfaces; validate
-reuse through actual MCP calls. Record why no candidate fits before minimal
-fallback. Discovery alone is not proof. Missing guide access is a blocker to
-this gate, not permission to silently skip it.
-
-For every production task across supported DCCs, select suitable mature tools,
-plugins, assets and specialist capabilities before deciding what to write or
-generate. Compare license and attribution obligations, host/version compatibility,
-maintenance, visual quality, performance, security and actual integration cost.
-Prefer quality free options when they fit; neither all-handwritten work nor
-mandatory plugin use is an acceptance criterion. Reuse does not authorize paid
-acquisition, wider permissions or executing unreviewed software.
-
-Use a suitable existing project/template as the default starting point before
-bespoke construction. First inspect the task-relevant entries in the bundled
-[template license catalog](references/TEMPLATE_CATALOG/README.md), then search
-trusted upstream sources for gaps. Catalog entries are candidates, not approved
-downloads or verified host integrations. Check the pinned version and licenses
-for code, assets and fonts separately, including attribution, modification,
-export and source/binary redistribution conditions. Unknown rights or host
-compatibility block adoption, not read-only evaluation. Do not install or run a
-template merely because it is listed. Record the selected template and remaining
-verification, or why no template fits, before choosing assets/plugins and the
-smallest necessary custom work. An explicit user choice takes precedence.
-
-In the existing task recipe/evidence report, identify the selected source and
-version, explain the selection or rejection, and distinguish original work,
-adapted work, external assets and generated content. Retain required notices
-and verify the assembled result in the real target host; a download, import or
-successful build alone is not production acceptance.
-
-Visual design needs the appropriate specialist design or art workflow and a
-reviewable visual artifact. An engineering HTML wireframe or code diagram is
-not a game art concept or visual design acceptance. If the required tools are
-unavailable, hand off a concrete design brief, references, constraints and
-acceptance targets with the blocker; do not silently substitute a wireframe.
-Keep functional fixes separate from asset selection and visual acceptance.
-
-Use `dccmcp` when shell access exists, unless the user selects native MCP.
+Use `dccmcp` (from `dcc-mcp/dcc-mcp-cli`; `dcc-mcp-cli` remains a compatibility alias)
+when shell access exists, unless the user selects native MCP.
 MCP-only clients use the equivalent structured inventory/search/load/describe/call tools.
 Keep one transport and exact instance for the operation.
 
@@ -154,6 +98,38 @@ agrees after the original target is proven unrecoverable. See
 - Continue through the requested operation and postcondition readback. A job ID,
   successful dispatch, or changed-state digest alone does not prove completion.
   Preserve operation IDs after uncertainty; never blindly replay mutations.
+
+### Production reuse gate
+
+Before creating or materially revising DCC content, MUST read and execute the
+[production reuse gate](https://github.com/dcc-mcp/dcc-mcp-core/blob/main/crates/dcc-mcp-gateway/src/gateway/native_resources/agent_workflows.md#production-reuse-gate),
+or the running gateway's `gateway://docs/agent-workflows` resource, and validate the
+`dcc-mcp-production-reuse/v1` contract with
+`python <skill-dir>/scripts/check_production_guide.py <file>`. Missing guide access
+blocks dependent production (planning and read-only discovery may continue); never
+silently skip the gate. See [production reuse details](references/PRODUCTION_REUSE.md).
+
+- **Evaluate before building**: Do bounded initial discovery (~1 min), then select
+  suitable mature tools, plugins, assets and specialist capabilities before deciding
+  what to write or generate. Compare license and attribution obligations,
+  host/version compatibility, maintenance, visual quality, performance, security and
+  actual integration cost. Prefer quality free options; neither all-handwritten work
+  nor mandatory plugin use is an acceptance criterion, and reuse never authorizes paid
+  acquisition or executing unreviewed software.
+- **Templates first**: Use a suitable existing project/template as the default
+  starting point before bespoke construction. Inspect relevant entries in the
+  [template license catalog](references/TEMPLATE_CATALOG/README.md) first. Unknown
+  rights or host compatibility block adoption, not read-only evaluation. Do not
+  install or run a template merely because it is listed. Record the selected
+  template or why no template fits before custom work. An explicit user choice
+  takes precedence.
+- **Evidence & visual acceptance**: In the existing task recipe/evidence report,
+  distinguish original work, adapted work, external assets and generated content,
+  retain required notices, and verify the assembled result in the real target host.
+  An engineering HTML wireframe is not a game art concept or visual design
+  acceptance—if specialist art/design tools are unavailable, hand off a concrete
+  design brief with the blocker instead of substituting a wireframe. Keep functional
+  fixes separate from asset selection and visual acceptance.
 
 ## Conditional workflows
 

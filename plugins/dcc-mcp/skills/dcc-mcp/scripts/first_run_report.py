@@ -22,7 +22,7 @@ PRODUCTS = Path(__file__).resolve().parent.parent / "references" / "PRODUCTS.jso
 ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,99}\Z")
 VERSION = re.compile(r"v?\d+(?:\.\d+){1,3}(?:[-+][A-Za-z0-9.-]+)?\Z")
 MAX_BYTES = 1024 * 1024
-RELEASE_API = "https://api.github.com/repos/dcc-mcp/dcc-mcp-core/releases/latest"
+RELEASE_API = "https://api.github.com/repos/dcc-mcp/dcc-mcp-cli/releases/latest"
 
 
 def read_object(path: Path) -> dict[str, Any]:
