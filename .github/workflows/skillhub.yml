@@ -25,6 +25,7 @@ on:
           - dcc-model-quality
           - dcc-mcp-creator
           - dcc-mcp-skills-creator
+          - dcc-tree-workflow
       publish:
         description: Publish instead of dry-running
         type: boolean
