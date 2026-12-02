@@ -1154,7 +1154,8 @@ def validate_core_catalog_snapshot(catalog: dict, payload: dict) -> None:
 def plugin_description(catalog: dict) -> str:
     count = len(catalog["products"])
     route_count = len(catalog.get("application_routes", []))
-    route_text = f" plus {route_count} current Core application routes" if route_count else ""
+    route_noun = "route" if route_count == 1 else "routes"
+    route_text = f" plus {route_count} current Core application {route_noun}" if route_count else ""
     return (
         f"Discover and control {count} released creative applications{route_text} with "
         "typed DCC-MCP tools; route scoped application UI through project-owned "

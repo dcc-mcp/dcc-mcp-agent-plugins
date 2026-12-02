@@ -4,31 +4,31 @@
       "path": "plugins/dcc-mcp/skills/dcc-mcp",
       "slug": "dcc-mcp",
       "owner": "loonghao",
-      "version": "0.19.134"
+      "version": "0.19.135"
     },
     {
       "path": "plugins/dcc-mcp/skills/dcc-cua",
       "slug": "dcc-cua",
       "owner": "loonghao",
-      "version": "0.19.134"
+      "version": "0.19.135"
     },
     {
       "path": "plugins/dcc-mcp/skills/dcc-model-quality",
       "slug": "dcc-model-quality",
       "owner": "loonghao",
-      "version": "0.19.134"
+      "version": "0.19.135"
     },
     {
       "path": "plugins/dcc-mcp/skills/dcc-mcp-skills-creator",
       "slug": "dcc-mcp-skills-creator",
       "owner": "loonghao",
-      "version": "0.19.134"
+      "version": "0.19.135"
     },
     {
       "path": "plugins/dcc-mcp/skills/dcc-mcp-creator",
       "slug": "dcc-mcp-creator",
       "owner": "loonghao",
-      "version": "0.19.134"
+      "version": "0.19.135"
     }
   ]
 }

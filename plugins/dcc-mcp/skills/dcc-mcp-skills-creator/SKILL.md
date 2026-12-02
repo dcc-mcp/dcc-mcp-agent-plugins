@@ -7,7 +7,7 @@ allowed-tools: Bash Read Write Edit
 metadata:
   dcc-mcp:
     dcc: python
-    version: "0.19.134"
+    version: "0.19.135"
     layer: infrastructure
     compatibility: "Python 3.7+, dcc-mcp-core 0.17+"
     search-hint: "create dcc mcp skill, validate skill, scaffold skill, SKILL.md, tools.yaml, scripts, groups, prompts, skill taxonomy, long-running main-thread tools"
@@ -79,6 +79,7 @@ failed health/inventory result with `dccmcp doctor`; do not reinstall the
 CLI, probe `import dcc_mcp_core`, or read server internals to infer readiness.
 
 If the CLI command is missing, follow the [official CLI installation](https://github.com/dcc-mcp/dcc-mcp-cli#install) after the user authorizes setup. Then rerun inventory.
+For local authoring without a running host, you can also scaffold and validate directly with `python <skill-dir>/scripts/create_skill.py` and `python <skill-dir>/scripts/validate_skill_dir.py <skill-directory>`.
 
 ## Quick Start
 

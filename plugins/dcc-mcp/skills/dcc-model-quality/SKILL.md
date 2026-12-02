@@ -6,7 +6,7 @@ metadata:
   dcc-mcp:
     dcc: multi
     layer: workflow
-    version: "0.19.134"
+    version: "0.19.135"
 ---
 
 # Audit an editable model before refinement
