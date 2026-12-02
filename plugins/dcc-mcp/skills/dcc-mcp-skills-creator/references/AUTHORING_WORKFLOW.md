@@ -171,7 +171,7 @@ Use host-thread affinity only where needed:
 
 ## 4. Validate Before Loading
 
-Run the creator validation tool or `dcc_mcp_core.validate_skill()` before adding
+Run the creator validation tool or `dcc_mcp_core.validate_skill("<path>")` before adding
 the skill to an adapter's default path. Treat validation warnings as design
 feedback, not only syntax feedback.
 

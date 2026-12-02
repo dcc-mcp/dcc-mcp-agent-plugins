@@ -7,7 +7,7 @@ allowed-tools: Bash Read Write Edit
 metadata:
   dcc-mcp:
     dcc: python
-    version: "0.19.137"
+    version: "0.19.138"
     layer: infrastructure
     compatibility: "Python 3.7+, dcc-mcp-core 0.17+"
     search-hint: "create dcc mcp skill, validate skill, scaffold skill, SKILL.md, tools.yaml, scripts, groups, prompts, skill taxonomy, long-running main-thread tools"
@@ -134,7 +134,7 @@ Read before changing tool schemas, dispatch affinity, async execution, or UI too
 5. Import dependency-light runtime helpers from `dcc_mcp_core.skills_helper` first: JSON/YAML codecs, bounded HTTP helpers, safe file/path helpers, validation, cancellation checks, and result helpers.
 6. Declare `metadata.dcc-mcp.depends` for prerequisite skills, then declare `execution`, `affinity`, `timeout_hint_secs`, schemas, annotations, and failure recovery chains in `tools.yaml`. Do not rely on runtime Python introspection for missing schemas. For high-frequency tools, add `call_examples` so agents can copy argument payloads without trial-and-error.
 7. Put long examples, recipes, and host-specific notes under `references/`.
-8. Validate with `validate_skill_dir` or `dcc_mcp_core.validate_skill()` before
+8. Validate with `validate_skill_dir` or `dcc_mcp_core.validate_skill("<path>")` before
    loading it in an adapter. For discovery/load performance regressions, assert
    deterministic backend operation counts; use elapsed-time thresholds only as
    supplemental evidence.
