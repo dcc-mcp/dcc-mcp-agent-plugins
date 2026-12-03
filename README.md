@@ -222,10 +222,10 @@ metadata). Core owns runtime code, schemas, the CLI, and Core-only/runtime Skill
 - **Decoupled versioning**: `metadata.dcc-mcp.version` in each installed `SKILL.md`
   follows this repository's own release line, independent of `dcc-mcp-core` release
   numbers.
-- **CLI compatibility boundary (`dccmcp >= 0.21.2`)**: The `0.21.0` DCCMCP CLI release
+- **CLI compatibility boundary (`dccmcp >= 0.23.2`)**: The `0.21.0` DCCMCP CLI release
   moved the CLI out of Core into [`dcc-mcp-cli`](https://github.com/dcc-mcp/dcc-mcp-cli).
   `dccmcp` is the primary executable and `dcc-mcp-cli` remains a compatibility alias. This
-  suite requires `dccmcp >= 0.21.2` as recorded in
+  suite requires `dccmcp >= 0.23.2` as recorded in
   [`agent-plugin.json`](plugins/dcc-mcp/agent-plugin.json). CLI updates use
   `dccmcp update` (WinGet `DccMcp.DccMcpCli`, macOS `brew tap dcc-mcp/tap && brew install dccmcp`).
 - **Product discovery (`PRODUCTS.json`)**: Released-product discovery is generated from
