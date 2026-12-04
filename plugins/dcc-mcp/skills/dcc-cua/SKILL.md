@@ -9,7 +9,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform routing contract. The current DCC-CUA host is independently released and reached through the official dccmcp CUA forwarding contract; exact platform capabilities remain runtime-discovered.
-    version: "0.19.138"
+    version: "0.19.139"
     search-hint: "default general dcc-cua DCC CUA dcc cua our dcc-cua our dcc cua 我们的 dcc-cua 我们的 dcc cua browser form independent background complex dependent workflow existing live process window document arbitrary continuing application project-owned UI control browser DOM exact PID HWND computer use automation task-jsonl mcp-server terminal_task response_projection same process scene instance continuation registry zero"
     tags: "dcc-cua, dcc-ui-control, ui-control, browser-dom, exact-window, computer-use, infrastructure"
   openclaw:
@@ -204,6 +204,10 @@ For UI in a registered DCC instance, read [DCC host commands](references/DCC_HOS
 ## Browser and non-DCC route
 
 For browser or non-DCC application UI, read [browser and desktop binding](references/BROWSER_AND_DESKTOP.md).
+
+## Visual Companion (`dcc-buddy`)
+
+When `dcc-buddy-daemon` (or the **DCC Buddy** desktop app) is running, `dcc-cua-host` automatically emits `SessionStart`/`SessionEnd`, `Status(capture)`, `Orav(observe)`, and session-attributed `Interaction` (`type|click|long_press|drag|scrub`) events to the daemon, and performs a synchronous `YieldOverlay` (**15 ms** timeout budget) + `RestoreOverlay` handoff around every `pixels_only` capture so zero-trust screenshots stay clean. When the daemon is absent or `DCC_BUDDY_DISABLE=1` is set, all client hooks no-op in `< 2 ns` with no legacy fallback overlay. Quick probes (`list`, `ping`, `doctor`) stay silent. Read [Visual Companion & Presence](references/SWARM_COMPANION.md) for `dccmcp components ensure dcc-buddy`, 7-status reducer rules, `--skin`, and `dcc-buddy emit` showcases.
 
 ## Target and evidence invariants
 
