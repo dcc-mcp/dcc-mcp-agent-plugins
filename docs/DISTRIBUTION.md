@@ -2,7 +2,7 @@
 
 # Distribution channels
 
-Source suite version: **0.19.138** &middot; Catalog: `https://dcc-mcp.github.io/dcc-mcp-agent-plugins/catalog.json`
+Source suite version: **0.19.139** &middot; Catalog: `https://dcc-mcp.github.io/dcc-mcp-agent-plugins/catalog.json`
 
 This document describes the checked-out source. Check [GitHub Releases](https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases) and each registry for published versions; a source version does not guarantee a release or successful publication.
 
@@ -56,10 +56,10 @@ Versioned Skill links become available only after the corresponding Git tag is p
 ### dcc-mcp
 
 - **Name**: dcc-mcp
-- **Version**: 0.19.138
+- **Version**: 0.19.139
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
 - **Skill URL (current main)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/main/plugins/dcc-mcp/skills/dcc-mcp
-- **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.138/plugins/dcc-mcp/skills/dcc-mcp
+- **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.139/plugins/dcc-mcp/skills/dcc-mcp
 - **Install**: `npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp`
 - **Description**: Default DCC-MCP router for 18 released creative products and 3 current application routes. Use for a named supported app or explicit DCC-MCP request. Controls live apps, writes files, contacts gateways, and can install a CLI with setup authorization. Use typed DCC-MCP tools first. For application UI, including browsers and non-DCC apps, DCC-CUA and ui-control name the same project-owned route and explicit DCC-CUA requests never fall back to generic Computer Use providers.
 - **Tags**: dcc, dcc-mcp, typed-tools, dcc-cua, ui-control, 3dsmax, aftereffects, blender, godot, houdini, katana, maya, mobu, nuke, openusd, photoshop, premiere, renderdoc, shotgrid, substance3d_designer, substance3d_painter, unreal, zbrush, obs, liquigen, office-suite
@@ -67,10 +67,10 @@ Versioned Skill links become available only after the corresponding Git tag is p
 ### dcc-cua
 
 - **Name**: dcc-cua
-- **Version**: 0.19.138
+- **Version**: 0.19.139
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
 - **Skill URL (current main)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/main/plugins/dcc-mcp/skills/dcc-cua
-- **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.138/plugins/dcc-mcp/skills/dcc-cua
+- **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.139/plugins/dcc-mcp/skills/dcc-cua
 - **Install**: `npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-cua`
 - **Description**: Default general DCC-CUA route for DCC, browser, form, independent background, and non-DCC UI work. Use for explicit DCC-CUA requests or complex and dependent workflows, including reuse of an existing live process, window, and document. Plan bounded batches, parallelize isolated targets, serialize shared focus, and preserve evidence for resume.
 - **Tags**: dcc-cua, dcc-ui-control, ui-control, browser-dom, exact-window, computer-use, infrastructure
@@ -78,10 +78,10 @@ Versioned Skill links become available only after the corresponding Git tag is p
 ### dcc-model-quality
 
 - **Name**: dcc-model-quality
-- **Version**: 0.19.138
+- **Version**: 0.19.139
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
 - **Skill URL (current main)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/main/plugins/dcc-mcp/skills/dcc-model-quality
-- **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.138/plugins/dcc-mcp/skills/dcc-model-quality
+- **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.139/plugins/dcc-mcp/skills/dcc-model-quality
 - **Install**: `npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-model-quality`
 - **Description**: Audit and refine editable polygon or procedural props across DCC applications. Use for topology, normals, hard and soft edges, UV mirrors and tangents, shader or normal-map handoff, intersections, lighting, saving and cross-application acceptance.
 - **Tags**: -
@@ -89,10 +89,10 @@ Versioned Skill links become available only after the corresponding Git tag is p
 ### dcc-mcp-skills-creator
 
 - **Name**: dcc-mcp-skills-creator
-- **Version**: 0.19.138
+- **Version**: 0.19.139
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
 - **Skill URL (current main)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/main/plugins/dcc-mcp/skills/dcc-mcp-skills-creator
-- **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.138/plugins/dcc-mcp/skills/dcc-mcp-skills-creator
+- **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.139/plugins/dcc-mcp/skills/dcc-mcp-skills-creator
 - **Install**: `npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp-skills-creator`
 - **Description**: Create, edit or validate DCC-MCP tool skill packages (SKILL.md and tools.yaml). Use dcc-mcp-creator for complete adapter repositories.
 - **Tags**: -
@@ -100,10 +100,10 @@ Versioned Skill links become available only after the corresponding Git tag is p
 ### dcc-mcp-creator
 
 - **Name**: dcc-mcp-creator
-- **Version**: 0.19.138
+- **Version**: 0.19.139
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
 - **Skill URL (current main)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/main/plugins/dcc-mcp/skills/dcc-mcp-creator
-- **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.138/plugins/dcc-mcp/skills/dcc-mcp-creator
+- **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.139/plugins/dcc-mcp/skills/dcc-mcp-creator
 - **Install**: `npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp-creator`
 - **Description**: Build or modernize DCC-MCP adapters and standalone studio MCP services. For individual tool skill packages, use dcc-mcp-skills-creator.
 - **Tags**: adapter-development, internal-mcp-service, standalone, host-runtime, dispatcher, gateway, nuke, blender, 3dsmax, unreal, zbrush
@@ -111,10 +111,10 @@ Versioned Skill links become available only after the corresponding Git tag is p
 ### dcc-tree-workflow
 
 - **Name**: dcc-tree-workflow
-- **Version**: 0.19.138
+- **Version**: 0.19.139
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
 - **Skill URL (current main)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/main/plugins/dcc-mcp/skills/dcc-tree-workflow
-- **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.138/plugins/dcc-mcp/skills/dcc-tree-workflow
+- **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.139/plugins/dcc-mcp/skills/dcc-tree-workflow
 - **Install**: `npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-tree-workflow`
 - **Description**: Coordinate reference-guided procedural tree creation and verification across SpeedTree and Blender using DCC-MCP. Use when a task requires an editable SpeedTree candidate, measured geometry and cross-host visual review; use individual host tools for a single-host task.
 - **Tags**: speedtree, blender, tree, reference, cross-dcc, verification
