@@ -48,12 +48,27 @@ After attempting to restore one failed scene edit, compare the protected
 properties with their pre-call values. Return the original failure and put
 `rollback_outcome` in its context. Use `restored` for a complete verified
 match, `residual` for any observed difference, and `indeterminate` for
-incomplete readback without an observed difference. Python adapters can use
-`dcc_mcp_core.runtime.SceneRollbackOutcome.from_readback(checks).value`
-with `True`, `False`, or `None` for each scoped comparison. Omit the field for
+incomplete readback without an observed difference. Omit the field for
 preflight rejection or when restoration was never attempted. Declare these
 three string values in the tool's output schema. Exercise each through MCP
 and inspect the scoped state before acting on a residual or uncertain result.
+
+Supply `True`, `False`, or `None` for each protected comparison. When the
+installed Core exports `dcc_mcp_core.runtime.SceneRollbackOutcome`, use
+`SceneRollbackOutcome.from_readback(checks).value`. Adapters supporting
+earlier Core releases can compute the outcome directly and pass it to
+`skill_error`.
+
+```python
+observed = set(checks)
+if False in observed:
+    outcome = "residual"
+elif observed == {True}:
+    outcome = "restored"
+else:
+    outcome = "indeterminate"
+return skill_error(message, error_code, rollback_outcome=outcome)
+```
 
 ```python
 return skill_success(
