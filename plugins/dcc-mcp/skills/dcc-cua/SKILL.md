@@ -9,7 +9,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform routing contract. The current DCC-CUA host is independently released and reached through the official dccmcp CUA forwarding contract; exact platform capabilities remain runtime-discovered.
-    version: "0.19.139"
+    version: "0.19.140"
     search-hint: "default general dcc-cua DCC CUA dcc cua our dcc-cua our dcc cua 我们的 dcc-cua 我们的 dcc cua browser form independent background complex dependent workflow existing live process window document arbitrary continuing application project-owned UI control browser DOM exact PID HWND computer use automation task-jsonl mcp-server terminal_task response_projection same process scene instance continuation registry zero"
     tags: "dcc-cua, dcc-ui-control, ui-control, browser-dom, exact-window, computer-use, infrastructure"
   openclaw:
@@ -79,7 +79,43 @@ dcc-cua profiles
 dcc-cua profile --id <profile-id>
 ```
 
-Do not invent a profile ID. Runtime-advertised capabilities are authoritative.
+Do not invent a profile ID or unshipped CLI flags (such as `--via`, `task-script`, or `dcc-cua config`). Runtime-advertised capabilities are authoritative. `dccmcp cua -- <subcommand>` and `dcc-cua <subcommand>` accept the same exact flags.
+
+## Simplified CLI & Closed-Loop ORAV Quickstart
+
+Always execute a real **Observe -> Reason -> Act -> Verify (ORAV)** closed loop. Never execute blind scene scripts or start showcase recordings over uninspected UI: inspect the initial snapshot first, dismiss any startup splash card, welcome dialog, or modal blocker (e.g. Blender's Welcome Splash, Maya's Home/Warning dialog, OBS Safe-Mode prompt), and verify the workspace is clear with a fresh snapshot before continuing.
+
+### 1. One-shot exact-window CLI (default for inspection, dialog dismissal, clicks & drags)
+
+```bash
+# 1. Discover exact PID + native HWND (metadata-only)
+dccmcp cua -- list --on-screen
+
+# 2. Observe exact window (use --pixels-only for custom GL/Vulkan DCC viewports)
+dccmcp cua -- snapshot --pid <pid> --window-id <hwnd> --pixels-only --output before.png
+
+# 3. Act using coordinates from snapshot.coordinate_space (never desktop bounds)
+dccmcp cua -- act --pid <pid> --window-id <hwnd> \
+  --action-json '{"action":"click","x":260,"y":260,"delivery_mode":"foreground"}' \
+  --observation-width <W> --observation-height <H>
+
+# 4. Verify real post-action state with a fresh snapshot or typed expectation
+dccmcp cua -- snapshot --pid <pid> --window-id <hwnd> --pixels-only --output after.png
+dccmcp cua -- verify --pid <pid> --window-id <hwnd> --expect-json '[{"window":{"exists":true}}]'
+```
+
+### 2. Persistent multi-step `task-jsonl` session (reusable `observation_id` on one pipe)
+
+Keep one `dcc-cua task-jsonl` process open from `start_task` through `stop_task`:
+
+```json
+{"id":1,"name":"start_task","arguments":{"application_label":"Blender 5.1","surface":"window","target_process_id":88004,"target_window_handle":497556204,"observation_mode":"pixels_only","allowed_methods":["snapshot","execute_action"],"allowed_actions":[{"action":"click","authorization_category":"raw_input","input_kind":"raw_input","secret_input":false},{"action":"drag","authorization_category":"raw_input","input_kind":"raw_input","secret_input":false}]}}
+{"id":2,"name":"dcc_cua_task_call","arguments":{"task_id":"<task_id>","method":"snapshot","params":{"activate_before":false}}}
+{"id":3,"name":"dcc_cua_task_call","arguments":{"task_id":"<task_id>","method":"execute_action","params":{"observation_id":"<obs_id>","accessibility_state_id":"","action":{"action":"click","input_kind":"raw_input","intent":"dismiss Blender welcome splash","button":"left","x":260,"y":260,"delivery_mode":"foreground"},"capture_after":true,"post_snapshot_delay_ms":120}}}
+{"id":4,"name":"stop_task","arguments":{"task_id":"<task_id>"}}
+```
+
+Note: Windows `pixels_only` `drag` actions take **two** screenshot-local `path` endpoints (`[{"x":x1,"y":y1},{"x":x2,"y":y2}]`), optional `button` (`left|middle|right`), `duration_ms` (`1..10000`), and `steps` (`1..200`), without `modifiers`.
 
 For terminal-controlled plans, use the runtime's `dcc-cua task-jsonl` process.
 Agent clients normally keep one `dcc-cua mcp-server` stdio connection. When
@@ -207,7 +243,7 @@ For browser or non-DCC application UI, read [browser and desktop binding](refere
 
 ## Visual Companion (`dcc-buddy`)
 
-When `dcc-buddy-daemon` (or the **DCC Buddy** desktop app) is running, `dcc-cua-host` automatically emits `SessionStart`/`SessionEnd`, `Status(capture)`, `Orav(observe)`, and session-attributed `Interaction` (`type|click|long_press|drag|scrub`) events to the daemon, and performs a synchronous `YieldOverlay` (**15 ms** timeout budget) + `RestoreOverlay` handoff around every `pixels_only` capture so zero-trust screenshots stay clean. When the daemon is absent or `DCC_BUDDY_DISABLE=1` is set, all client hooks no-op in `< 2 ns` with no legacy fallback overlay. Quick probes (`list`, `ping`, `doctor`) stay silent. Read [Visual Companion & Presence](references/SWARM_COMPANION.md) for `dccmcp components ensure dcc-buddy`, 7-status reducer rules, `--skin`, and `dcc-buddy emit` showcases.
+When `dcc-buddy-daemon` (or the **DCC Buddy** desktop app) is running, `dcc-cua-host` automatically emits `SessionStart`/`SessionEnd`, `Status(capture)`, `Orav(observe)`, and session-attributed `Interaction` (`type|click|long_press|drag|scrub`) events to the daemon, and performs a synchronous `YieldOverlay` (**15 ms** timeout budget) + `RestoreOverlay` handoff around every `pixels_only` capture so zero-trust screenshots stay clean. Start or verify the zero-console Guardian-supervised daemon with one command (`dcc-buddy ensure [--skin voxy] [--json]`), or inspect state with `dcc-buddy status --json`. When the daemon is absent or `DCC_BUDDY_DISABLE=1` is set, all client hooks no-op in `< 2 ns` with no legacy fallback overlay. Quick probes (`list`, `ping`, `doctor`) stay silent. Read [Visual Companion & Presence](references/SWARM_COMPANION.md) for `dccmcp components ensure dcc-buddy`, Guardian keepalive, maximized-window ergonomics, 7-status reducer rules, `--skin`, and `dcc-buddy emit` showcases.
 
 - **Headless / Docker / CI / SSH / Cloud VM safety**: When running inside a headless container, CI runner, SSH session, or cloud Personal Agent VM without a local desktop display, **do NOT run `dccmcp components ensure dcc-buddy` or start `dcc-buddy-daemon`** (unless the user explicitly asks for `dcc-buddy-daemon --headless` HTTP/SSE state aggregation). All `dcc-mcp-gateway`, `dccmcp`, `dcc-cua-host`, and Python `dcc_mcp_core` hooks carry zero GUI library dependencies and automatically degrade to a `< 2 ns` zero-cost in-memory no-op (or set `DCC_BUDDY_DISABLE=1` to skip even the initial socket probe).
 

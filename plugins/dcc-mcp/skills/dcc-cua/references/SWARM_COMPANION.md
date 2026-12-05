@@ -9,10 +9,17 @@ windows and paired Chrome/Edge browser tabs via the standalone **`dcc-buddy-daem
 - **Out-of-process companion daemon (`dcc-buddy-daemon`)**:
   - Install or repair on demand with `dccmcp components ensure dcc-buddy` (or run
     **DCC Buddy** desktop, which hosts/adopts the same daemon endpoint).
+  - Start or idempotently verify the zero-console Guardian-supervised daemon on interactive desktops with one command:
+    `dcc-buddy ensure [--skin voxy] [--capture-visible] [--json]`
+    (`dcc-buddy-daemon.exe` runs under the Windows GUI subsystem with `CREATE_NO_WINDOW`, never flashing a black console window; `--guardian` supervises 2 s `Ping` heartbeats with exponential restart backoff and a 5-in-60 s circuit breaker, while `BuddyClient` auto-reconnects in the background without blocking DCC UI threads).
   - Windows IPC endpoint: `\\.\pipe\dcc-buddy-v1`; macOS/Linux: `~/.dcc-mcp/buddy.sock`
     (overridable via `DCC_BUDDY_ENDPOINT`).
   - Read-only HTTP/WS/SSE stream on `127.0.0.1:9770` (or `--http-addr`):
     `GET /health`, `GET /v1/snapshot`, `GET /v1/events` (SSE), `GET /v1/ws` (WebSocket).
+- **Z-Order Window Tracking & Maximized-Window Ergonomics**:
+  - Overlays track their target `HWND`'s exact Win32 Z-band (`sync_overlay_z_order`) so covering foreground apps naturally occlude background DCC overlays.
+  - Multiple active DCC windows (e.g. Blender + Maya in parallel) each host their own concurrent `Lead` companion (`voxy-primary-<hwnd>`) while coalescing duplicate producers on the same window; once tasks return to `idle`, sub-agents merge, status pills and 4-edge frames turn off, inactive windows clear, and only the single focused window keeps a quiet resting companion.
+  - On maximized/fullscreen windows (`DWMWA_EXTENDED_FRAME_BOUNDS` clamped to `MONITORINFO::rcWork`), companions dock at DPI-safe top header pixel offsets clearing `— □ ×` caption buttons, slim the 4-edge glow to `9 DIP`, and ghost-fade (`18%` alpha) + dodge aside whenever the human mouse cursor approaches within `108 DIP`.
 - **Zero-cost headless no-op (`< 2 ns`)**:
   - When `dcc-buddy-daemon` is absent or `DCC_BUDDY_DISABLE=1` is set, all
     `dcc-buddy-client` calls inside `dcc-cua-host`, `dcc-mcp-gateway`, and `dccmcp`

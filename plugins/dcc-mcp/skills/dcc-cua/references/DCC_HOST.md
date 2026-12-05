@@ -1,7 +1,29 @@
 ## DCC-host route
 
-For a registered DCC instance, use the DCC-MCP UI Control tools or their CLI
-projection:
+Combine typed `dccmcp` scene/asset calls with the unified `dccmcp cua --` (or `dcc-cua`) exact-window UI route whenever a DCC task involves startup splash screens, modal dialogs, menus, or interactive viewport gestures:
+
+### 1. Universal exact-window CUA CLI (works on every DCC window without adapter `ui-control` setup)
+
+```bash
+# Discover exact PID + HWND and attest provider=dcc-cua runtime=<ver> pid=<pid> hwnd=<hwnd>
+dccmcp cua -- list --app blender.exe --on-screen
+
+# Observe exact window first (detect & dismiss Welcome Splash / modal dialogs before scene ops!)
+dccmcp cua -- snapshot --pid 1234 --window-id 5678 --pixels-only --output before.png
+dccmcp cua -- act --pid 1234 --window-id 5678 \
+  --action-json '{"action":"click","x":260,"y":260,"delivery_mode":"foreground"}' \
+  --observation-width 1474 --observation-height 1600
+dccmcp cua -- snapshot --pid 1234 --window-id 5678 --pixels-only --output after.png
+
+# Run typed DCC-MCP scene/asset operations on the verified host instance
+dccmcp list --output toon
+dccmcp search --query "export obj" --dcc-type blender --output toon
+dccmcp call <slug> --json '{...}' --output toon
+```
+
+### 2. Adapter-hosted `ui-control` projection (when `diagnostics.ui_control.status == "available"`)
+
+For a registered DCC instance that exposes the embedded `ui-control` skill, you may also use its CLI projection:
 
 ```bash
 dccmcp load-skill ui-control --instance-id <instance-id> --output toon
