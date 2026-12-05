@@ -11,7 +11,10 @@ windows and paired Chrome/Edge browser tabs via the standalone **`dcc-buddy-daem
     **DCC Buddy** desktop, which hosts/adopts the same daemon endpoint).
   - Start the daemon on interactive desktops with `dcc-buddy daemon [--skin voxy]` (or
     `dcc-buddy-daemon [--skin voxy]`), and inspect state with `dcc-buddy status --json`
-    (`BuddyClient` auto-reconnects in the background without blocking DCC UI threads).
+    (`BuddyClient` never blocks DCC UI threads). In `dcc-buddy v0.2.2` the client does
+    **not** self-recover: if the daemon is absent at connect time the client stays a
+    permanent no-op, and after a write failure its worker exits. Start the daemon
+    **before** initializing the client, and restart the client process after a disconnect.
     Released `dcc-buddy v0.2.2` defines `daemon`, `status`, `emit`, and `manifest`
     with `--endpoint`, `--http-addr`, `--stdio`, `--headless`, and `--skin`; only use
     `dcc-buddy ensure`, `--capture-visible`, or `--guardian` on newer builds where

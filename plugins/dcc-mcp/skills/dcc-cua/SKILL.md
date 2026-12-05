@@ -87,13 +87,23 @@ Always execute a real **Observe -> Reason -> Act -> Verify (ORAV)** closed loop.
 
 ### 1. Persistent multi-step `task-jsonl` / `mcp-server` session (default for snapshot-dependent actions)
 
-Whenever an action depends on an inspected UI snapshot (clicks, drags, dialog dismissal), keep one `dcc-cua task-jsonl` (or `dcc-cua mcp-server`) connection open from `start_task` through `stop_task` so `observation_id` stays fenced to the exact snapshot you inspected (separate one-shot CLI processes do **not** share an observation fence, so a shifted dialog or layout change can cause a click to land on the wrong control):
+Whenever an action depends on an inspected UI snapshot (clicks, drags, dialog dismissal), keep one `dcc-cua task-jsonl` (or `dcc-cua mcp-server`) connection open from `start_task` through `stop_task` so `observation_id` stays fenced to the exact snapshot you inspected (separate one-shot CLI processes do **not** share an observation fence, so a shifted dialog or layout change can cause a click to land on the wrong control).
+
+The bare `{id,name,arguments}` lines below are the **`task-jsonl`** wire format only. `dcc-cua mcp-server` speaks MCP over stdio, so the same calls must be sent as JSON-RPC 2.0 `tools/call` requests (see the MCP example after this block). Replace `<PID>` and `<HWND>` with the real values returned by `list --on-screen` for the window you are authorized to drive; never copy example identifiers.
 
 ```json
-{"id":1,"name":"start_task","arguments":{"application_label":"Blender 5.1","surface":"window","target_process_id":88004,"target_window_handle":497556204,"observation_mode":"pixels_only","allowed_methods":["snapshot","execute_action"],"allowed_actions":[{"action":"click","authorization_category":"raw_input","input_kind":"raw_input","secret_input":false},{"action":"drag","authorization_category":"raw_input","input_kind":"raw_input","secret_input":false}]}}
+{"id":1,"name":"start_task","arguments":{"application_label":"Blender 5.1","surface":"window","target_process_id":<PID>,"target_window_handle":<HWND>,"observation_mode":"pixels_only","allowed_methods":["snapshot","execute_action"],"allowed_actions":[{"action":"click","authorization_category":"raw_input","input_kind":"raw_input","secret_input":false},{"action":"drag","authorization_category":"raw_input","input_kind":"raw_input","secret_input":false}]}}
 {"id":2,"name":"dcc_cua_task_call","arguments":{"task_id":"<task_id>","method":"snapshot","params":{"activate_before":false}}}
 {"id":3,"name":"dcc_cua_task_call","arguments":{"task_id":"<task_id>","method":"execute_action","params":{"observation_id":"<obs_id>","accessibility_state_id":"","action":{"action":"click","input_kind":"raw_input","intent":"dismiss Blender welcome splash","button":"left","x":<X>,"y":<Y>,"delivery_mode":"foreground"},"capture_after":true,"post_snapshot_delay_ms":120}}}
 {"id":4,"name":"stop_task","arguments":{"task_id":"<task_id>"}}
+```
+
+MCP (`dcc-cua mcp-server`) equivalent, on one connection from `start_task` to `stop_task` (after the standard `initialize` handshake); every `tools/call` has the same `name`/`arguments` as above:
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"start_task","arguments":{"application_label":"Blender 5.1","surface":"window","target_process_id":<PID>,"target_window_handle":<HWND>,"observation_mode":"pixels_only","allowed_methods":["snapshot","execute_action"],"allowed_actions":[{"action":"click","authorization_category":"raw_input","input_kind":"raw_input","secret_input":false}]}}}
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"dcc_cua_task_call","arguments":{"task_id":"<task_id>","method":"snapshot","params":{"activate_before":false}}}}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"stop_task","arguments":{"task_id":"<task_id>"}}}
 ```
 
 Substitute `<X>` and `<Y>` with the target coordinates observed from the `snapshot` response (never hard-coded guesses), and inspect the fresh post-action snapshot returned by `capture_after: true` (or an explicit follow-up `snapshot` call) to confirm the splash card or modal dialog actually closed before proceeding.
