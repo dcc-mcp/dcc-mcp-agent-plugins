@@ -9,9 +9,13 @@ windows and paired Chrome/Edge browser tabs via the standalone **`dcc-buddy-daem
 - **Out-of-process companion daemon (`dcc-buddy-daemon`)**:
   - Install or repair on demand with `dccmcp components ensure dcc-buddy` (or run
     **DCC Buddy** desktop, which hosts/adopts the same daemon endpoint).
-  - Start or idempotently verify the zero-console Guardian-supervised daemon on interactive desktops with one command:
-    `dcc-buddy ensure [--skin voxy] [--capture-visible] [--json]`
-    (`dcc-buddy-daemon.exe` runs under the Windows GUI subsystem with `CREATE_NO_WINDOW`, never flashing a black console window; `--guardian` supervises 2 s `Ping` heartbeats with exponential restart backoff and a 5-in-60 s circuit breaker, while `BuddyClient` auto-reconnects in the background without blocking DCC UI threads).
+  - Start the daemon on interactive desktops with `dcc-buddy daemon [--skin voxy]` (or
+    `dcc-buddy-daemon [--skin voxy]`), and inspect state with `dcc-buddy status --json`
+    (`BuddyClient` auto-reconnects in the background without blocking DCC UI threads).
+    Released `dcc-buddy v0.2.2` defines `daemon`, `status`, `emit`, and `manifest`
+    with `--endpoint`, `--http-addr`, `--stdio`, `--headless`, and `--skin`; only use
+    `dcc-buddy ensure`, `--capture-visible`, or `--guardian` on newer builds where
+    `dcc-buddy --help` / `dcc-buddy daemon --help` explicitly advertises them.
   - Windows IPC endpoint: `\\.\pipe\dcc-buddy-v1`; macOS/Linux: `~/.dcc-mcp/buddy.sock`
     (overridable via `DCC_BUDDY_ENDPOINT`).
   - Read-only HTTP/WS/SSE stream on `127.0.0.1:9770` (or `--http-addr`):
@@ -28,8 +32,8 @@ windows and paired Chrome/Edge browser tabs via the standalone **`dcc-buddy-daem
   - Quick read-only probes (`list`, `ping`, `doctor`) emit nothing.
 - **Headless / Docker / CI / SSH / Cloud VM safety**:
   - When running inside a headless container, CI runner, SSH session, or cloud Personal
-    Agent VM without a local desktop display, **do NOT run `dccmcp components ensure dcc-buddy`
-    or start `dcc-buddy-daemon`** (unless the user explicitly asks for
+    Agent VM without a local desktop display, **do NOT run `dccmcp components ensure dcc-buddy`,
+    `dcc-buddy ensure`, or start `dcc-buddy-daemon`** (unless the user explicitly asks for
     `dcc-buddy-daemon --headless` HTTP/SSE state aggregation).
   - All `dcc-mcp-gateway`, `dccmcp`, `dcc-cua-host`, and Python `dcc_mcp_core` hooks
     carry zero GUI library dependencies and automatically degrade to a `< 2 ns`
