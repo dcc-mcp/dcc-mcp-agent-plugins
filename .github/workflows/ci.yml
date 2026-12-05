@@ -90,12 +90,12 @@ jobs:
           archive="dist/dcc-mcp-agent-plugin-${version}.zip"
           git archive --format=zip --prefix=dcc-mcp/ --output="$archive" HEAD:plugins/dcc-mcp
           python -c 'import sys, zipfile; archive=zipfile.ZipFile(sys.argv[1]); names=set(archive.namelist()); skill=archive.read("dcc-mcp/skills/dcc-mcp/SKILL.md").decode("utf-8"); assert "虚幻引擎" in skill; assert "Continuation and exact target identity" in skill; assert "dcc-mcp/skills/dcc-mcp/references/CONTINUATION.md" in names; assert "dcc-mcp/skills/dcc-mcp/references/backpack-modeling/scripts/run.py" in names; assert "dcc-mcp/skills/dcc-model-quality/agents/openai.yaml" in names; assert "dcc-mcp/skills/dcc-model-quality/scripts/check_obj.py" in names' "$archive"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: agent-plugin-packages
           path: dist/**/*.zip
           if-no-files-found: error
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: geo-catalog-site
           path: site
