@@ -49,6 +49,7 @@ readiness errors.
 | `dccmcp gateway daemon status` | Explicit local daemon lifecycle check with registry dir, PID file, health URL, and CLI version |
 | `dccmcp components status dcc-buddy` | Check installed `dcc-buddy-daemon` / `dcc-buddy` companion component status (parallel to `dcc-cua`) |
 | `dccmcp components ensure dcc-buddy` | Install or repair `dcc-buddy-daemon` on demand (consent-gated; connects gateway/CLI/adapters to **DCC Buddy**) |
+| `dcc-buddy daemon [--skin voxy]` | Start `dcc-buddy-daemon` on interactive desktops (check `dcc-buddy --help` before using `ensure`/`--guardian`, which are not in released `v0.2.2`) |
 | `dcc-buddy status --json` | Query the running `dcc-buddy-daemon` Protocol v2 state (`\\.\pipe\dcc-buddy-v1` / `~/.dcc-mcp/buddy.sock`; `< 2 ns` no-op on producers when absent or `DCC_BUDDY_DISABLE=1`) |
 | `dccmcp list --pretty` | Human-readable JSON |
 
