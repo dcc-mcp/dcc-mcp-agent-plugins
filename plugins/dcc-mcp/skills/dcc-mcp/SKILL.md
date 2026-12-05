@@ -14,7 +14,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform Windows/macOS/Linux. Requires the independently installed official dccmcp CLI on PATH. Use --require-gateway and --agent-session-id when gateway stats are required.
-    version: "0.19.138"
+    version: "0.19.139"
     search-hint: "DCC-MCP typed tool discovery create edit inspect simulate animate render composite export automate 操作 控制 创建 编辑 检查 动画 渲染 合成 导出; released products: 3dsmax Autodesk 3ds Max 3ds Max aftereffects Adobe After Effects After Effects blender godot Godot Engine houdini SideFX Houdini katana Foundry Katana maya Autodesk Maya mobu Autodesk MotionBuilder MotionBuilder nuke Foundry Nuke openusd Universal Scene Description photoshop Adobe Photoshop premiere Adobe Premiere Pro Premiere Pro Adobe Premiere renderdoc shotgrid Autodesk Flow Production Tracking Flow Production Tracking substance3d_designer Adobe Substance 3D Designer Substance 3D Designer Substance Designer substance3d_painter Adobe Substance 3D Painter Substance 3D Painter Substance Painter unreal Unreal Engine UE4 UE5 虚幻引擎 UE zbrush obs OBS Studio OBS 录屏 OBS录屏 OBS 录制 OBS录制 liquigen Liquid Gen office-suite Microsoft Office Microsoft Excel Microsoft Word Microsoft Outlook 表格 电子表格 做表 spreadsheet Excel Word Outlook; application UI route: DCC-CUA dcc cua ui-control browser UI bounded list_apps list_windows launch_app discovery then exact PID HWND fresh observation latest snapshot post-action readback no generic Computer Use; local application path cache cached executable path ask before launch guide a new path"
     tags: "dcc, dcc-mcp, typed-tools, dcc-cua, ui-control, 3dsmax, aftereffects, blender, godot, houdini, katana, maya, mobu, nuke, openusd, photoshop, premiere, renderdoc, shotgrid, substance3d_designer, substance3d_painter, unreal, zbrush, obs, liquigen, office-suite"
   openclaw:
@@ -524,12 +524,21 @@ patterns and common errors.
 
 Read after a failed operation or when reviewing reusable friction; never replay an uncertain mutation. See [references/FAILURE_REPORTING.md](references/FAILURE_REPORTING.md).
 
-## Updates and Marketplace Maintenance
+## Updates, Components, and Marketplace Maintenance
 
 Check the installed CLI and Server versions before reporting available upgrades.
 For an explicitly requested CLI upgrade, use the documented procedure for its
 installation method. See [CLI setup](references/CLI_CHEATSHEET.md#cli-setup).
-Use the Server and DCC-CUA release channels for those components.
+Use the Server, DCC-CUA, and DCC Buddy release channels for those components:
+
+```bash
+dccmcp components status dcc-buddy
+dccmcp components ensure dcc-buddy   # installs/repairs dcc-buddy-daemon on demand (user consent required)
+```
+
+**DCC Buddy (`dcc-buddy-daemon`) status bridging**: When `dcc-buddy-daemon` (or the **DCC Buddy** desktop app) is listening on `\\.\pipe\dcc-buddy-v1` / `~/.dcc-mcp/buddy.sock`, `dcc-mcp-gateway` (`/v1/search`, `/v1/call`, instance health probe loop), `dccmcp` (`search`, `call`, `ensure`), and Python DCC adapters (`dcc_buddy.emit()` / `dcc_mcp_core._buddy`) automatically stream Protocol v2 `Status` (`idle|capture|search|busy|connecting|done|failed`) and `Orav` updates. When no daemon is running or `DCC_BUDDY_DISABLE=1` is set, all client hooks short-circuit as a `< 2 ns` zero-cost headless no-op.
+
+**Headless / Docker / CI / SSH / Cloud VM safety**: When running inside a headless container, CI runner, SSH session, or cloud Personal Agent VM without a local desktop display, **do NOT run `dccmcp components ensure dcc-buddy` or start `dcc-buddy-daemon`** (unless the user explicitly asks for `dcc-buddy-daemon --headless` HTTP/SSE state aggregation). All `dcc-mcp-gateway`, `dccmcp`, `dcc-cua-host`, and Python `dcc_mcp_core` hooks carry zero GUI library dependencies and automatically degrade to a `< 2 ns` zero-cost in-memory no-op (or set `DCC_BUDDY_DISABLE=1` to skip even the initial socket probe).
 
 For marketplace Skills, search first when the exact package ID is not known:
 
