@@ -101,9 +101,10 @@ The bare `{id,name,arguments}` lines below are the **`task-jsonl`** wire format 
 MCP (`dcc-cua mcp-server`) equivalent, on one connection from `start_task` to `stop_task` (after the standard `initialize` handshake); every `tools/call` has the same `name`/`arguments` as above:
 
 ```json
-{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"start_task","arguments":{"application_label":"Blender 5.1","surface":"window","target_process_id":<PID>,"target_window_handle":<HWND>,"observation_mode":"pixels_only","allowed_methods":["snapshot","execute_action"],"allowed_actions":[{"action":"click","authorization_category":"raw_input","input_kind":"raw_input","secret_input":false}]}}}
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"start_task","arguments":{"application_label":"Blender 5.1","surface":"window","target_process_id":<PID>,"target_window_handle":<HWND>,"observation_mode":"pixels_only","allowed_methods":["snapshot","execute_action"],"allowed_actions":[{"action":"click","authorization_category":"raw_input","input_kind":"raw_input","secret_input":false},{"action":"drag","authorization_category":"raw_input","input_kind":"raw_input","secret_input":false}]}}}
 {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"dcc_cua_task_call","arguments":{"task_id":"<task_id>","method":"snapshot","params":{"activate_before":false}}}}
-{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"stop_task","arguments":{"task_id":"<task_id>"}}}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"dcc_cua_task_call","arguments":{"task_id":"<task_id>","method":"execute_action","params":{"observation_id":"<obs_id>","accessibility_state_id":"","action":{"action":"click","input_kind":"raw_input","intent":"dismiss Blender welcome splash","button":"left","x":<X>,"y":<Y>,"delivery_mode":"foreground"},"capture_after":true,"post_snapshot_delay_ms":120}}}}
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"stop_task","arguments":{"task_id":"<task_id>"}}}
 ```
 
 Substitute `<X>` and `<Y>` with the target coordinates observed from the `snapshot` response (never hard-coded guesses), and inspect the fresh post-action snapshot returned by `capture_after: true` (or an explicit follow-up `snapshot` call) to confirm the splash card or modal dialog actually closed before proceeding.
