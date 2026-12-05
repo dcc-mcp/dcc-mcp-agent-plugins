@@ -14,11 +14,12 @@ python scripts/first_run_report.py --pretty
 ```
 
 The helper checks the selected executable's availability without launching it,
-reads the existing user-provided app-path cache, and labels bundled product
-metadata as a snapshot. It never scans the filesystem, contacts a gateway,
-installs, launches, or uploads anything. Missing on this lookup means missing
-from the selected path, not absent everywhere. A cached path is not proof of a
-working installation. Unknown versions remain null.
+reads the installed `SKILL.md` version (`metadata.dcc-mcp.version`), reads the
+existing user-provided app-path cache, and labels bundled `PRODUCTS.json`
+metadata as an offline snapshot fallback. It never scans the filesystem, contacts
+a gateway, installs, launches, or uploads anything. Missing on this lookup means
+missing from the selected path, not absent everywhere. A cached path is not
+proof of a working installation. Unknown versions remain null.
 
 If missing, explain that the Skill is present but the CLI is needed for the
 requested workflow. After setup consent, follow [official CLI setup](CLI_CHEATSHEET.md#cli-setup).
@@ -35,7 +36,29 @@ from a merged source change alone.
 ## 2. Collect the existing reports at the right boundary
 
 For an inspection-capable binary, capture `update inspect --offline` or an
-online inspection when freshness is needed. Preserve both the original report
+online inspection when freshness is needed, plus the live CLI product catalog
+and latest Skill release metadata when available:
+
+```bash
+dccmcp --output json dcc-types
+dccmcp --output json list
+```
+
+Treat live `dccmcp dcc-types` and `dccmcp list` output as the source of truth
+for supported products; use `references/PRODUCTS.json` only as an offline
+fallback when the CLI is unavailable or offline. Adding a new application to the
+CLI/Core catalog makes it visible through `dccmcp dcc-types` / `dccmcp list`
+without reinstalling the whole Skill.
+
+Check Skill freshness by comparing the installed Skill version
+(`metadata.dcc-mcp.version` in `SKILL.md`) and bundled product counts in
+`references/PRODUCTS.json` against the latest release (`catalog.json` at
+`https://dcc-mcp.github.io/dcc-mcp-agent-plugins/catalog.json` or the latest
+GitHub release). When `--skill-release` shows a version or product-count
+mismatch (`skill.update_recommended: true`), prompt the user to update the
+Skill using their installation method instead of updating automatically.
+
+Preserve both the original report
 and its source evidence; installed receipt, executing CLI, bundled Core, and a
 separately running gateway/adapter are different versions.
 
@@ -74,7 +97,9 @@ Save explicitly selected, current-environment JSON outputs and compose them:
 ```bash
 python scripts/first_run_report.py --cli <selected-cli> \
   --host-manifest host-list.json --host-report host-doctor.json \
-  --decision local-blender-decision.json --update-report update-inspection.json --pretty
+  --decision local-blender-decision.json --update-report update-inspection.json \
+  --dcc-types dcc-types.json --live-list live-list.json \
+  --skill-release skill-catalog.json --pretty
 ```
 
 Each `--decision` accepts one existing Core discovery-decision v1 object and
