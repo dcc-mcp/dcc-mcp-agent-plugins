@@ -19,10 +19,15 @@ from typing import Any
 import app_path_cache
 
 PRODUCTS = Path(__file__).resolve().parent.parent / "references" / "PRODUCTS.json"
+SKILL_MD = Path(__file__).resolve().parent.parent / "SKILL.md"
 ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,99}\Z")
 VERSION = re.compile(r"v?\d+(?:\.\d+){1,3}(?:[-+][A-Za-z0-9.-]+)?\Z")
 MAX_BYTES = 1024 * 1024
 RELEASE_API = "https://api.github.com/repos/dcc-mcp/dcc-mcp-cli/releases/latest"
+SKILL_CATALOG_URL = "https://dcc-mcp.github.io/dcc-mcp-agent-plugins/catalog.json"
+SKILL_RELEASE_API = (
+    "https://api.github.com/repos/dcc-mcp/dcc-mcp-agent-plugins/releases/latest"
+)
 
 
 def read_object(path: Path) -> dict[str, Any]:
@@ -171,6 +176,334 @@ def update_summary(report: dict[str, Any] | None) -> dict[str, Any]:
     return result
 
 
+def read_skill_version(path: Path) -> str | None:
+    """Read metadata.dcc-mcp.version from SKILL.md frontmatter without PyYAML."""
+    if not path.is_file():
+        return None
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        raise ValueError("skill metadata exceeds the 1 MiB limit")
+    lines = raw.decode("utf-8").splitlines()
+    if not lines or lines[0].strip() != "---":
+        return None
+    closing = next(
+        (index for index, line in enumerate(lines[1:], 1) if line.strip() == "---"),
+        None,
+    )
+    if closing is None:
+        return None
+    metadata_indent: int | None = None
+    dcc_mcp_indent: int | None = None
+    for raw_line in lines[1:closing]:
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(raw_line) - len(raw_line.lstrip(" "))
+        if metadata_indent is not None and indent <= metadata_indent:
+            metadata_indent = None
+            dcc_mcp_indent = None
+        if dcc_mcp_indent is not None and indent <= dcc_mcp_indent:
+            dcc_mcp_indent = None
+        if metadata_indent is None:
+            if stripped == "metadata:":
+                metadata_indent = indent
+            continue
+        if dcc_mcp_indent is None:
+            if stripped == "dcc-mcp:":
+                dcc_mcp_indent = indent
+            continue
+        match = re.fullmatch(
+            r'version:\s*["\']?([^"\'#\s]+)["\']?\s*(?:#.*)?',
+            stripped,
+        )
+        if match:
+            return version(match.group(1))
+    return None
+
+
+def _non_negative_int(value: Any) -> int | None:
+    return value if type(value) is int and value >= 0 else None
+
+
+def _normalize_release_version(value: Any) -> str | None:
+    parsed = version(value)
+    if parsed is None:
+        return None
+    return parsed[1:] if parsed.startswith("v") else parsed
+
+
+def _extract_bundled_product_counts(products: dict[str, Any]) -> dict[str, int | None]:
+    raw_products = products.get("products", [])
+    if not isinstance(raw_products, list):
+        raise TypeError("products catalog must contain a products array")
+    raw_routes = products.get("application_routes", [])
+    if raw_routes is not None and not isinstance(raw_routes, list):
+        raise TypeError("application_routes must be an array")
+    sources = products.get("sources")
+    released_cli = sources.get("released_cli") if isinstance(sources, dict) else None
+    cli_types = released_cli.get("dcc_types") if isinstance(released_cli, dict) else None
+    reported_total = (
+        released_cli.get("reported_total") if isinstance(released_cli, dict) else None
+    )
+    cli_types_count = (
+        len(cli_types)
+        if isinstance(cli_types, list)
+        else _non_negative_int(reported_total)
+    )
+    return {
+        "curated_count": len(raw_products),
+        "application_routes_count": len(raw_routes or []),
+        "released_cli_types_count": cli_types_count,
+    }
+
+
+def _parse_dcc_types_report(
+    report: dict[str, Any] | None,
+) -> tuple[dict[str, dict[str, Any]], str | None]:
+    if report is None:
+        return {}, None
+    rows = report.get("dcc_types")
+    if not isinstance(rows, list):
+        raise TypeError("dcc-types report is missing its dcc_types array")
+    total = report.get("total")
+    if total is not None and (type(total) is not int or total != len(rows)):
+        raise ValueError("dcc-types report total differs from dcc_types length")
+    result: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise TypeError("dcc-types report contains an invalid row")
+        key = identifier(row.get("dcc_type"))
+        if key in result:
+            raise ValueError("dcc-types report contains duplicate product identifiers")
+        result[key] = row
+    catalog_meta = report.get("catalog")
+    catalog_source = (
+        enum(
+            catalog_meta.get("source"),
+            ("live", "cache", "bundled", "remote", "explicit"),
+        )
+        if isinstance(catalog_meta, dict)
+        else "unknown"
+    )
+    return result, catalog_source
+
+
+def _parse_live_list_report(report: dict[str, Any] | None) -> set[str]:
+    if report is None:
+        return set()
+    instances = report.get("instances")
+    if not isinstance(instances, list):
+        raise TypeError("live list report is missing its instances array")
+    result: set[str] = set()
+    for row in instances:
+        if not isinstance(row, dict):
+            raise TypeError("live list report contains an invalid row")
+        if row.get("dcc_type") is not None:
+            result.add(identifier(row.get("dcc_type")))
+    return result
+
+
+def _parse_skill_release(report: dict[str, Any]) -> dict[str, Any]:
+    raw_version = (
+        report.get("version")
+        or report.get("latest_version")
+        or report.get("tag_name")
+    )
+    if raw_version is None and isinstance(report.get("skills"), list):
+        for entry in report["skills"]:
+            if isinstance(entry, dict) and entry.get("slug") == "dcc-mcp":
+                raw_version = entry.get("version")
+                break
+    latest_version = _normalize_release_version(raw_version)
+    if latest_version is None:
+        raise ValueError("unsupported skill release metadata")
+
+    curated_count = (
+        len(report["products"])
+        if isinstance(report.get("products"), list)
+        else _non_negative_int(report.get("curated_count"))
+    )
+    routes_count = (
+        len(report["application_routes"])
+        if isinstance(report.get("application_routes"), list)
+        else _non_negative_int(report.get("application_routes_count"))
+    )
+    released_source = report.get("released_product_source")
+    if not isinstance(released_source, dict) and isinstance(report.get("sources"), dict):
+        released_source = report["sources"].get("released_cli")
+    if isinstance(released_source, dict):
+        if isinstance(released_source.get("dcc_types"), list):
+            cli_types_count: int | None = len(released_source["dcc_types"])
+        else:
+            cli_types_count = _non_negative_int(released_source.get("reported_total"))
+    else:
+        cli_types_count = _non_negative_int(
+            report.get("released_cli_types_count")
+            if report.get("released_cli_types_count") is not None
+            else report.get("product_count")
+        )
+
+    source = report.get("source")
+    offline_or_error = report.get("offline") is True or (
+        isinstance(source, dict)
+        and (
+            source.get("offline") is True
+            or source.get("refresh_error") is not None
+            or source.get("reason") is not None
+        )
+    )
+    return {
+        "latest_version": latest_version,
+        "latest_products": {
+            "curated_count": curated_count,
+            "application_routes_count": routes_count,
+            "released_cli_types_count": cli_types_count,
+        },
+        "evidence_fresh": not offline_or_error,
+    }
+
+
+def _skill_update_prompt(
+    installed_version: str | None,
+    latest_version: str | None,
+    bundled_counts: dict[str, int | None],
+    latest_counts: dict[str, int | None],
+) -> str:
+    bundled_types = bundled_counts.get("released_cli_types_count")
+    latest_types = latest_counts.get("released_cli_types_count")
+    if bundled_types is None:
+        bundled_types = bundled_counts.get("curated_count")
+    if latest_types is None:
+        latest_types = latest_counts.get("curated_count")
+    return (
+        f"Installed dcc-mcp Skill ({installed_version or 'unknown'}, "
+        f"curated={bundled_counts['curated_count']}, "
+        f"released_types={bundled_types if bundled_types is not None else 'unknown'}) "
+        f"does not match latest release ({latest_version or 'unknown'}, "
+        f"curated={latest_counts['curated_count'] if latest_counts['curated_count'] is not None else 'unknown'}, "
+        f"released_types={latest_types if latest_types is not None else 'unknown'}). "
+        "Ask the user whether to update the dcc-mcp Skill using their installation method "
+        "(live `dccmcp dcc-types` / `dccmcp list` still provides current CLI-supported products)."
+    )
+
+
+def skill_summary(
+    *,
+    installed_version: str | None,
+    products: dict[str, Any],
+    skill_release: dict[str, Any] | None = None,
+    live_dcc_types: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    bundled_counts = _extract_bundled_product_counts(products)
+    live_diff: dict[str, Any] | None = None
+    if live_dcc_types is not None:
+        sources = products.get("sources")
+        released_cli = sources.get("released_cli") if isinstance(sources, dict) else None
+        cli_types = (
+            released_cli.get("dcc_types") if isinstance(released_cli, dict) else None
+        )
+        if isinstance(cli_types, list):
+            bundled_type_ids = {identifier(item) for item in cli_types}
+        else:
+            bundled_type_ids = {
+                identifier(row.get("id")) for row in products.get("products", [])
+            }
+        live_type_ids = set(live_dcc_types.keys())
+        live_diff = {
+            "bundled_count": len(bundled_type_ids),
+            "live_count": len(live_type_ids),
+            "added_in_live": sorted(live_type_ids - bundled_type_ids),
+            "removed_from_live": sorted(bundled_type_ids - live_type_ids),
+            "matches": live_type_ids == bundled_type_ids,
+        }
+
+    base: dict[str, Any] = {
+        "name": "dcc-mcp",
+        "installed_version": installed_version,
+        "latest_version": None,
+        "version_status": "unknown",
+        "bundled_products": bundled_counts,
+        "latest_products": {
+            "curated_count": None,
+            "application_routes_count": None,
+            "released_cli_types_count": None,
+        },
+        "product_count_status": "unknown",
+        "live_cli_types_count": len(live_dcc_types)
+        if live_dcc_types is not None
+        else None,
+        "live_catalog_diff": live_diff,
+        "freshness": "unknown",
+        "update_recommended": False,
+        "update_prompt": None,
+        "reason": "skill_release_not_supplied",
+    }
+    if skill_release is None:
+        return base
+
+    parsed = _parse_skill_release(skill_release)
+    base["latest_version"] = parsed["latest_version"]
+    base["latest_products"] = parsed["latest_products"]
+
+    if not parsed["evidence_fresh"]:
+        base["reason"] = "offline_stale_or_unavailable_skill_release_evidence"
+        return base
+
+    current_semver = stable_version(installed_version)
+    latest_semver = stable_version(parsed["latest_version"])
+    if current_semver is not None and latest_semver is not None:
+        if latest_semver > current_semver:
+            base["version_status"] = "update_available"
+        elif latest_semver < current_semver:
+            base["version_status"] = "ahead_of_channel"
+        else:
+            base["version_status"] = "up_to_date"
+
+    comparable = [
+        (bundled_counts[field], parsed["latest_products"][field])
+        for field in (
+            "curated_count",
+            "application_routes_count",
+            "released_cli_types_count",
+        )
+        if bundled_counts[field] is not None
+        and parsed["latest_products"][field] is not None
+    ]
+    if comparable:
+        base["product_count_status"] = (
+            "matches"
+            if all(local == remote for local, remote in comparable)
+            else "mismatch"
+        )
+
+    if (
+        base["version_status"] == "update_available"
+        or base["product_count_status"] == "mismatch"
+    ):
+        base["freshness"] = "stale"
+        base["update_recommended"] = True
+        base["update_prompt"] = _skill_update_prompt(
+            installed_version,
+            parsed["latest_version"],
+            bundled_counts,
+            parsed["latest_products"],
+        )
+        base["reason"] = "installed_skill_differs_from_latest_release"
+    elif base["version_status"] == "ahead_of_channel":
+        base["freshness"] = "ahead_of_channel"
+        base["reason"] = "installed_skill_ahead_of_release"
+    elif base["version_status"] == "up_to_date":
+        if base["product_count_status"] == "matches":
+            base["freshness"] = "current"
+            base["reason"] = "explicit_skill_release"
+        else:
+            base["reason"] = "latest_release_product_count_missing"
+    else:
+        base["reason"] = "installed_or_latest_skill_version_unverified"
+    return base
+
+
 def build_report(
     *,
     cli: str = "dccmcp",
@@ -179,6 +512,11 @@ def build_report(
     host_manifest: dict[str, Any] | None = None,
     decisions: list[dict[str, Any]] | None = None,
     update_report: dict[str, Any] | None = None,
+    skill_md: Path | None = None,
+    skill_version: str | None = None,
+    skill_release: dict[str, Any] | None = None,
+    dcc_types_report: dict[str, Any] | None = None,
+    live_list_report: dict[str, Any] | None = None,
     runtime_scope: str = "local",
 ) -> dict[str, Any]:
     """Project independent observations; absence never proves missing software."""
@@ -191,6 +529,10 @@ def build_report(
         raise ValueError("unsupported host manifest schema")
     hosts = indexed_rows(host_report, "hosts")
     manifest = indexed_rows(host_manifest, "hosts")
+    live_types, cli_catalog_source = _parse_dcc_types_report(dcc_types_report)
+    live_list_types = _parse_live_list_report(live_list_report)
+    live_known = set(live_types.keys()) | live_list_types
+    has_live_catalog = dcc_types_report is not None or live_list_report is not None
     by_dcc = {}
     for decision in decisions or []:
         if (
@@ -208,7 +550,9 @@ def build_report(
         platform.system(), "unknown"
     )
     rows = []
-    for key in sorted(known.keys() | hosts.keys() | manifest.keys() | by_dcc.keys()):
+    for key in sorted(
+        known.keys() | live_known | hosts.keys() | manifest.keys() | by_dcc.keys()
+    ):
         host, definition, decision = (
             hosts.get(key, {}),
             manifest.get(key, {}),
@@ -273,13 +617,27 @@ def build_report(
             category = "install_available"
         else:
             category = "unknown"
+        if key in live_types:
+            catalog_origin = "live_cli_catalog"
+        elif key in live_list_types:
+            catalog_origin = "live_instance_inventory"
+        elif key in known:
+            catalog_origin = (
+                "bundled_skill_snapshot_only"
+                if has_live_catalog
+                else "bundled_skill_snapshot"
+            )
+        else:
+            catalog_origin = "explicit_evidence"
         rows.append(
             {
-                "product": key if key in known else None,
+                "product": key if (key in live_known or key in known) else None,
                 "identity": {
                     "row_id": key,
                     "host_id": key if key in hosts or key in manifest else None,
-                    "dcc_type": key if key in by_dcc or key in known else None,
+                    "dcc_type": key
+                    if (key in by_dcc or key in live_known or key in known)
+                    else None,
                     "binding": "exact_identifier_only",
                 },
                 "category": category,
@@ -293,9 +651,7 @@ def build_report(
                 "healthy": readiness,
                 "callable": "not_checked",
                 "real_host_effect": "not_verified",
-                "catalog": "bundled_skill_snapshot"
-                if key in known
-                else "explicit_evidence",
+                "catalog": catalog_origin,
                 "host_install": {
                     "status": "available" if installable else "not_established",
                     "version": version(definition.get("pinned_version"))
@@ -307,6 +663,23 @@ def build_report(
         )
     resolved = shutil.which(cli)
     versions = update_summary(update_report)
+    installed_skill_version = (
+        version(skill_version)
+        if skill_version is not None
+        else read_skill_version(skill_md if skill_md is not None else SKILL_MD)
+    )
+    skill = skill_summary(
+        installed_version=installed_skill_version,
+        products=products,
+        skill_release=skill_release,
+        live_dcc_types=live_types if dcc_types_report is not None else None,
+    )
+    if dcc_types_report is not None:
+        source_of_truth = "live_cli_dcc_types"
+    elif live_list_report is not None:
+        source_of_truth = "live_cli_list"
+    else:
+        source_of_truth = "bundled_skill_fallback"
     return {
         "schema_version": "dcc-mcp.first-run.v1",
         "read_only": True,
@@ -316,6 +689,15 @@ def build_report(
             "availability": "found" if resolved else "missing",
             "availability_scope": "selected_executable_lookup",
             **versions,
+        },
+        "skill": skill,
+        "product_catalog": {
+            "source_of_truth": source_of_truth,
+            "cli_catalog_source": cli_catalog_source,
+            "live_types_count": len(live_types)
+            if dcc_types_report is not None
+            else None,
+            **skill["bundled_products"],
         },
         "applications": rows,
         "summary": {
@@ -344,6 +726,10 @@ def main() -> int:
     parser.add_argument("--host-manifest", type=Path)
     parser.add_argument("--decision", type=Path, action="append", default=[])
     parser.add_argument("--update-report", type=Path)
+    parser.add_argument("--skill-md", type=Path)
+    parser.add_argument("--skill-release", type=Path)
+    parser.add_argument("--dcc-types", type=Path)
+    parser.add_argument("--live-list", type=Path)
     parser.add_argument("--runtime-scope", choices=("local", "remote"), default="local")
     parser.add_argument("--pretty", action="store_true")
     args = parser.parse_args()
@@ -357,6 +743,16 @@ def main() -> int:
             decisions=[read_object(path) for path in args.decision],
             update_report=read_object(args.update_report)
             if args.update_report
+            else None,
+            skill_md=args.skill_md,
+            skill_release=read_object(args.skill_release)
+            if args.skill_release
+            else None,
+            dcc_types_report=read_object(args.dcc_types)
+            if args.dcc_types
+            else None,
+            live_list_report=read_object(args.live_list)
+            if args.live_list
             else None,
             runtime_scope=args.runtime_scope,
         )

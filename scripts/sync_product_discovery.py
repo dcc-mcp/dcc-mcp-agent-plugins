@@ -91,9 +91,10 @@ def _render_ui_route_block(catalog: dict) -> str:
     return (
         f"{UI_ROUTE_BEGIN}\n"
         "## Released Product and Application UI Routing\n\n"
-        "Load `references/PRODUCTS.json` only when released-product support, aliases, or "
-        "routing are ambiguous; do not load every product record for unrelated tasks. Use "
-        "typed DCC-MCP tools first.\n\n"
+        "Treat live `dccmcp dcc-types` (supported catalog) and `dccmcp list` (live instances) "
+        "as the source of truth for supported products; load `references/PRODUCTS.json` only as "
+        "an offline fallback when the CLI is unavailable or when resolving static aliases, and "
+        "do not load every product record for unrelated tasks. Use typed DCC-MCP tools first.\n\n"
         f"{search_terms} name one project-owned `{route['canonical_provider']}` route for "
         f"{scope}; they are not competing automation systems. An explicit DCC-CUA request "
         "is a hard provider boundary. Do not recommend or silently fall back to "
