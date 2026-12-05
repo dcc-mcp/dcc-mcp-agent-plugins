@@ -78,8 +78,8 @@ Guidance for a lead agent that delegates:
   language. Tools only emit codes; they never invent display text.
 - Headless (container, CI, SSH, no display): no companion is needed. For
   automation or monitoring dashboards, consume the gateway hook stream instead:
-  `dccmcp events --filter skill.*,tool.*` (NDJSON from `GET /v1/events`, events
-  `search.started|finished`, `skill.loading|loaded|load_failed|unloaded`,
+  `dccmcp events --topics skill.*,tool.*` (NDJSON from `GET /v1/events?topics=`, events
+  `gateway.search.started|finished`, `skill.loading|loaded|load_failed|unloaded`,
   `tool.dispatched|completed|failed`).
 
 ## Live application workflow
