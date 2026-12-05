@@ -8,6 +8,16 @@ A new Skill installation does not prove the CLI or any host is installed.
 ## 0. One-step dependency check (new users start here)
 
 ```bash
+dccmcp setup                                   # plan only: server, dcc-cua, dcc-buddy, local DCC scan
+dccmcp setup --yes --dcc-type maya --dcc-type blender   # after the user confirms
+```
+
+`dccmcp setup` returns JSON codes only (`components[].before.status`,
+`dcc_installations[]`, `headless`, `next.code`); render them for the user in
+their language. Ask which detected DCC applications to connect before `--yes`.
+If `dccmcp` itself is not installed yet, bootstrap it first:
+
+```bash
 python scripts/setup_dependencies.py --pretty          # plan only, changes nothing
 python scripts/setup_dependencies.py --yes --pretty    # after the user approves setup
 ```

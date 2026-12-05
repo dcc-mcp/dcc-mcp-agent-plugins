@@ -45,12 +45,14 @@ Discovery and packaging evidence do not claim licensed real-host validation.
 
 ## First-run environment guidance
 
-On the first task in a new environment, run
-`python scripts/setup_dependencies.py --pretty` (plan only). If `ready` is
-false, show its `next_steps` and, after the user approves setup, rerun with
-`--yes` to install the CLI and DCC-CUA through their official channels. The
-`dcc-buddy` companion is optional, skipped on headless/CI sessions, and never
-blocks setup. When `skills.stale` is true, offer to update this Skill.
+On the first task in a new environment, run `dccmcp setup` (plan only; it
+inspects the server binary, DCC-CUA, the optional `dcc-buddy` companion and the
+DCC applications installed on this machine). Present the plan to the user in
+the user's language, ask which DCC adapters to connect, then run
+`dccmcp setup --yes --dcc-type <type>...`. If `dccmcp` itself is missing, use
+`python scripts/setup_dependencies.py --yes` (after consent) to install it.
+The companion is optional, skipped on headless/CI/container sessions, and never
+blocks setup. When `skills.stale` is reported, offer to update this Skill.
 Use [First run](references/FIRST_RUN.md) for the safe version check and the
 existing host/adapter discovery reports. Keep installed, registered, healthy
 and callable separate; report available, configuration-needed and installable
@@ -66,6 +68,19 @@ agent working, and every DCC-CUA screenshot shows a laser scan across the
 window. Clicks and drags move the agent to the exact UI element being changed.
 Nothing needs to be emitted by hand, and every hook is a no-op when the
 companion is absent.
+
+Guidance for a lead agent that delegates:
+
+- Give each sub-agent its own `agent_session_id` and pass the lead's id as its
+  parent, so the companion shows a separate member that splits from the lead
+  and works at its own application window.
+- Any status `detail` you send is shown verbatim: write it in the user's
+  language. Tools only emit codes; they never invent display text.
+- Headless (container, CI, SSH, no display): no companion is needed. For
+  automation or monitoring dashboards, consume the gateway hook stream instead:
+  `dccmcp events --filter skill.*,tool.*` (NDJSON from `GET /v1/events`, events
+  `search.started|finished`, `skill.loading|loaded|load_failed|unloaded`,
+  `tool.dispatched|completed|failed`).
 
 ## Live application workflow
 
