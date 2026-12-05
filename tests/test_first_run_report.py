@@ -425,15 +425,212 @@ class FirstRunReportTests(unittest.TestCase):
 
     def test_first_run_guidance_routes_reuse_and_issue_consent(self):
         references = SCRIPTS.parent / "references"
+        skill = (SCRIPTS.parent / "SKILL.md").read_text(encoding="utf-8")
         first = (references / "FIRST_RUN.md").read_text(encoding="utf-8")
+        update_doc = (references / "UPDATE_INSPECTION.md").read_text(encoding="utf-8")
         issue = (references / "SOFTWARE_REQUEST.md").read_text(encoding="utf-8")
         self.assertIn("host doctor", first)
         self.assertIn("host install", first)
         self.assertIn("startup can\nactivate", first)
         self.assertIn("not `host`, `list`, or `dcc-types`", first)
+        self.assertIn("source of truth", skill)
+        self.assertIn("offline fallback", skill)
+        self.assertIn("skill.update_recommended", first)
+        self.assertIn("Check Installed Skill Freshness", update_doc)
         self.assertIn('"requires_user_confirmation": true', issue)
         self.assertIn("not\na Finding v1", issue)
         self.assertIn("exact title and issue/comment body", issue)
+
+    def test_read_skill_version_parses_frontmatter_without_pyyaml(self):
+        with TemporaryDirectory() as directory:
+            skill_md = Path(directory) / "SKILL.md"
+            skill_md.write_text(
+                "---\n"
+                "name: dcc-mcp\n"
+                "metadata:\n"
+                "  dcc-mcp:\n"
+                '    version: "0.19.139"\n'
+                "---\n# Body\n",
+                encoding="utf-8",
+            )
+            self.assertEqual("0.19.139", REPORT.read_skill_version(skill_md))
+            skill_md.write_text("# Missing frontmatter\n", encoding="utf-8")
+            self.assertIsNone(REPORT.read_skill_version(skill_md))
+            self.assertIsNone(REPORT.read_skill_version(Path(directory) / "absent.md"))
+
+    def test_skill_freshness_compares_version_and_product_count_against_release(self):
+        products = {
+            "products": [{"id": "blender"}],
+            "application_routes": [{"id": "obs"}],
+            "sources": {"released_cli": {"dcc_types": ["blender", "obs"]}},
+        }
+        release_catalog = {
+            "version": "0.19.140",
+            "products": [{"id": "blender"}],
+            "application_routes": [{"id": "obs"}],
+            "released_product_source": {"reported_total": 2, "dcc_types": ["blender", "obs"]},
+        }
+        current = REPORT.build_report(
+            products=products,
+            skill_version="0.19.140",
+            skill_release=release_catalog,
+        )["skill"]
+        self.assertEqual("up_to_date", current["version_status"])
+        self.assertEqual("matches", current["product_count_status"])
+        self.assertEqual("current", current["freshness"])
+        self.assertFalse(current["update_recommended"])
+        self.assertIsNone(current["update_prompt"])
+
+        stale_version = REPORT.build_report(
+            products=products,
+            skill_version="0.19.139",
+            skill_release=release_catalog,
+        )["skill"]
+        self.assertEqual("update_available", stale_version["version_status"])
+        self.assertEqual("stale", stale_version["freshness"])
+        self.assertTrue(stale_version["update_recommended"])
+        self.assertIn("0.19.139", stale_version["update_prompt"])
+        self.assertIn("0.19.140", stale_version["update_prompt"])
+
+        stale_count_release = {
+            **release_catalog,
+            "released_product_source": {
+                "reported_total": 3,
+                "dcc_types": ["blender", "obs", "cascadeur"],
+            },
+        }
+        stale_counts = REPORT.build_report(
+            products=products,
+            skill_version="0.19.140",
+            skill_release=stale_count_release,
+        )["skill"]
+        self.assertEqual("up_to_date", stale_counts["version_status"])
+        self.assertEqual("mismatch", stale_counts["product_count_status"])
+        self.assertEqual("stale", stale_counts["freshness"])
+        self.assertTrue(stale_counts["update_recommended"])
+        self.assertIn("released_types=2", stale_counts["update_prompt"])
+        self.assertIn("released_types=3", stale_counts["update_prompt"])
+
+    def test_skill_release_supports_github_tag_shape_and_rejects_offline_claims(self):
+        github_release = {"tag_name": "v0.19.140"}
+        stale = self.report(skill_version="0.19.139", skill_release=github_release)["skill"]
+        self.assertEqual("update_available", stale["version_status"])
+        self.assertEqual("unknown", stale["product_count_status"])
+        self.assertTrue(stale["update_recommended"])
+
+        partial = self.report(skill_version="0.19.140", skill_release=github_release)["skill"]
+        self.assertEqual("up_to_date", partial["version_status"])
+        self.assertEqual("unknown", partial["freshness"])
+        self.assertEqual("latest_release_product_count_missing", partial["reason"])
+        self.assertFalse(partial["update_recommended"])
+
+        offline = self.report(
+            skill_version="0.19.140",
+            skill_release={"version": "0.19.140", "offline": True},
+        )["skill"]
+        self.assertEqual("unknown", offline["version_status"])
+        self.assertEqual("unknown", offline["freshness"])
+        self.assertFalse(offline["update_recommended"])
+
+    def test_live_dcc_types_and_list_are_source_of_truth_over_bundled_fallback(self):
+        fallback = self.report()
+        self.assertEqual("bundled_skill_fallback", fallback["product_catalog"]["source_of_truth"])
+        self.assertEqual("bundled_skill_snapshot", fallback["applications"][0]["catalog"])
+
+        live_dcc_types = {
+            "total": 2,
+            "dcc_types": [
+                {"dcc_type": "blender", "adapters": []},
+                {"dcc_type": "cascadeur", "adapters": []},
+            ],
+            "catalog": {"source": "live"},
+        }
+        live_list = {
+            "total": 1,
+            "instances": [{"dcc_type": "plasticity"}],
+        }
+        live_report = self.report(
+            dcc_types_report=live_dcc_types,
+            live_list_report=live_list,
+        )
+        self.assertEqual("live_cli_dcc_types", live_report["product_catalog"]["source_of_truth"])
+        self.assertEqual("live", live_report["product_catalog"]["cli_catalog_source"])
+        self.assertEqual(2, live_report["product_catalog"]["live_types_count"])
+        rows = {row["identity"]["row_id"]: row for row in live_report["applications"]}
+        self.assertEqual("cascadeur", rows["cascadeur"]["product"])
+        self.assertEqual("cascadeur", rows["cascadeur"]["identity"]["dcc_type"])
+        self.assertEqual("live_cli_catalog", rows["cascadeur"]["catalog"])
+        self.assertEqual("plasticity", rows["plasticity"]["product"])
+        self.assertEqual("live_instance_inventory", rows["plasticity"]["catalog"])
+        diff = live_report["skill"]["live_catalog_diff"]
+        self.assertFalse(diff["matches"])
+        self.assertEqual(["cascadeur"], diff["added_in_live"])
+
+    def test_malformed_skill_release_and_dcc_types_fail_closed(self):
+        for kwargs in (
+            {"skill_release": {}},
+            {"skill_release": {"version": "not-a-version"}},
+            {"dcc_types_report": {"dcc_types": "not-a-list"}},
+            {"dcc_types_report": {"total": 2, "dcc_types": [{"dcc_type": "blender"}]}},
+            {"dcc_types_report": {"dcc_types": [{"dcc_type": "blender"}, {"dcc_type": "blender"}]}},
+            {"live_list_report": {"instances": [{"dcc_type": "../bad"}]}},
+        ):
+            with self.subTest(kwargs=kwargs), self.assertRaises((ValueError, TypeError)):
+                self.report(**kwargs)
+
+    def test_cli_accepts_skill_release_dcc_types_and_live_list_files(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            skill_md = root / "SKILL.md"
+            skill_md.write_text(
+                '---\nname: dcc-mcp\nmetadata:\n  dcc-mcp:\n    version: "0.19.139"\n---\n',
+                encoding="utf-8",
+            )
+            release_path = root / "release.json"
+            release_path.write_text(
+                json.dumps(
+                    {
+                        "version": "0.19.140",
+                        "products": [{"id": "blender"}],
+                        "application_routes": [],
+                        "released_product_source": {"reported_total": 51},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            dcc_types_path = root / "dcc-types.json"
+            dcc_types_path.write_text(
+                json.dumps(
+                    {
+                        "total": 1,
+                        "dcc_types": [{"dcc_type": "cascadeur", "adapters": []}],
+                        "catalog": {"source": "live"},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS / "first_run_report.py"),
+                    "--skill-md",
+                    str(skill_md),
+                    "--skill-release",
+                    str(release_path),
+                    "--dcc-types",
+                    str(dcc_types_path),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(0, proc.returncode, proc.stderr)
+            payload = json.loads(proc.stdout)
+            self.assertTrue(payload["skill"]["update_recommended"])
+            self.assertEqual("0.19.139", payload["skill"]["installed_version"])
+            self.assertEqual("live_cli_dcc_types", payload["product_catalog"]["source_of_truth"])
+            rows = {row["identity"]["row_id"]: row for row in payload["applications"]}
+            self.assertEqual("live_cli_catalog", rows["cascadeur"]["catalog"])
 
 
 if __name__ == "__main__":
