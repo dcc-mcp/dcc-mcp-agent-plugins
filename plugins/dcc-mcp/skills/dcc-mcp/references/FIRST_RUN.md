@@ -5,6 +5,28 @@ what is installed, registered, ready, or installable. Reuse observations for the
 current task; do not make a whole-machine inventory before every tool call.
 A new Skill installation does not prove the CLI or any host is installed.
 
+## 0. One-step dependency check (new users start here)
+
+```bash
+python scripts/setup_dependencies.py --pretty          # plan only, changes nothing
+python scripts/setup_dependencies.py --yes --pretty    # after the user approves setup
+```
+
+It checks the three runtime pieces and reports `ready` plus concrete `next_steps`:
+
+| Piece | Needed for | Installed by `--yes` via |
+|-------|-----------|--------------------------|
+| `dccmcp` CLI | everything | WinGet / Homebrew / official `install.sh` |
+| `dcc-cua` | UI control (CUA) | `dccmcp components ensure dcc-cua --yes` |
+| `dcc-buddy` | optional visual companion | official release archive, SHA-256 verified |
+
+`dcc-buddy` is optional: it is skipped on CI/SSH/headless sessions or with
+`--no-buddy`, and a failed buddy install never blocks the CLI or DCC-CUA. All
+DCC-MCP and DCC-CUA features work without it. The report also flags when this
+installed Skill is older than the published one (`skills.stale`), so users
+notice missing products after new releases. Exit code `0` means ready, `2`
+means a required piece is still missing.
+
 ## 1. Check the CLI without accidentally updating it
 
 From this Skill's directory, run:

@@ -45,12 +45,27 @@ Discovery and packaging evidence do not claim licensed real-host validation.
 
 ## First-run environment guidance
 
-On the first task in a new environment, check CLI availability before invoking
-it. Use [First run](references/FIRST_RUN.md) for the safe version check and the
+On the first task in a new environment, run
+`python scripts/setup_dependencies.py --pretty` (plan only). If `ready` is
+false, show its `next_steps` and, after the user approves setup, rerun with
+`--yes` to install the CLI and DCC-CUA through their official channels. The
+`dcc-buddy` companion is optional, skipped on headless/CI sessions, and never
+blocks setup. When `skills.stale` is true, offer to update this Skill.
+Use [First run](references/FIRST_RUN.md) for the safe version check and the
 existing host/adapter discovery reports. Keep installed, registered, healthy
 and callable separate; report available, configuration-needed and installable
 options with their evidence. Unknown or disconnected is never “not installed”.
 Reuse the verified installers only after the user chooses setup.
+
+### Agent team presence (optional companion)
+
+When `dcc-buddy` is running, the companion shows the agent team at work, driven
+automatically by the gateway and DCC-CUA: `search` shows radar probes,
+`load_skill` shows voxels assembling ("learning" the skill), tool calls show the
+agent working, and every DCC-CUA screenshot shows a laser scan across the
+window. Clicks and drags move the agent to the exact UI element being changed.
+Nothing needs to be emitted by hand, and every hook is a no-op when the
+companion is absent.
 
 ## Live application workflow
 
