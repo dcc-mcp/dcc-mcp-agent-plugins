@@ -153,26 +153,26 @@ RELEASED_CORE_WORKFLOW_JOB_DIGESTS = {
     ".github/workflows/skillhub.yml": {'sync': '39e9087ba08ff361141f671375c9b4ecdff7ce30adeee9b9febbfc5e1f0cf0c3'},
     ".github/workflows/ci.yml": {
         "product-discovery": "6a5ab32b7de74afec3f2f75e68c839c096ecb08738ac1b8ca7f8b615aba28fad",
-        "validate": "e64cdf25d6aca10edd35821298ce4bf750e9ac59a8c2b8e55e67aa4b004178a9",
+        "validate": "43ab176be6b863794767d4bbf82f94881559ba73920947aba899848c2e5b8170",
     },
     ".github/workflows/clawhub.yml": {
-        "sync-skills": "d60011fbc179bc351048dc91ddb1c3ced3f52eec4020a044095b8c1b082cd389",
+        "sync-skills": "69ae4502946cc8b111ad5dcaf8a3f0f25d6134800148fc144d901810de833a46",
         "verify-public": "4e3f2f1b6416c406e0769ba06dc6ea79196f2b5902bc034b463ee00692ea7852",
     },
     ".github/workflows/release.yml": {
         "resolve-tag": "29e6a5387df4d0342fb16c41d5c1a98795e6aaeeb7167f060f3fdfc27fbc78a1",
-        "github-release": "f1469d84dc1bb3681638487c0f52cb8438db9ccad5cb881e7582a240c5ca5af6",
+        "github-release": "16e724f6ec6c503a6e170c952113458f3caac62e536b0fd3cde4699c56f8aa78",
         "publish-clawhub": "94bf3370245e5ad28db3531529012e952109827cb9a5f45247bac8074398a68c",
         "publish-skillhub": "5b5c093f92821510d077c87db3463f2993e1d2e63786251a286de05a67141bd9",
         "publish-smithery": "c504562c0fc74bc98ebb82857c80e533de5fa1f3c44c5e0d987e734e5152b53e",
-        "publish-npm": "0b3b836d3330fc44100aec93724a84800dd2761fac2173d28b6e7f8d5fe45fc5",
+        "publish-npm": "74db50580673eef389d81ad6721d6c27c91625c6c84a28903d0504931f382e08",
         "request-pages": "dbd45e5b5be1b6a425c322459d59dd14ced3e8e6c14f9a27db6f4c71ed52c785",
-        "verify-public-install": "f9b1e59ee5962ecbce97a6d9c530a2596b02453326029889430a62cba543fa2a",
+        "verify-public-install": "c5dc562ff0e15f7a68c3f9480f2a21d43c0e7002a0fcfe71d6f5594d25819318",
     },
     ".github/workflows/pages.yml": {
         "resolve": "f285a91c8a4a3b85515d05e7616798bd2df616e67624f2e21c26fe231ddd22f7",
         "build": "256502ca7f8c52d8f68b0b651ec0fe2d679b54d82ccfba7ed856e53cd11beeb2",
-        "deploy": "8ffb3e864285d8fa6a089d8f4d958192271a1030c76a78c9dd1d3398b4e9e757",
+        "deploy": "ead2618e1f888622f7665c5e6373ca5606c6bd6e579f07f1f989fb342cecab0b",
     },
 }
 RELEASED_CORE_JOB_EXECUTION_CONTROLS = {
