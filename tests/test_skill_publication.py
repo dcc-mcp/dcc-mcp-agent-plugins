@@ -102,7 +102,7 @@ class StagedSkillPublicationTests(unittest.TestCase):
     def test_archive_preview_and_upload_share_the_clean_payload(self) -> None:
         for dry_run in (False, True):
             with self.subTest(dry_run=dry_run), TemporaryDirectory() as temporary:
-                root = Path(temporary)
+                root = Path(temporary).resolve()
                 source = root / "fixture"
                 expected = {
                     "SKILL.md": b"---\nname: fixture\nversion: 1.2.3\nlicense: MIT-0\n---\n",
