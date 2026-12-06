@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import time
 from typing import Any
 from urllib.error import HTTPError
@@ -21,6 +22,11 @@ from urllib.request import Request
 from urllib.request import urlopen
 
 import dcc_mcp_core
+
+if __package__:
+    from .package_openclaw_skill import iter_skill_files, package_skill
+else:
+    from package_openclaw_skill import iter_skill_files, package_skill
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = REPO_ROOT / ".github" / "clawhub-skills.json"
@@ -77,6 +83,7 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_CLI,
         help="npm package for clawhub CLI (default: clawhub@0.24.1)",
     )
+    parser.add_argument("--archive-dir", type=Path, help="Write ZIPs from the staged publish payload")
     return parser.parse_args()
 
 
@@ -915,6 +922,7 @@ def publish_one(
     *,
     dry_run: bool,
     cli: str,
+    archive_dir: Path | None = None,
 ) -> int:
     """Validate and publish one manifest entry; return process exit code."""
     rel = entry.get("path")
@@ -932,16 +940,45 @@ def publish_one(
         print(f"invalid manifest version for {slug}: {declared_version!r}", file=sys.stderr)
         return 1
 
-    skill_dir = (REPO_ROOT / str(rel)).resolve()
+    source = REPO_ROOT / str(rel)
     try:
-        skill_dir.relative_to(REPO_ROOT)
+        source.resolve().relative_to(REPO_ROOT)
     except ValueError:
-        print(f"skill directory escapes repository root: {skill_dir}", file=sys.stderr)
+        print(f"skill directory escapes repository root: {source}", file=sys.stderr)
         return 1
-    if not skill_dir.is_dir():
-        print(f"skill directory not found: {skill_dir}", file=sys.stderr)
+    if not source.is_dir():
+        print(f"skill directory not found: {source}", file=sys.stderr)
         return 1
 
+    with TemporaryDirectory(prefix="clawhub-stage-") as stage:
+        skill_dir = Path(stage) / source.name
+        skill_dir.mkdir()
+        try:
+            for path in iter_skill_files(source):
+                target = skill_dir / path.relative_to(source)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, target)
+            if not (skill_dir / "SKILL.md").is_file():
+                raise ValueError("staged payload is missing SKILL.md")
+            return publish_staged_skill(
+                skill_dir, str(slug), str(owner), version, dry_run=dry_run, cli=cli, archive_dir=archive_dir,
+            )
+        except (OSError, ValueError) as exc:
+            print(f"ClawHub staging or publication failed for {slug}@{version}: {exc}", file=sys.stderr)
+            return 1
+
+
+def publish_staged_skill(
+    skill_dir: Path,
+    slug: str,
+    owner: str,
+    version: str,
+    *,
+    dry_run: bool,
+    cli: str,
+    archive_dir: Path | None,
+) -> int:
+    """Validate, archive and publish the same isolated source payload."""
     metadata_version = skill_version(skill_dir)
     if metadata_version != version:
         print(
@@ -966,14 +1003,22 @@ def publish_one(
             print(f"  - {issue}", file=sys.stderr)
         return 1
 
-    cmd = publish_command(cli, skill_dir, str(slug), str(owner), version)
-    if dry_run:
-        preview = preview_publish_metadata(cmd, slug=str(slug), version=version, announce=True)
-        return 0 if preview is not None else 1
-
-    publish_metadata = preview_publish_metadata(cmd, slug=str(slug), version=version)
+    files = set(iter_skill_files(skill_dir))
+    if files != {path for path in skill_dir.rglob("*") if path.is_file()}:
+        raise ValueError("staged payload contains unexpected cache or generated files")
+    file_hashes = {path.relative_to(skill_dir).as_posix(): file_sha256(path) for path in files}
+    expected_metadata = (len(file_hashes), clawhub_file_fingerprint(file_hashes))
+    cmd = publish_command(cli, skill_dir, slug, owner, version)
+    publish_metadata = preview_publish_metadata(cmd, slug=slug, version=version, announce=dry_run)
     if publish_metadata is None:
         return 1
+    if publish_metadata != expected_metadata:
+        raise ValueError("ClawHub preview file count or fingerprint differs from the staged payload")
+    if archive_dir is not None:
+        archive_dir.mkdir(parents=True, exist_ok=True)
+        package_skill(skill_dir, archive_dir, version)
+    if dry_run:
+        return 0
 
     print(f"Publishing {slug}@{version} from {skill_dir} ...", flush=True)
     for attempt in range(1, MAX_RETRIES + 1):
@@ -982,8 +1027,8 @@ def publish_one(
         if proc.returncode == 0:
             verified = verify_uploaded_version(
                 cli,
-                str(slug),
-                str(owner),
+                slug,
+                owner,
                 version,
                 skill_dir,
                 proc.stdout,
@@ -994,8 +1039,8 @@ def publish_one(
             print(f"{slug}@{version} already exists on ClawHub; skipping.")
             verified = verify_uploaded_version(
                 cli,
-                str(slug),
-                str(owner),
+                slug,
+                owner,
                 version,
                 skill_dir,
                 publish_metadata=publish_metadata,
@@ -1029,7 +1074,7 @@ def main() -> int:
 
     rc = 0
     for entry in entries:
-        rc = max(rc, publish_one(entry, dry_run=args.dry_run, cli=args.cli))
+        rc = max(rc, publish_one(entry, dry_run=args.dry_run, cli=args.cli, archive_dir=args.archive_dir))
     return rc
 
 

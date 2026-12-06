@@ -69,12 +69,6 @@ jobs:
       - run: python scripts/setup_released_core.py --with-catalog-dependencies
       - run: python scripts/validate_repository.py
       - run: python -m unittest discover -s tests -q
-      - run: python scripts/package_openclaw_skill.py .github/clawhub-skills.json dist/skills --manifest
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: clawhub-skill-packages
-          path: dist/skills/*.zip
-          if-no-files-found: error
       - name: Require ClawHub token
         if: inputs.publish
         env:
@@ -89,10 +83,16 @@ jobs:
           npx "$CLAWHUB_CLI_PACKAGE" --no-input login --token "$CLAWHUB_TOKEN" --no-browser
       - name: Dry-run ClawHub publish
         if: ${{ !inputs.publish }}
-        run: python scripts/clawhub_sync.py --dry-run
+        run: python scripts/clawhub_sync.py --dry-run --archive-dir dist/skills
       - name: Publish Skills to ClawHub
         if: inputs.publish
-        run: python scripts/clawhub_sync.py
+        run: python scripts/clawhub_sync.py --archive-dir dist/skills
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() && hashFiles('dist/skills/*.zip') != '' }}
+        with:
+          name: clawhub-skill-packages
+          path: dist/skills/*.zip
+          if-no-files-found: error
 
   verify-public:
     name: Verify public ClawHub downloads

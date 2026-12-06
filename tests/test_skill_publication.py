@@ -3,8 +3,13 @@
 from __future__ import annotations
 
 from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
 
+from scripts import clawhub_sync
 from scripts.product_discovery import _load_workflow_yaml
 
 
@@ -87,8 +92,91 @@ class SkillPublicationWorkflowTests(unittest.TestCase):
         commands = [step.get("run", "") for step in steps]
         self.assertLess(
             commands.index("python -m unittest discover -s tests -q"),
-            commands.index("python scripts/clawhub_sync.py"),
+            commands.index("python scripts/clawhub_sync.py --archive-dir dist/skills"),
         )
+        self.assertIn("python scripts/clawhub_sync.py --dry-run --archive-dir dist/skills", commands)
+        self.assertFalse(any("package_openclaw_skill.py" in command for command in commands))
+
+
+class StagedSkillPublicationTests(unittest.TestCase):
+    def test_archive_preview_and_upload_share_the_clean_payload(self) -> None:
+        for dry_run in (False, True):
+            with self.subTest(dry_run=dry_run), TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                source = root / "fixture"
+                expected = {
+                    "SKILL.md": b"---\nname: fixture\nversion: 1.2.3\nlicense: MIT-0\n---\n",
+                    "agents/openai.yaml": b"interface: {}\n",
+                    "scripts/tool.py": b"print('legitimate source')\n",
+                }
+                generated = {
+                    "scripts/__pycache__/tool.cpython-312.pyc": b"stale cache",
+                    "scripts/legacy.PYC": b"old bytecode",
+                    "scripts/optimized.pyo": b"optimized bytecode",
+                    "scripts/__pycache__/nested.txt": b"cache auxiliary file",
+                }
+                for relative, content in {**expected, **generated}.items():
+                    target = source / relative
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(content)
+                previews = []
+                uploaded = []
+                archive_dir = root / "archives"
+
+                def payload(cmd):
+                    stage = Path(cmd[cmd.index("publish") + 1])
+                    self.assertNotEqual(stage, source)
+                    return stage, {p.relative_to(stage).as_posix(): p.read_bytes()
+                                   for p in stage.rglob("*") if p.is_file()}
+
+                def preview(cmd, **kwargs):
+                    stage, contents = payload(cmd)
+                    previews.append((stage, contents))
+                    return len(contents), "a" * 64
+
+                def upload(cmd, **kwargs):
+                    uploaded.append(payload(cmd))
+                    return subprocess.CompletedProcess(cmd, 0, "{}", "")
+
+                entry = {"path": "fixture", "slug": "fixture", "version": "1.2.3", "owner": "test-owner"}
+                with patch.object(clawhub_sync, "REPO_ROOT", root), \
+                     patch.object(clawhub_sync, "skill_version", return_value="1.2.3"), \
+                     patch.object(clawhub_sync.dcc_mcp_core, "validate_skill") as validate, \
+                     patch.object(clawhub_sync, "preview_publish_metadata", side_effect=preview), \
+                     patch.object(clawhub_sync, "clawhub_file_fingerprint", return_value="a" * 64), \
+                     patch.object(clawhub_sync, "verify_uploaded_version", return_value=True), \
+                     patch.object(clawhub_sync.subprocess, "run", side_effect=upload):
+                    self.assertEqual(
+                        0, clawhub_sync.publish_one(entry, dry_run=dry_run, cli="unused", archive_dir=archive_dir)
+                    )
+                self.assertEqual(expected, previews[0][1])
+                validate.assert_called_once_with(str(previews[0][0]))
+                self.assertEqual([] if dry_run else previews, uploaded)
+                self.assertFalse(previews[0][0].exists(), "temporary staging was not removed")
+                with ZipFile(archive_dir / "fixture-1.2.3.zip") as archive:
+                    self.assertEqual(
+                        expected,
+                        {name.partition("/")[2]: archive.read(name) for name in archive.namelist()},
+                    )
+                for relative, content in generated.items():
+                    self.assertEqual(content, (source / relative).read_bytes())
+
+    def test_preview_fingerprint_mismatch_blocks_archive_and_upload(self) -> None:
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "SKILL.md").write_text("---\nlicense: MIT-0\n---\n", encoding="utf-8")
+            with patch.object(clawhub_sync, "skill_version", return_value="1.2.3"), \
+                 patch.object(clawhub_sync.dcc_mcp_core, "validate_skill"), \
+                 patch.object(clawhub_sync, "clawhub_file_fingerprint", return_value="a" * 64), \
+                 patch.object(clawhub_sync, "preview_publish_metadata", return_value=(1, "b" * 64)), \
+                 patch.object(clawhub_sync.subprocess, "run") as upload:
+                archive_dir = root / "archives"
+                with self.assertRaisesRegex(ValueError, "fingerprint differs"):
+                    clawhub_sync.publish_staged_skill(
+                        root, "fixture", "owner", "1.2.3", dry_run=False, cli="unused", archive_dir=archive_dir,
+                    )
+                upload.assert_not_called()
+                self.assertFalse(archive_dir.exists())
 
 if __name__ == "__main__":
     unittest.main()

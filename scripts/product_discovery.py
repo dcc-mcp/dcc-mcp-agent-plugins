@@ -148,7 +148,7 @@ RELEASED_CORE_WORKFLOW_JOB_DIGESTS = {
         "validate": "e64cdf25d6aca10edd35821298ce4bf750e9ac59a8c2b8e55e67aa4b004178a9",
     },
     ".github/workflows/clawhub.yml": {
-        "sync-skills": "19aaf0a95136e0aaf8050edb434346b7106bad67b4dc7077a337028c7659639e",
+        "sync-skills": "d60011fbc179bc351048dc91ddb1c3ced3f52eec4020a044095b8c1b082cd389",
         "verify-public": "4e3f2f1b6416c406e0769ba06dc6ea79196f2b5902bc034b463ee00692ea7852",
     },
     ".github/workflows/release.yml": {
