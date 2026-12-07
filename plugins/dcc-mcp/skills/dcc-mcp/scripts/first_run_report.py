@@ -75,15 +75,7 @@ def fetch_skill_release(
     return value if isinstance(value, dict) else None
 
 
-_RELEASE_COUNT_FIELDS = (
-    "products",
-    "application_routes",
-    "curated_count",
-    "application_routes_count",
-    "released_product_source",
-    "released_cli_types_count",
-    "product_count",
-)
+_COUNT_SLOTS = ("curated_count", "application_routes_count", "released_cli_types_count")
 
 
 def _release_version(report: dict[str, Any]) -> str | None:
@@ -101,14 +93,58 @@ def _release_version(report: dict[str, Any]) -> str | None:
     return _normalize_release_version(raw_version)
 
 
+def _release_counts(report: dict[str, Any]) -> dict[str, int | None]:
+    """Read each count by meaning, regardless of which supported shape carries it."""
+    curated = _non_negative_int(report.get("curated_count"))
+    if curated is None and isinstance(report.get("products"), list):
+        curated = len(report["products"])
+    routes = _non_negative_int(report.get("application_routes_count"))
+    if routes is None and isinstance(report.get("application_routes"), list):
+        routes = len(report["application_routes"])
+    released = report.get("released_product_source")
+    if not isinstance(released, dict) and isinstance(report.get("sources"), dict):
+        released = report["sources"].get("released_cli")
+    types_count = _non_negative_int(
+        report.get("released_cli_types_count")
+        if report.get("released_cli_types_count") is not None
+        else report.get("product_count")
+    )
+    if isinstance(released, dict):
+        if types_count is None:
+            if isinstance(released.get("dcc_types"), list):
+                types_count = len(released["dcc_types"])
+            else:
+                types_count = _non_negative_int(released.get("reported_total"))
+    return {
+        "curated_count": curated,
+        "application_routes_count": routes,
+        "released_cli_types_count": types_count,
+    }
+
+
+def _offline_release_evidence(report: dict[str, Any]) -> bool:
+    """A supplement that is offline or errored cannot prove fresh counts."""
+    source = report.get("source")
+    return report.get("offline") is True or (
+        isinstance(source, dict)
+        and (
+            source.get("offline") is True
+            or source.get("refresh_error") is not None
+            or source.get("reason") is not None
+        )
+    )
+
+
 def _merge_release_counts(
     explicit: dict[str, Any], fetched: dict[str, Any] | None
 ) -> dict[str, Any]:
-    """Backfill counts only from release evidence for the same Skill version.
+    """Backfill only missing counts from fresh, same-version release evidence.
 
-    Counts from a different release are never mixed: an older catalog must not
-    override a newer explicit release, and a newer official catalog supersedes
-    a stale explicit release. Explicit counts always win over derived ones.
+    Counts are compared by meaning, never by raw field name: an explicit value
+    in any supported shape (e.g. `sources.released_cli.reported_total`) wins over
+    a backfilled catalog field. A different-version or offline/errored catalog
+    is never used to fill counts, and a newer official catalog supersedes a
+    stale explicit release as a whole.
     """
     merged = dict(explicit)
     if not isinstance(fetched, dict) or not fetched:
@@ -125,11 +161,17 @@ def _merge_release_counts(
             or fetched_semver is None
             or fetched_semver > explicit_semver
         ):
-            return dict(fetched)
+            return dict(fetched) if not _offline_release_evidence(fetched) else merged
         return merged
-    for field in _RELEASE_COUNT_FIELDS:
-        if merged.get(field) is None and fetched.get(field) is not None:
-            merged[field] = fetched[field]
+    if _offline_release_evidence(fetched):
+        return merged
+    explicit_counts = _release_counts(explicit)
+    fetched_counts = _release_counts(fetched)
+    # Write backfilled counts to a single well-known scalar field per slot so
+    # _parse_skill_release reads them without a shape-dependent precedence race.
+    for slot in _COUNT_SLOTS:
+        if explicit_counts[slot] is None and fetched_counts[slot] is not None:
+            merged[slot] = fetched_counts[slot]
     return merged
 
 
@@ -422,47 +464,14 @@ def _parse_skill_release(report: dict[str, Any]) -> dict[str, Any]:
     if latest_version is None:
         raise ValueError("unsupported skill release metadata")
 
-    # Explicit scalar counts are the release's own claim and win over counts
-    # derived from a backfilled array (which may belong to another source).
-    curated_count = _non_negative_int(report.get("curated_count"))
-    if curated_count is None and isinstance(report.get("products"), list):
-        curated_count = len(report["products"])
-    routes_count = _non_negative_int(report.get("application_routes_count"))
-    if routes_count is None and isinstance(report.get("application_routes"), list):
-        routes_count = len(report["application_routes"])
-    released_source = report.get("released_product_source")
-    if not isinstance(released_source, dict) and isinstance(report.get("sources"), dict):
-        released_source = report["sources"].get("released_cli")
-    explicit_types = _non_negative_int(
-        report.get("released_cli_types_count")
-        if report.get("released_cli_types_count") is not None
-        else report.get("product_count")
-    )
-    if isinstance(released_source, dict):
-        if explicit_types is not None:
-            cli_types_count: int | None = explicit_types
-        elif isinstance(released_source.get("dcc_types"), list):
-            cli_types_count = len(released_source["dcc_types"])
-        else:
-            cli_types_count = _non_negative_int(released_source.get("reported_total"))
-    else:
-        cli_types_count = explicit_types
-
-    source = report.get("source")
-    offline_or_error = report.get("offline") is True or (
-        isinstance(source, dict)
-        and (
-            source.get("offline") is True
-            or source.get("refresh_error") is not None
-            or source.get("reason") is not None
-        )
-    )
+    counts = _release_counts(report)
+    offline_or_error = _offline_release_evidence(report)
     return {
         "latest_version": latest_version,
         "latest_products": {
-            "curated_count": curated_count,
-            "application_routes_count": routes_count,
-            "released_cli_types_count": cli_types_count,
+            "curated_count": counts["curated_count"],
+            "application_routes_count": counts["application_routes_count"],
+            "released_cli_types_count": counts["released_cli_types_count"],
         },
         "evidence_fresh": not offline_or_error,
     }

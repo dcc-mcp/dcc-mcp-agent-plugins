@@ -839,6 +839,53 @@ class FirstRunReportTests(unittest.TestCase):
         self.assertIn("released_types=19", stale["update_prompt"])
         self.assertNotIn("released_types=3", stale["update_prompt"])
 
+    def test_explicit_nested_count_wins_over_same_version_pages_catalog(self):
+        """NACK P2: sources.released_cli.reported_total must not be overwritten."""
+        self.products = {
+            "products": [{"id": "blender"}],
+            "application_routes": [],
+            "sources": {"released_cli": {"dcc_types": ["blender"]}},
+        }
+        # Explicit release uses the nested CLI source shape (51); the fetched
+        # official Pages catalog uses released_product_source (50).
+        explicit = {
+            "tag_name": "v0.19.141",
+            "sources": {"released_cli": {"reported_total": 51}},
+        }
+        REPORT.fetch_skill_release.return_value = {
+            "version": "0.19.141",
+            "released_product_source": {"reported_total": 50},
+        }
+        result = self.report(skill_version="0.19.141", skill_release=explicit)["skill"]
+        self.assertEqual("0.19.141", result["latest_version"])
+        self.assertEqual(51, result["latest_products"]["released_cli_types_count"])
+        self.assertEqual("mismatch", result["product_count_status"])
+        self.assertEqual("stale", result["freshness"])
+        self.assertTrue(result["update_recommended"])
+        self.assertIn("released_types=51", result["update_prompt"])
+        self.assertNotIn("released_types=50", result["update_prompt"])
+
+    def test_offline_catalog_cannot_backfill_counts_or_claim_freshness(self):
+        """NACK P2: an offline supplement is absent evidence, not fresh counts."""
+        self.products = {
+            "products": [{"id": "blender"}],
+            "application_routes": [],
+            "sources": {"released_cli": {"dcc_types": ["blender"]}},
+        }
+        REPORT.fetch_skill_release.return_value = {
+            "version": "0.19.141",
+            "released_product_source": {"reported_total": 51},
+            "offline": True,
+        }
+        result = self.report(
+            skill_version="0.19.141", skill_release={"tag_name": "v0.19.141"}
+        )["skill"]
+        self.assertEqual("0.19.141", result["latest_version"])
+        self.assertIsNone(result["latest_products"]["released_cli_types_count"])
+        self.assertEqual("unknown", result["product_count_status"])
+        self.assertFalse(result["update_recommended"])
+        self.assertEqual("latest_release_product_count_missing", result["reason"])
+
     def test_first_run_freshness_check_runs_through_cli_entrypoint(self):
         """NACK P2: the documented first-run entry point prompts without a file."""
         catalog = {
