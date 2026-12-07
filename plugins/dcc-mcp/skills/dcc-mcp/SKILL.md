@@ -150,6 +150,7 @@ Read only the reference needed for the selected task:
 | Explicit Figma, Penpot, Pencil / pen.dev, Sketch, or Framer component-library to page/frontend task | [Experimental design workflow](references/DESIGN_WORKFLOW.md); reuse an authorized official session, discover current capabilities, and retain native acceptance evidence |
 | New software support request | [Software request draft](references/SOFTWARE_REQUEST.md); verify ownership, deduplicate and obtain approval before publishing |
 | Failed call, readiness fault or bug report | [Failure reporting](references/FAILURE_REPORTING.md) |
+| Multi-step DCC work with a human approval gate | [Multi-step approval workflow (preview)](references/MULTI_STEP_APPROVAL_WORKFLOW.md); live MCP/API first, exact PID/HWND only for scoped UI, Buddy overlay as observability, Desktop/CueMesh for authoritative task/approval IDs; not packaged PC8 acceptance |
 | Command syntax or recovery details | [CLI cheatsheet](references/CLI_CHEATSHEET.md) |
 
 
