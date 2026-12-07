@@ -15,11 +15,11 @@ on:
   workflow_dispatch:
     inputs:
       slug:
-        description: "Only this confirmed-unpublished slug; blank publishes all (never use all to resume)"
+        description: "Only this confirmed-unpublished slug; all publishes every Skill (never use all to resume)"
         type: choice
-        default: ""
+        default: all
         options:
-          - ""
+          - all
           - dcc-cua
           - dcc-mcp
           - dcc-model-quality
@@ -78,7 +78,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/skillhub.tar.gz" -C "$RUNNER_TEMP" cli/skills_store_cli.py cli/skills_upgrade.py cli/version.json cli/metadata.json
       - name: Stage and preflight selected Skills
         env:
-          SELECTED_SLUG: ${{ inputs.slug }}
+          SELECTED_SLUG: ${{ inputs.slug != 'all' && inputs.slug || '' }}
         run: |
           staged=$(python scripts/stage_skillhub.py)
           echo "SKILLHUB_STAGED=$staged" >> "$GITHUB_ENV"
@@ -92,7 +92,7 @@ jobs:
         if: inputs.publish && github.event_name != 'pull_request'
         env:
           SKILLHUB_TOKEN: ${{ secrets.SKILLHUB_KEY }}
-          SELECTED_SLUG: ${{ inputs.slug }}
+          SELECTED_SLUG: ${{ inputs.slug != 'all' && inputs.slug || '' }}
         run: |
           test -n "$SKILLHUB_TOKEN" || { echo "Missing SKILLHUB_KEY repository secret" >&2; exit 1; }
           python scripts/publish_skillhub.py --cli "$RUNNER_TEMP/cli/skills_store_cli.py" --staged "$SKILLHUB_STAGED" --slug "$SELECTED_SLUG" --changelog "Release $GITHUB_REF_NAME ($GITHUB_SHA)"

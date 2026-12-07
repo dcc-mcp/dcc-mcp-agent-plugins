@@ -69,11 +69,11 @@ RELEASED_CORE_WORKFLOW_REQUIRED_TRIGGERS = {
                               'publish': {'type': 'boolean', 'default': False}},
                    'secrets': {'SKILLHUB_KEY': {'required': False}}},
  'workflow_dispatch': {'inputs': {'slug': {'description': 'Only this confirmed-unpublished slug; '
-                                                          'blank publishes all (never use all to '
+                                                          'all publishes every Skill (never use all to '
                                                           'resume)',
                                            'type': 'choice',
-                                           'default': '',
-                                           'options': ['',
+                                           'default': 'all',
+                                           'options': ['all',
                                                        'dcc-cua',
                                                        'dcc-mcp',
                                                        'dcc-model-quality',
@@ -142,7 +142,7 @@ RELEASED_CORE_WORKFLOW_REQUIRED_TRIGGERS = {
 # and comments remain free, while every job, step, action, command, and execution
 # control is enumerated; an added job or changed executable surface fails closed.
 RELEASED_CORE_WORKFLOW_JOB_DIGESTS = {
-    ".github/workflows/skillhub.yml": {'sync': 'ccf8ff8575cfd48c703850ca613134c6522203a77551c1788455894fb5924fc0'},
+    ".github/workflows/skillhub.yml": {'sync': '8f17329f5fda767d894a8314332d440eee31cd21c896852030a1b21217d23df0'},
     ".github/workflows/ci.yml": {
         "product-discovery": "6a5ab32b7de74afec3f2f75e68c839c096ecb08738ac1b8ca7f8b615aba28fad",
         "validate": "e64cdf25d6aca10edd35821298ce4bf750e9ac59a8c2b8e55e67aa4b004178a9",
