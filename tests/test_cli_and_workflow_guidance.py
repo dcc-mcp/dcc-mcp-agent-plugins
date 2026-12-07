@@ -75,6 +75,19 @@ class ApprovalWorkflowGuidanceTests(unittest.TestCase):
         self.assertIn("do not launch a replacement DCC", normalized)
         self.assertIn("do not install or start the daemon", normalized)
 
+    def test_workflow_guards_against_replay_after_a_lost_result(self) -> None:
+        normalized = " ".join(WORKFLOW.read_text(encoding="utf-8").split())
+        for phrase in (
+            "Treat an interrupted or lost response as result unknown, never as failure",
+            "the DCC may already have applied the change",
+            "reconnect to the same instance/document and read back the target state",
+            "Apply the step again only after a readback confirms",
+            "stop and pause for the authoritative Desktop/CueMesh owner",
+            "never replay on a fresh session or task ID",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, normalized)
+
 
 class ReleaseBoundaryTests(unittest.TestCase):
     def test_released_and_candidate_versions_are_not_presented_as_released(self) -> None:

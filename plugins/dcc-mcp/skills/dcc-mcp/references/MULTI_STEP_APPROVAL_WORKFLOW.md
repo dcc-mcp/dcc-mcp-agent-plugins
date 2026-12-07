@@ -67,6 +67,15 @@ change to the same scene after reconnecting."
    the same instance. Do not replay step 1 or guess a new slug. If the original
    target is unrecoverable only with explicit user agreement to an independent
    new task, start a new task/approval record rather than silently reusing IDs.
+   **Treat an interrupted or lost response as result unknown, never as failure.**
+   If a `dccmcp call` returns an error, times out, or the connection drops after
+   it was sent, the DCC may already have applied the change. Before any retry,
+   reconnect to the same instance/document and read back the target state in
+   the original session to determine whether the dependent change is already
+   present. Apply the step again only after a readback confirms it was **not**
+   applied. If the readback is inconclusive or cannot establish the original
+   session, stop and pause for the authoritative Desktop/CueMesh owner instead
+   of issuing a second mutation; never replay on a fresh session or task ID.
 5. **Verify the original-session result.** Read back the resulting scene or
    document on that same instance and record it against the original
    task/approval IDs. One approval yields one dependent mutation; a duplicate

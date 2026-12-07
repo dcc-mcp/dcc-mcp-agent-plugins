@@ -2,7 +2,7 @@
   "schema_version": "1",
   "id": "dcc-mcp",
   "name": "DCCMCP Agent Plugin",
-  "version": "0.19.141",
+  "version": "0.19.142",
   "runtime": {
     "kind": "dccmcp-cli",
     "minimum_cli": "0.23.2",
