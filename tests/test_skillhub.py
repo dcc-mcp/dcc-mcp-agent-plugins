@@ -7,7 +7,7 @@ import unittest
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from stage_skillhub import stage
+from stage_skillhub import publication_paths, stage
 
 
 class SkillHubTests(unittest.TestCase):
@@ -20,6 +20,8 @@ class SkillHubTests(unittest.TestCase):
             raw = "---\nname: example\ndescription: 中文 description\nlicense: MIT-0\n---\n# Body\n"
             (source / "SKILL.md").write_text(raw, encoding="utf-8")
             (source / "helper.py").write_text("pass\n")
+            license_bytes = b"Copyright example\r\nPermission is hereby granted.\r\n"
+            (source / "LICENSE").write_bytes(license_bytes)
             (source / "__pycache__").mkdir()
             (source / "__pycache__/helper.pyc").write_bytes(b"cache")
             manifest = root / ".github/clawhub-skills.json"
@@ -32,6 +34,9 @@ class SkillHubTests(unittest.TestCase):
             self.assertEqual(metadata["summary"], "中文 description")
             self.assertTrue(result.endswith("# Body\n"))
             self.assertTrue((root / "output/example/helper.py").is_file())
+            self.assertEqual((root / "output/example/LICENSE.txt").read_bytes(), license_bytes)
+            self.assertFalse((root / "output/example/LICENSE").exists())
+            self.assertEqual((source / "LICENSE").read_bytes(), license_bytes)
             self.assertFalse((root / "output/example/__pycache__").exists())
             self.assertEqual((source / "SKILL.md").read_text(encoding="utf-8"), raw)
             with self.assertRaises(FileExistsError):
@@ -39,6 +44,17 @@ class SkillHubTests(unittest.TestCase):
             manifest.write_text(json.dumps({"skills": [{"path": "../escape", "slug": "example", "version": "1.2.3"}]}))
             with self.assertRaises(ValueError):
                 stage(root, root / "other")
+
+    def test_notice_rename_never_overwrites_an_existing_file(self):
+        for conflict in ("license.txt", "LICENSE.txt/detail.md"):
+            with self.subTest(conflict=conflict), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                (root / "LICENSE").write_text("upstream license")
+                path = root / conflict
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("different notice")
+                with self.assertRaisesRegex(ValueError, "filename collision"):
+                    publication_paths(root)
 
     def test_delimiters_in_values_and_array_manifest(self):
         for array_manifest in (False, True):
