@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from io import BytesIO
 import json
 import os
 import re
@@ -16,6 +17,7 @@ MANIFEST = REPO_ROOT / ".github" / "smithery-skills.json"
 API_BASE = "https://api.smithery.ai"
 USER_AGENT = "dcc-mcp-agent-plugins"
 SLUG_RE = re.compile(r"^[a-z0-9-]+$")
+NAMESPACE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,37}[a-z0-9]$")
 NAME_RE = re.compile(r"^name:\s*[\"']?([a-z0-9-]+)[\"']?\s*$", re.MULTILINE)
 
 
@@ -23,8 +25,8 @@ def validate_manifest(path: Path = MANIFEST, repo_root: Path = REPO_ROOT) -> lis
     data = json.loads(path.read_text(encoding="utf-8"))
     namespace = data.get("namespace")
     skills = data.get("skills")
-    if not isinstance(namespace, str) or not namespace:
-        raise ValueError("Smithery manifest requires a namespace")
+    if not isinstance(namespace, str) or not NAMESPACE_RE.fullmatch(namespace):
+        raise ValueError("Smithery manifest requires a valid namespace")
     if not isinstance(skills, list) or not skills:
         raise ValueError("Smithery manifest requires a non-empty skills array")
 
@@ -75,6 +77,42 @@ def publish(namespace: str, skill: dict[str, str], api_key: str) -> dict:
         return json.load(response)
 
 
+def ensure_namespace(namespace: str, api_key: str) -> None:
+    """Idempotently create only the configured namespace, under this API owner."""
+    request = Request(
+        f"{API_BASE}/namespaces/{namespace}",
+        headers={"Authorization": f"Bearer {api_key}", "Accept": "application/json",
+                 "User-Agent": USER_AGENT},
+        method="PUT",
+    )
+    with urlopen(request, timeout=30) as response:
+        result = json.load(response)
+    if result.get("name") != namespace:
+        raise ValueError("Smithery returned an unexpected namespace identity")
+
+
+def publish_all(namespace: str, skills: list[dict[str, str]], api_key: str) -> None:
+    prepared = False
+    for skill in skills:
+        try:
+            result = publish(namespace, skill, api_key)
+        except HTTPError as error:
+            raw = error.read()
+            error.close()
+            try:
+                detail = json.loads(raw)
+            except (ValueError, UnicodeError):
+                detail = {}
+            if (prepared or error.code != 404 or not isinstance(detail, dict)
+                    or detail.get("code") != "NAMESPACE_NOT_FOUND"):
+                raise HTTPError(error.url, error.code, error.msg, error.headers,
+                                BytesIO(raw)) from error
+            ensure_namespace(namespace, api_key)
+            prepared = True
+            result = publish(namespace, skill, api_key)
+        print(f"Published {result.get('namespace', namespace)}/{result.get('slug', skill['slug'])}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Sync Skills to Smithery's GitHub-backed Skills Registry")
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
@@ -93,9 +131,7 @@ def main() -> int:
         api_key = os.environ.get("SMITHERY_API_KEY")
         if not api_key:
             raise ValueError("--publish requires SMITHERY_API_KEY")
-        for skill in skills:
-            result = publish(namespace, skill, api_key)
-            print(f"Published {result.get('namespace', namespace)}/{result.get('slug', skill['slug'])}")
+        publish_all(namespace, skills, api_key)
         return 0
     except HTTPError as error:
         detail = error.read().decode("utf-8", errors="replace")

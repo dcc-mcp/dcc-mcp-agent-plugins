@@ -10,6 +10,23 @@ import yaml
 from package_openclaw_skill import iter_skill_files, resolve_manifest_skills
 
 ROOT = Path(__file__).resolve().parent.parent
+TEXT_NOTICES = {"LICENSE", "LICENCE", "COPYING", "NOTICE"}
+
+
+def publication_paths(source: Path) -> list[tuple[Path, Path]]:
+    """Keep notices intact using SkillHub-supported text filenames."""
+    paths = []
+    destinations = set()
+    for path in iter_skill_files(source):
+        relative = path.relative_to(source)
+        if relative.name.upper() in TEXT_NOTICES:
+            relative = relative.with_name(relative.name + ".txt")
+        key = relative.as_posix().casefold()
+        if key in destinations:
+            raise ValueError(f"SkillHub filename collision: {relative}")
+        destinations.add(key)
+        paths.append((path, relative))
+    return paths
 
 
 def stage(repo_root: Path, output: Path) -> None:
@@ -30,10 +47,11 @@ def stage(repo_root: Path, output: Path) -> None:
             raise ValueError(f"Skill name does not match slug: {slug}")
         metadata.update(slug=slug, version=version, displayName=slug,
                         summary=metadata["description"])
+        paths = publication_paths(source)
         target = output / slug
         target.mkdir(parents=True, exist_ok=False)
-        for path in iter_skill_files(source):
-            destination = target / path.relative_to(source)
+        for path, relative in paths:
+            destination = target / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(path.read_bytes())
         (target / "SKILL.md").write_text(
