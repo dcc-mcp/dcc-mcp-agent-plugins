@@ -51,13 +51,15 @@ dccmcp --output json list
 ```
 
 Treat `dccmcp dcc-types` output as the source of truth for supported products
-**only when the catalog source is live** (`catalog.source: "live"` and the
-invocation is not offline). An offline/cache/bundled `dcc-types` catalog is not
-a live source of truth; use `references/PRODUCTS.json` as the offline fallback
-when the CLI is unavailable or offline. `dccmcp list` (live instance inventory)
+**only when the catalog is live**: on released CLI 0.23.2+ an online lookup
+reports `catalog.source: "remote"` with `catalog.latest_checked: true`
+(`"live"` is also accepted for older builds). An offline/cache/bundled
+`dcc-types` catalog, or a remote source without a successful live check, is not
+a source of truth; use `references/PRODUCTS.json` as the offline fallback when
+the CLI is unavailable or offline. `dccmcp list` (live instance inventory)
 only supplements runtime status and never defines which products are supported.
 Adding a new application to the CLI/Core catalog makes it visible through a
-live `dccmcp dcc-types` / `dccmcp list` without reinstalling the whole Skill.
+live `dccmcp dcc-types` lookup without reinstalling the whole Skill.
 
 Check Skill freshness by comparing the installed Skill version
 (`metadata.dcc-mcp.version` in `SKILL.md`) and bundled product counts in

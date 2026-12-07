@@ -131,9 +131,11 @@ not batch a step whose input depends on an earlier step's output or a mutation
 whose replay is unsafe: use separate calls with postcondition readback instead.
 
 `dcc-types` reports the live/resolved release catalog, not running instances.
-Treat live `dccmcp dcc-types` and `dccmcp list` output as the source of truth
-for supported products, with `references/PRODUCTS.json` only as an offline
-fallback. Entries include
+Treat a live `dccmcp dcc-types` catalog as the source of truth for supported
+products; on released CLI 0.23.2+ an online lookup reports
+`catalog.source: "remote"` with `catalog.latest_checked: true`, while
+`--offline` reports `cache`/`bundled`. `dccmcp list` only inventories running
+instances. Use `references/PRODUCTS.json` only as an offline fallback. Entries include
 their canonical `dcc_type`, adapters, version/source data when available, and
 `catalog_install_available`. Unknown/custom DCC identifiers remain valid at the
 core boundary even when no catalog install plan exists.

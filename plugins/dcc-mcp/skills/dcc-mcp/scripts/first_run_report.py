@@ -86,15 +86,50 @@ _RELEASE_COUNT_FIELDS = (
 )
 
 
+def _release_version(report: dict[str, Any]) -> str | None:
+    """Identify a release by its version before using any of its counts."""
+    raw_version = (
+        report.get("version")
+        or report.get("latest_version")
+        or report.get("tag_name")
+    )
+    if raw_version is None and isinstance(report.get("skills"), list):
+        for entry in report["skills"]:
+            if isinstance(entry, dict) and entry.get("slug") == "dcc-mcp":
+                raw_version = entry.get("version")
+                break
+    return _normalize_release_version(raw_version)
+
+
 def _merge_release_counts(
     explicit: dict[str, Any], fetched: dict[str, Any] | None
 ) -> dict[str, Any]:
-    """Backfill product counts for version-only releases (e.g. GitHub Release JSON)."""
+    """Backfill counts only from release evidence for the same Skill version.
+
+    Counts from a different release are never mixed: an older catalog must not
+    override a newer explicit release, and a newer official catalog supersedes
+    a stale explicit release. Explicit counts always win over derived ones.
+    """
     merged = dict(explicit)
-    if isinstance(fetched, dict):
-        for field in _RELEASE_COUNT_FIELDS:
-            if merged.get(field) is None and fetched.get(field) is not None:
-                merged[field] = fetched[field]
+    if not isinstance(fetched, dict) or not fetched:
+        return merged
+    explicit_version = _release_version(explicit)
+    fetched_version = _release_version(fetched)
+    if explicit_version is None or fetched_version is None:
+        return merged
+    if fetched_version != explicit_version:
+        explicit_semver = stable_version(explicit_version)
+        fetched_semver = stable_version(fetched_version)
+        if (
+            explicit_semver is None
+            or fetched_semver is None
+            or fetched_semver > explicit_semver
+        ):
+            return dict(fetched)
+        return merged
+    for field in _RELEASE_COUNT_FIELDS:
+        if merged.get(field) is None and fetched.get(field) is not None:
+            merged[field] = fetched[field]
     return merged
 
 
@@ -316,9 +351,9 @@ def _extract_bundled_product_counts(products: dict[str, Any]) -> dict[str, int |
 
 def _parse_dcc_types_report(
     report: dict[str, Any] | None,
-) -> tuple[dict[str, dict[str, Any]], str | None]:
+) -> tuple[dict[str, dict[str, Any]], str | None, bool]:
     if report is None:
-        return {}, None
+        return {}, None, False
     rows = report.get("dcc_types")
     if not isinstance(rows, list):
         raise TypeError("dcc-types report is missing its dcc_types array")
@@ -342,11 +377,19 @@ def _parse_dcc_types_report(
         if isinstance(catalog_meta, dict)
         else "unknown"
     )
-    # A reported "live" source is not sufficient when the CLI itself marks the
-    # invocation offline or the catalog data is a cache/bundle.
+    # CLI contract: an online `dccmcp dcc-types` reports `catalog.source:
+    # "remote"` with `catalog.latest_checked: true`; `--offline` reports a
+    # `cache`/`bundled` source. A "remote" source without a successful live
+    # check is not a source of truth, and an offline flag always downgrades it.
+    catalog_is_live = (
+        report.get("offline") is not True
+        and catalog_source == "remote"
+        and isinstance(catalog_meta, dict)
+        and catalog_meta.get("latest_checked") is True
+    ) or (report.get("offline") is not True and catalog_source == "live")
     if report.get("offline") is True:
         catalog_source = "cache"
-    return result, catalog_source
+    return result, catalog_source, catalog_is_live
 
 
 def _parse_live_list_report(report: dict[str, Any] | None) -> set[str]:
@@ -379,30 +422,31 @@ def _parse_skill_release(report: dict[str, Any]) -> dict[str, Any]:
     if latest_version is None:
         raise ValueError("unsupported skill release metadata")
 
-    curated_count = (
-        len(report["products"])
-        if isinstance(report.get("products"), list)
-        else _non_negative_int(report.get("curated_count"))
-    )
-    routes_count = (
-        len(report["application_routes"])
-        if isinstance(report.get("application_routes"), list)
-        else _non_negative_int(report.get("application_routes_count"))
-    )
+    # Explicit scalar counts are the release's own claim and win over counts
+    # derived from a backfilled array (which may belong to another source).
+    curated_count = _non_negative_int(report.get("curated_count"))
+    if curated_count is None and isinstance(report.get("products"), list):
+        curated_count = len(report["products"])
+    routes_count = _non_negative_int(report.get("application_routes_count"))
+    if routes_count is None and isinstance(report.get("application_routes"), list):
+        routes_count = len(report["application_routes"])
     released_source = report.get("released_product_source")
     if not isinstance(released_source, dict) and isinstance(report.get("sources"), dict):
         released_source = report["sources"].get("released_cli")
+    explicit_types = _non_negative_int(
+        report.get("released_cli_types_count")
+        if report.get("released_cli_types_count") is not None
+        else report.get("product_count")
+    )
     if isinstance(released_source, dict):
-        if isinstance(released_source.get("dcc_types"), list):
-            cli_types_count: int | None = len(released_source["dcc_types"])
+        if explicit_types is not None:
+            cli_types_count: int | None = explicit_types
+        elif isinstance(released_source.get("dcc_types"), list):
+            cli_types_count = len(released_source["dcc_types"])
         else:
             cli_types_count = _non_negative_int(released_source.get("reported_total"))
     else:
-        cli_types_count = _non_negative_int(
-            report.get("released_cli_types_count")
-            if report.get("released_cli_types_count") is not None
-            else report.get("product_count")
-        )
+        cli_types_count = explicit_types
 
     source = report.get("source")
     offline_or_error = report.get("offline") is True or (
@@ -444,7 +488,8 @@ def _skill_update_prompt(
         f"curated={latest_counts['curated_count'] if latest_counts['curated_count'] is not None else 'unknown'}, "
         f"released_types={latest_types if latest_types is not None else 'unknown'}). "
         "Ask the user whether to update the dcc-mcp Skill using their installation method "
-        "(live `dccmcp dcc-types` / `dccmcp list` still provides current CLI-supported products)."
+        "(a live `dccmcp dcc-types` catalog still provides current CLI-supported products; "
+        "`dccmcp list` only inventories running instances)."
     )
 
 
@@ -591,13 +636,14 @@ def build_report(
         raise ValueError("unsupported host manifest schema")
     hosts = indexed_rows(host_report, "hosts")
     manifest = indexed_rows(host_manifest, "hosts")
-    live_types, cli_catalog_source = _parse_dcc_types_report(dcc_types_report)
+    live_types, cli_catalog_source, cli_types_are_live = _parse_dcc_types_report(
+        dcc_types_report
+    )
     live_list_types = _parse_live_list_report(live_list_report)
     live_known = set(live_types.keys()) | live_list_types
     # Only a live dcc-types response is a source of truth for supported products.
     # An offline/cache/bundled dcc-types catalog and the live instance inventory
     # are not: the latter only supplements runtime status.
-    cli_types_are_live = cli_catalog_source == "live"
     has_live_catalog = cli_types_are_live
     by_dcc = {}
     for decision in decisions or []:
@@ -744,7 +790,11 @@ def build_report(
     fetched_release = (
         fetch_skill_release(skill_catalog_url) if fetch_release else None
     )
+    # A catalog response without a recognizable version carries no Skill
+    # release identity; treat it as absent evidence and keep the full report.
     if not isinstance(fetched_release, dict) or not fetched_release:
+        fetched_release = None
+    elif _release_version(fetched_release) is None:
         fetched_release = None
     effective_release = (
         _merge_release_counts(skill_release, fetched_release)
