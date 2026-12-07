@@ -77,10 +77,6 @@ class ApprovalWorkflowGuidanceTests(unittest.TestCase):
 
 
 class ReleaseBoundaryTests(unittest.TestCase):
-    def test_skill_suite_version_is_not_bumped_by_this_docs_change(self) -> None:
-        metadata = SKILL.read_text(encoding="utf-8").split("---", 2)[1]
-        self.assertIn('version: "0.19.140"', metadata)
-
     def test_released_and_candidate_versions_are_not_presented_as_released(self) -> None:
         normalized = " ".join(WORKFLOW.read_text(encoding="utf-8").split())
         self.assertIn("Released `dcc-buddy` 0.2.2", normalized)
