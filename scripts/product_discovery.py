@@ -62,10 +62,11 @@ RELEASED_CORE_WORKFLOW_ENVIRONMENT = {
         "CLAWHUB_DISABLE_TELEMETRY": "1",
     },
     ".github/workflows/pages.yml": None,
-    ".github/workflows/release.yml": None,
+    ".github/workflows/release.yml": {"RELEASE_TAG": "${{ inputs.tag || github.ref_name }}"},
 }
 RELEASED_CORE_WORKFLOW_REQUIRED_TRIGGERS = {
-    ".github/workflows/skillhub.yml": {'workflow_call': {'inputs': {'slug': {'type': 'string', 'default': ''},
+    ".github/workflows/skillhub.yml": {'workflow_call': {'inputs': {'checkout-ref': {'type': 'string', 'default': ''},
+                              'slug': {'type': 'string', 'default': ''},
                               'publish': {'type': 'boolean', 'default': False}},
                    'secrets': {'SKILLHUB_KEY': {'required': False}}},
  'workflow_dispatch': {'inputs': {'slug': {'description': 'Only this confirmed-unpublished slug; '
@@ -136,13 +137,19 @@ RELEASED_CORE_WORKFLOW_REQUIRED_TRIGGERS = {
         },
     },
     ".github/workflows/pages.yml": {"workflow_dispatch": None},
-    ".github/workflows/release.yml": {"push": {"tags": ["v*"]}},
+    ".github/workflows/release.yml": {
+        "push": {"tags": ["v*"]},
+        "workflow_dispatch": {"inputs": {"tag": {
+            "description": "Existing stable tag whose GitHub release has not been created",
+            "type": "string", "required": True,
+        }}},
+    },
 }
 # These are SHA-256 digests of parsed YAML job mappings, not raw files. Formatting
 # and comments remain free, while every job, step, action, command, and execution
 # control is enumerated; an added job or changed executable surface fails closed.
 RELEASED_CORE_WORKFLOW_JOB_DIGESTS = {
-    ".github/workflows/skillhub.yml": {'sync': '8f17329f5fda767d894a8314332d440eee31cd21c896852030a1b21217d23df0'},
+    ".github/workflows/skillhub.yml": {'sync': '39e9087ba08ff361141f671375c9b4ecdff7ce30adeee9b9febbfc5e1f0cf0c3'},
     ".github/workflows/ci.yml": {
         "product-discovery": "6a5ab32b7de74afec3f2f75e68c839c096ecb08738ac1b8ca7f8b615aba28fad",
         "validate": "e64cdf25d6aca10edd35821298ce4bf750e9ac59a8c2b8e55e67aa4b004178a9",
@@ -152,13 +159,14 @@ RELEASED_CORE_WORKFLOW_JOB_DIGESTS = {
         "verify-public": "4e3f2f1b6416c406e0769ba06dc6ea79196f2b5902bc034b463ee00692ea7852",
     },
     ".github/workflows/release.yml": {
-        "github-release": "4bf0de9581cc9269a78d1ebaee0aad04307e121740f1fc7ac24fac82e5c5c6d5",
-        "publish-clawhub": "c911a32259c3658a50b2f6c47ba2a80240a9e168c4bcfda483cb212640340330",
-        "publish-skillhub": "c615caf60b1514b58e53c02ca2758e92c0bc0f836cb2f870e1c3c142152bb2a7",
-        "publish-smithery": "2749e01e660ea0ed74c37d4e4f25c23f6848925055806bf91ca4634e67e75530",
-        "publish-npm": "759bba76578a1932da298a1cd69bf9e6f5a3c4bc401ef50678c60148dd1c1063",
+        "resolve-tag": "29e6a5387df4d0342fb16c41d5c1a98795e6aaeeb7167f060f3fdfc27fbc78a1",
+        "github-release": "f1469d84dc1bb3681638487c0f52cb8438db9ccad5cb881e7582a240c5ca5af6",
+        "publish-clawhub": "94bf3370245e5ad28db3531529012e952109827cb9a5f45247bac8074398a68c",
+        "publish-skillhub": "5b5c093f92821510d077c87db3463f2993e1d2e63786251a286de05a67141bd9",
+        "publish-smithery": "c504562c0fc74bc98ebb82857c80e533de5fa1f3c44c5e0d987e734e5152b53e",
+        "publish-npm": "0b3b836d3330fc44100aec93724a84800dd2761fac2173d28b6e7f8d5fe45fc5",
         "request-pages": "dbd45e5b5be1b6a425c322459d59dd14ced3e8e6c14f9a27db6f4c71ed52c785",
-        "verify-public-install": "f4c831a692d6af6779da2908e92f8ff58c322597917aa85abc1a54d31685439f",
+        "verify-public-install": "d9675d2fe57b21e1a7bc6ca977fe1e3359b23fac3292e23f1074079e7dd0c078",
     },
     ".github/workflows/pages.yml": {
         "resolve": "f285a91c8a4a3b85515d05e7616798bd2df616e67624f2e21c26fe231ddd22f7",
@@ -190,7 +198,7 @@ RELEASED_CORE_JOB_EXECUTION_CONTROLS = {
         "sync-skills": {"runs-on": "ubuntu-latest", "timeout-minutes": 20}
     },
     ".github/workflows/release.yml": {
-        "github-release": {"runs-on": "ubuntu-latest", "timeout-minutes": 15},
+        "github-release": {"needs": "resolve-tag", "runs-on": "ubuntu-latest", "timeout-minutes": 15},
         "publish-npm": {
             "needs": "github-release",
             "runs-on": "ubuntu-latest",

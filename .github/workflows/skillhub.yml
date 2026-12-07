@@ -3,6 +3,9 @@ name: Sync SkillHub Skills
 on:
   workflow_call:
     inputs:
+      checkout-ref:
+        type: string
+        default: ""
       slug:
         type: string
         default: ""
@@ -61,7 +64,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        id: source
         with:
+          ref: ${{ inputs.checkout-ref || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
@@ -93,9 +98,11 @@ jobs:
         env:
           SKILLHUB_TOKEN: ${{ secrets.SKILLHUB_KEY }}
           SELECTED_SLUG: ${{ inputs.slug != 'all' && inputs.slug || '' }}
+          SOURCE_SHA: ${{ steps.source.outputs.commit }}
         run: |
           test -n "$SKILLHUB_TOKEN" || { echo "Missing SKILLHUB_KEY repository secret" >&2; exit 1; }
-          python scripts/publish_skillhub.py --cli "$RUNNER_TEMP/cli/skills_store_cli.py" --staged "$SKILLHUB_STAGED" --slug "$SELECTED_SLUG" --changelog "Release $GITHUB_REF_NAME ($GITHUB_SHA)"
+          version=$(python -c 'import json; print(json.load(open("plugins/dcc-mcp/.codex-plugin/plugin.json"))["version"])')
+          python scripts/publish_skillhub.py --cli "$RUNNER_TEMP/cli/skills_store_cli.py" --staged "$SKILLHUB_STAGED" --slug "$SELECTED_SLUG" --changelog "Release v$version ($SOURCE_SHA)"
       - name: Remove credentials
         if: always()
         run: rm -f -- "$SKILLHUB_CONFIG_PATH"
