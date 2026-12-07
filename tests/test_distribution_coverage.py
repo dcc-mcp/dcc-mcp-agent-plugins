@@ -10,6 +10,14 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class DistributionCoverageTests(unittest.TestCase):
+    def test_default_skill_cli_installers_share_the_user_installation(self) -> None:
+        manifest = json.loads((ROOT / ".github/distribution.json").read_text(encoding="utf-8"))
+        for entry in manifest["agent_installers"]:
+            if entry["kind"] == "skills-cli":
+                with self.subTest(agent=entry["id"]):
+                    self.assertIn("--global", entry["command"])
+                    self.assertNotIn("--copy", entry["command"])
+
     def test_registry_and_release_channels_share_every_canonical_skill(self) -> None:
         expected = {
             "dcc-cua",

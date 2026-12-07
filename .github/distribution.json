@@ -45,28 +45,28 @@
       "mark": "◎",
       "kind": "skills-cli",
       "target": "Supported Agent Skills hosts",
-      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --copy --yes",
-      "description": "Detect a supported host in the current workspace and install the canonical Skill.",
+      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --yes --global",
+      "description": "Use the shared user-level Skill installation with links for this agent.",
       "featured": false
     },
     {
       "id": "codex",
       "name": "Codex",
       "mark": "C",
-      "kind": "native",
-      "target": "Codex plugin marketplace",
-      "command": "codex plugin marketplace add dcc-mcp/dcc-mcp-agent-plugins\ncodex plugin add dcc-mcp@dcc-mcp",
-      "description": "Install the native Codex plugin from the DCC-MCP marketplace.",
+      "kind": "skills-cli",
+      "target": "Shared user-level Skills",
+      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --global --skill dcc-mcp dcc-cua --agent codex --yes",
+      "description": "Install once in the shared user directory; use the native plugin as an optional host-managed alternative.",
       "featured": true
     },
     {
       "id": "claude-code",
       "name": "Claude Code",
       "mark": "✦",
-      "kind": "native",
-      "target": "Claude Code plugin marketplace",
-      "command": "/plugin marketplace add dcc-mcp/dcc-mcp-agent-plugins\n/plugin install dcc-mcp@dcc-mcp",
-      "description": "Run these two commands inside Claude Code to add the plugin.",
+      "kind": "skills-cli",
+      "target": "Shared user-level Skills",
+      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --global --skill dcc-mcp dcc-cua --agent claude-code --yes",
+      "description": "Install once in the shared user directory; use the native plugin as an optional host-managed alternative.",
       "featured": true
     },
     {
@@ -75,8 +75,8 @@
       "mark": "◇",
       "kind": "skills-cli",
       "target": "Cursor project skills",
-      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent cursor --copy --yes",
-      "description": "Install into the current Cursor workspace with the shared Skills installer.",
+      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent cursor --yes --global",
+      "description": "Use the shared user-level Skill installation with links for this agent.",
       "featured": true
     },
     {
@@ -85,8 +85,8 @@
       "mark": "✧",
       "kind": "skills-cli",
       "target": "Gemini CLI workspace",
-      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent gemini-cli --copy --yes",
-      "description": "Install into the current Gemini CLI workspace.",
+      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent gemini-cli --yes --global",
+      "description": "Use the shared user-level Skill installation with links for this agent.",
       "featured": true
     },
     {
@@ -95,8 +95,8 @@
       "mark": "●",
       "kind": "skills-cli",
       "target": "GitHub Copilot workspace",
-      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent github-copilot --copy --yes",
-      "description": "Install the Skill where GitHub Copilot can discover workspace instructions.",
+      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent github-copilot --yes --global",
+      "description": "Use the shared user-level Skill installation with links for this agent.",
       "featured": true
     },
     {
@@ -105,8 +105,8 @@
       "mark": "≈",
       "kind": "skills-cli",
       "target": "Windsurf workspace",
-      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent windsurf --copy --yes",
-      "description": "Install into the current Windsurf workspace.",
+      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent windsurf --yes --global",
+      "description": "Use the shared user-level Skill installation with links for this agent.",
       "featured": true
     },
     {
@@ -115,8 +115,8 @@
       "mark": "⌘",
       "kind": "skills-cli",
       "target": "OpenCode workspace",
-      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent opencode --copy --yes",
-      "description": "Install into the current OpenCode workspace.",
+      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent opencode --yes --global",
+      "description": "Use the shared user-level Skill installation with links for this agent.",
       "featured": true
     },
     {
@@ -125,8 +125,8 @@
       "mark": "◉",
       "kind": "skills-cli",
       "target": "Cline workspace",
-      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent cline --copy --yes",
-      "description": "Install into the current Cline workspace.",
+      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent cline --yes --global",
+      "description": "Use the shared user-level Skill installation with links for this agent.",
       "featured": true
     },
     {
@@ -135,8 +135,8 @@
       "mark": "↗",
       "kind": "skills-cli",
       "target": "Roo Code workspace",
-      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent roo --copy --yes",
-      "description": "Install into the current Roo Code workspace.",
+      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent roo --yes --global",
+      "description": "Use the shared user-level Skill installation with links for this agent.",
       "featured": true
     },
     {
@@ -145,8 +145,8 @@
       "mark": "K",
       "kind": "skills-cli",
       "target": "Kiro workspace",
-      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent kiro-cli --copy --yes",
-      "description": "Install into the current Kiro workspace.",
+      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent kiro-cli --yes --global",
+      "description": "Use the shared user-level Skill installation with links for this agent.",
       "featured": true
     },
     {
@@ -155,18 +155,18 @@
       "mark": "A",
       "kind": "skills-cli",
       "target": "Amp workspace",
-      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent amp --copy --yes",
-      "description": "Install into the current Amp workspace.",
+      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent amp --yes --global",
+      "description": "Use the shared user-level Skill installation with links for this agent.",
       "featured": false
     },
     {
       "id": "codebuddy",
       "name": "CodeBuddy",
       "mark": "B",
-      "kind": "native",
-      "target": "CodeBuddy plugin marketplace",
-      "command": "codebuddy plugin marketplace add dcc-mcp/dcc-mcp-agent-plugins\ncodebuddy plugin install dcc-mcp@dcc-mcp",
-      "description": "Install the native CodeBuddy plugin from the DCC-MCP marketplace.",
+      "kind": "skills-cli",
+      "target": "Shared user-level Skills",
+      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --global --skill dcc-mcp dcc-cua --agent codebuddy --yes",
+      "description": "Install once in the shared user directory; use the native plugin as an optional host-managed alternative.",
       "featured": false
     },
     {
@@ -175,8 +175,8 @@
       "mark": "O",
       "kind": "skills-cli",
       "target": "OpenHands workspace",
-      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent openhands --copy --yes",
-      "description": "Install into the current OpenHands workspace.",
+      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent openhands --yes --global",
+      "description": "Use the shared user-level Skill installation with links for this agent.",
       "featured": false
     },
     {
@@ -185,8 +185,8 @@
       "mark": "N",
       "kind": "skills-cli",
       "target": "Continue workspace",
-      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent continue --copy --yes",
-      "description": "Install into the current Continue workspace.",
+      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent continue --yes --global",
+      "description": "Use the shared user-level Skill installation with links for this agent.",
       "featured": false
     },
     {
@@ -195,8 +195,8 @@
       "mark": "R",
       "kind": "skills-cli",
       "target": "Replit workspace",
-      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent replit --copy --yes",
-      "description": "Install into the current Replit workspace.",
+      "command": "npx --yes skills@1.5.22 add dcc-mcp/dcc-mcp-agent-plugins --skill dcc-mcp --agent replit --yes --global",
+      "description": "Use the shared user-level Skill installation with links for this agent.",
       "featured": false
     },
     {
@@ -214,9 +214,9 @@
       "name": "WorkBuddy",
       "mark": "W",
       "kind": "manual",
-      "target": "GitHub Release archive",
-      "command": "https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/latest",
-      "description": "Download the Skill ZIP and add it from WorkBuddy's Skills panel.",
+      "target": "Shared user-level Skills",
+      "command": "https://github.com/dcc-mcp/dcc-mcp-agent-plugins#keep-installed-skills-current",
+      "description": "Use the shared installation and packaged link helper to connect WorkBuddy without a private copy.",
       "featured": false,
       "action": "link"
     }

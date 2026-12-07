@@ -9,7 +9,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform routing contract. The current DCC-CUA host is independently released and reached through the official dccmcp CUA forwarding contract; exact platform capabilities remain runtime-discovered.
-    version: "0.19.140"
+    version: "0.19.141"
     search-hint: "default general dcc-cua DCC CUA dcc cua our dcc-cua our dcc cua 我们的 dcc-cua 我们的 dcc cua browser form independent background complex dependent workflow existing live process window document arbitrary continuing application project-owned UI control browser DOM exact PID HWND computer use automation task-jsonl mcp-server terminal_task response_projection same process scene instance continuation registry zero"
     tags: "dcc-cua, dcc-ui-control, ui-control, browser-dom, exact-window, computer-use, infrastructure"
   openclaw:
@@ -59,6 +59,15 @@ or acted on, exact PID and HWND are mandatory and the attestation above must
 be emitted first.
 
 ## Runtime preflight
+
+Prefer the shared user installation (`~/.agents/skills`) and the official
+`dccmcp` runtime path. Report the loaded Skill path/version and resolved runtime
+path when diagnosing setup. If private copies or plugin caches disagree, compare
+content hashes and use the owning installer; do not mix their instructions or
+overwrite caches. Reload the Agent session after an authorized update.
+Use the packaged `scripts/shared_skill_links.py status` to inspect known
+user-level copies. After the user authorizes migration, its `link --migrate`
+mode retains backups and points the selected agents at the shared installation.
 
 Use the standalone CUA forwarding contract; do not download an arbitrary executable:
 
@@ -257,6 +266,11 @@ For UI in a registered DCC instance, read [DCC host commands](references/DCC_HOS
 ## Browser and non-DCC route
 
 For browser or non-DCC application UI, read [browser and desktop binding](references/BROWSER_AND_DESKTOP.md).
+For a missing browser extension, explain its benefits and obtain any missing
+setup authorization once. Then automatically complete supported installation,
+native bridge configuration, exact-tab pairing and the approved verification
+test. Reuse existing user authorization and gate methods on the installed
+runtime; `unpaired` alone does not block other authorized browser routes.
 
 ## Visual Companion (`dcc-buddy`)
 
