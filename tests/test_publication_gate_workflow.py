@@ -27,6 +27,12 @@ class PublicationGateWorkflowTests(unittest.TestCase):
             "parameters": {"allowed_events": ["pull_request_target", "push"]}}])
 
     def setUp(self) -> None:
+        # These tests simulate inline workflow environments, not process setup.
+        # Mutating Windows' native environment drops empty Git config values
+        # when patch.dict restores them, corrupting subsequent Git fixtures.
+        environment = patch.object(os, "environ", dict(os.environ))
+        environment.start()
+        self.addCleanup(environment.stop)
         # BaseLoader preserves GitHub's `on` key instead of YAML 1.1 booleans.
         self.workflow = yaml.load(WORKFLOW.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
         self.jobs = self.workflow["jobs"]

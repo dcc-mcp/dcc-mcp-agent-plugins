@@ -146,15 +146,17 @@ def github_api(token: str):
 
 
 def resolve_merge(event: Event, api, *, wait=time.sleep) -> str:
-    """Resolve only an omitted merge SHA against the unchanged event identity.
-
-    A supplied SHA remains immutable and is verified by the existing Git job.
-    The empty-payload path reads only GitHub metadata, never candidate code or
-    another credential, and still requires that job's exact parent check.
-    """
+    """Resolve omitted or stale merge metadata against the fixed event parents."""
     if valid_sha(event.merge_sha):
-        return event.merge_sha
-    if event.merge_sha != "":
+        commit = api("GET", f"/repos/{event.repository}/git/commits/{event.merge_sha}")
+        parents = commit.get("parents")
+        if commit.get("sha") != event.merge_sha or not isinstance(parents, list) or any(not isinstance(p, dict) for p in parents):
+            raise ValueError("GitHub supplied merge commit metadata is not verifiable")
+        if [parent.get("sha") for parent in parents] == [event.base_sha, event.head_sha]:
+            return event.merge_sha
+        # A synchronize event can still carry the previous merge commit. Only
+        # the unchanged event base/head authorize resolving a fresh candidate.
+    elif event.merge_sha != "":
         raise ValueError("event merge SHA must be an exact commit SHA or empty")
 
     reason = "GitHub has not supplied a merge commit for the event base/head"
@@ -280,7 +282,7 @@ def main() -> int:
     parser.add_argument("--phase", choices=("start", "finish"), required=True)
     parser.add_argument(
         "--resolve-merge", action="store_true",
-        help="resolve an empty merge SHA for the unchanged start event and emit an Actions output",
+        help="verify or resolve merge metadata for the unchanged start event and emit an Actions output",
     )
     parser.add_argument(
         "--validation-result",

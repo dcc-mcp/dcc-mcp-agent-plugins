@@ -15,7 +15,7 @@ class DistributionCoverageTests(unittest.TestCase):
         for entry in manifest["agent_installers"]:
             if entry["kind"] == "skills-cli":
                 with self.subTest(agent=entry["id"]):
-                    self.assertIn("--global", entry["command"])
+                    self.assertIn("dcc-mcp-skills install", entry["command"])
                     self.assertNotIn("--copy", entry["command"])
 
     def test_registry_and_release_channels_share_every_canonical_skill(self) -> None:

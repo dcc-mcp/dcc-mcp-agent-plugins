@@ -256,10 +256,22 @@ class PublicationMergeResolutionTests(unittest.TestCase):
         return resolve_merge(self.event, api or self.api, wait=self.waits.append)
 
     def test_supplied_valid_event_merge_stays_immutable(self) -> None:
-        event = replace(self.event, merge_sha="d" * 40)
-        self.assertEqual(resolve_merge(event, self.api, wait=self.waits.append), "d" * 40)
-        self.assertEqual(self.requests, [])
+        event = replace(self.event, merge_sha="c" * 40)
+        self.assertEqual(resolve_merge(event, self.api, wait=self.waits.append), "c" * 40)
+        self.assertEqual(self.requests, ["/repos/owner/repo/git/commits/" + "c" * 40])
         self.assertEqual(self.waits, [])
+
+    def test_stale_synchronize_merge_resolves_only_against_the_same_event_parents(self) -> None:
+        event = replace(self.event, merge_sha="d" * 40)
+        def api(method, path, payload=None):
+            if path.endswith("/" + "d" * 40):
+                return {"sha": "d" * 40, "parents": [{"sha": "a" * 40}, {"sha": "e" * 40}]}
+            return self.api(method, path, payload)
+        self.assertEqual(resolve_merge(event, api, wait=self.waits.append), "c" * 40)
+        self.assertEqual(self.waits, [])
+        self.live["head"]["sha"] = "f" * 40
+        with self.assertRaisesRegex(ValueError, "event drift"):
+            resolve_merge(event, api, wait=self.waits.append)
 
     def test_omitted_merge_is_resolved_from_exact_fork_event_and_ordered_parents(self) -> None:
         self.assertEqual(self.resolve(), "c" * 40)

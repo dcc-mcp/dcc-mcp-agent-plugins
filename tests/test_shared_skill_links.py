@@ -2,12 +2,21 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+import os
+import io
+import json
+from contextlib import redirect_stdout
 
 from scripts.shared_skill_links import identity, implementation, inspect, link_one
 
 
 class SharedSkillLinksTests(unittest.TestCase):
     def setUp(self):
+        environment = patch.object(os, "environ", dict(os.environ))
+        environment.start()
+        self.addCleanup(environment.stop)
+        for name in implementation.CONFIG_ENV.values():
+            os.environ.pop(name, None)
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.home = Path(self.directory.name)
@@ -75,6 +84,48 @@ class SharedSkillLinksTests(unittest.TestCase):
             with self.assertRaisesRegex(OSError, "publish failed"):
                 link_one(self.home, "workbuddy", "dcc-cua", migrate=True)
         self.assertEqual(self.alias.joinpath("SKILL.md").read_text(), "private")
+
+    def test_single_agent_install_populates_canonical_and_links_it(self):
+        source = self.home / "package/skills/dcc-cua"
+        source.mkdir(parents=True)
+        source.joinpath("SKILL.md").write_text(self.canonical.joinpath("SKILL.md").read_text().replace("1.2.3", "1.2.4"))
+        implementation.install_shared(self.home, source.parent, ["workbuddy"], ["dcc-cua"])
+        self.assertEqual(implementation.skill_version(self.canonical), "1.2.4")
+        self.assertEqual(self.alias.resolve(), self.canonical.resolve())
+        self.assertEqual(len(list((self.home / ".agents/backups/dcc-mcp/canonical").iterdir())), 1)
+
+    def test_claude_override_is_used_for_detection_and_linking(self):
+        custom = self.home / "custom-claude"
+        custom.mkdir()
+        os.environ["CLAUDE_CONFIG_DIR"] = str(custom)
+        implementation.link_one(self.home, "claude-code", "dcc-cua")
+        row = implementation.inspect(self.home, ["claude-code"], ["dcc-cua"])["entries"][0]
+        self.assertTrue(row["shared"])
+        self.assertEqual(Path(row["installed"]["path"]), custom / "skills/dcc-cua")
+        self.assertFalse((self.home / ".claude").exists())
+
+    def test_private_relative_link_is_preserved_without_a_dangling_backup(self):
+        source = self.home / "private/dcc-cua"
+        source.mkdir(parents=True)
+        source.joinpath("SKILL.md").write_text("private")
+        self.alias.parent.mkdir(parents=True)
+        try:
+            self.alias.symlink_to(os.path.relpath(source, self.alias.parent), target_is_directory=True)
+        except OSError:
+            self.skipTest("relative directory symlinks unavailable")
+        with self.assertRaisesRegex(ValueError, "relative link preserved"):
+            implementation.link_one(self.home, "workbuddy", "dcc-cua", migrate=True)
+        self.assertEqual(self.alias.resolve(), source.resolve())
+
+    def test_status_discovers_private_only_skills(self):
+        private = self.home / ".workbuddy/skills/dcc-mcp"
+        private.mkdir(parents=True)
+        private.joinpath("SKILL.md").write_text("private")
+        output = io.StringIO()
+        with patch("sys.argv", ["shared_skill_links.py", "status", "--home", str(self.home), "--agent", "workbuddy"]), redirect_stdout(output):
+            self.assertEqual(implementation.main(), 0)
+        report = json.loads(output.getvalue())
+        self.assertIn("dcc-mcp", [row["skill"] for row in report["entries"]])
 
 
 if __name__ == "__main__":

@@ -59,8 +59,7 @@ def build_catalog(root: Path = ROOT, manifest_path: Path = DISTRIBUTION_MANIFEST
     entries = json.loads((root / ".github" / "clawhub-skills.json").read_text(encoding="utf-8"))["skills"]
     repository = site["repository"]
     npm_package = manifest["npm"]["package"]
-    cli_repository = manifest["skills_cli"]["repository"]
-    cli_package = manifest["skills_cli"]["package"]
+    install_archive = f"{repository}/releases/download/v{version}/dcc-mcp-skills-{version}.tgz"
     product_catalog = load_product_catalog(
         root
         / "plugins"
@@ -96,7 +95,7 @@ def build_catalog(root: Path = ROOT, manifest_path: Path = DISTRIBUTION_MANIFEST
                 "skill_md_url": f"{repository}/blob/v{version}/{relative_path}/SKILL.md",
                 "page_url": f"{site['base_url']}/skills/{slug}.html",
                 "install": {
-                    "skills_cli": f"npx --yes {cli_package} add {cli_repository} --global --skill {slug}",
+                    "skills_cli": f"npx --yes --package {install_archive} dcc-mcp-skills install --skill {slug} --migrate",
                     "npm": f"npm install {npm_package}",
                     "clawhub": f"npx clawhub add {entry['owner']}/{slug}",
                 },
@@ -113,10 +112,11 @@ def build_catalog(root: Path = ROOT, manifest_path: Path = DISTRIBUTION_MANIFEST
         "publisher": {"name": site["publisher"], "url": site["publisher_url"]},
         "keywords": plugin["keywords"],
         "install": {
-            "skills_cli": f"npx --yes {cli_package} add {cli_repository} --global --skill dcc-mcp",
+            "skills_cli": f"npx --yes --package {install_archive} dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate",
             "npm": f"npm install {npm_package}",
         },
-        "agent_installers": manifest["agent_installers"],
+        "agent_installers": [{**entry, "command": entry["command"].replace("{version}", version)}
+                             for entry in manifest["agent_installers"]],
         "skills": skills,
         "products": product_catalog["products"],
         "application_routes": product_catalog.get("application_routes", []),

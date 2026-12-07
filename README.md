@@ -36,13 +36,17 @@ Claude Code, Cursor, Gemini CLI, GitHub Copilot, Windsurf, OpenCode, Cline, Roo 
 Kiro, Amp, OpenHands, Continue, Replit, OpenClaw, CodeBuddy, and WorkBuddy.
 
 ```bash
-npx --yes skills@1.5.23 add dcc-mcp/dcc-mcp-agent-plugins --global --skill dcc-mcp dcc-cua
+npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/latest/download/dcc-mcp-skills.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate
 ```
 
-Start a new agent session if the host discovers Skills only at startup. Avoid
-`--copy` for the shared installation. Use `--agent <id> --yes` for a non-interactive explicit
-target; see the installer's
-[supported-agent list](https://github.com/vercel-labs/skills#supported-agents).
+The default command reads the installer from the official GitHub release; it does not require npm publication credentials. Each release includes a versioned archive and `SHA256SUMS`.
+
+The packaged installer requires Python 3.10+ and always populates the canonical
+directory, even for a single agent. Use `--agent codex`, `--agent claude-code`,
+or `--agent workbuddy` for explicit targets; otherwise it detects installed
+agents. `--migrate` keeps backups before replacing private copies with links.
+Set `DCC_SKILLS_PYTHON` to a Python executable if it is not on PATH. Start a new
+agent session if the host discovers Skills only at startup.
 
 After installation, describe the task directly:
 
@@ -182,17 +186,24 @@ For existing Codex, Claude Code, CodeBuddy, WorkBuddy, Gemini CLI or Cursor
 directories, this repository supplies a read-only inventory and a link migration:
 
 ```bash
-python scripts/shared_skill_links.py status
-python scripts/shared_skill_links.py link --agent workbuddy --agent codex --skill dcc-cua --migrate
+npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/latest/download/dcc-mcp-skills.tgz dcc-mcp-skills status
+npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/latest/download/dcc-mcp-skills.tgz dcc-mcp-skills install --agent workbuddy --agent codex --migrate
 ```
 
 Run the migration only after authorizing replacement of the named private
 copies. It keeps each old copy under `~/.agents/backups/dcc-mcp`, then links the
 agent to the installed `~/.agents/skills/<skill>` directory. On Windows it uses
 a directory junction when symlinks are unavailable. It never downloads a Skill
-or rewrites plugin caches. A failed link preserves the old copy. The inventory
+or rewrites plugin caches. The npm command uses only its versioned local package
+as the installation source. Without npm, run the helper from an extracted
+release at `skills/dcc-cua/scripts/shared_skill_links.py`; the repository wrapper
+`python scripts/shared_skill_links.py` requires a checkout. A failed link preserves the old copy. The inventory
 reports resolved paths, versions and content hashes, so equal version labels
 cannot hide different content. Restart the agents after migration or update.
+`CODEX_HOME`, `CLAUDE_CONFIG_DIR`, and `XDG_CONFIG_HOME` are honored. Status can
+inspect external configured paths; changing one requires the explicit
+`--allow-external-agent-root` flag. Private relative links are preserved and
+reported rather than moved into a broken backup.
 
 Native runtime versions are separate from Skill versions. Use the official
 `dccmcp` component manager for `dcc-cua` and resolve the installed executable

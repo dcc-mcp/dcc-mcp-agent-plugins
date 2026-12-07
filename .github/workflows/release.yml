@@ -22,6 +22,9 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: "22"
       - run: python scripts/setup_released_core.py --with-catalog-dependencies --ensure-cli-dir .released-cli
       - run: python scripts/validate_repository.py
       - run: python scripts/sync_backpack_bundle.py --check --require-main
@@ -35,13 +38,17 @@ jobs:
           test "$version" = "$manifest_version"
           python scripts/package_openclaw_skill.py .github/clawhub-skills.json dist/skills --manifest
           python scripts/build_npm_package.py
+          npm pack ./dist/npm --pack-destination dist
+          test -f "dist/dcc-mcp-skills-${version}.tgz"
+          cp "dist/dcc-mcp-skills-${version}.tgz" dist/dcc-mcp-skills.tgz
+          (cd dist && sha256sum dcc-mcp-skills*.tgz > SHA256SUMS)
           archive="dist/dcc-mcp-agent-plugin-${version}.zip"
           git archive --format=zip --prefix=dcc-mcp/ --output="$archive" HEAD:plugins/dcc-mcp
           python -c 'import sys, zipfile; archive=zipfile.ZipFile(sys.argv[1]); names=set(archive.namelist()); skill=archive.read("dcc-mcp/skills/dcc-mcp/SKILL.md").decode("utf-8"); assert "虚幻引擎" in skill; assert "Continuation and exact target identity" in skill; assert "dcc-mcp/skills/dcc-mcp/references/CONTINUATION.md" in names; assert "dcc-mcp/skills/dcc-model-quality/agents/openai.yaml" in names; assert "dcc-mcp/skills/dcc-model-quality/scripts/check_obj.py" in names' "$archive"
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/**/*.zip dist/*.zip --verify-tag --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/**/*.zip dist/*.zip dist/*.tgz dist/SHA256SUMS --verify-tag --generate-notes
 
   publish-clawhub:
     needs: github-release

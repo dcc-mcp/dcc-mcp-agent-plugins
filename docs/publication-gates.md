@@ -70,8 +70,11 @@ GitHub commit metadata, and a second PR read must retain the same identity and
 merge SHA. Only that validated scalar reaches the read-only gate, which fetches
 the immutable commit and repeats the exact-parent check using Git. An unavailable
 merge commit, identity drift, malformed metadata, or API error fails closed.
-There is no head-only check or candidate-code fallback. A supplied valid event
-merge SHA remains unchanged; rerunning an old event does not change its baseline.
+There is no head-only check or candidate-code fallback. A supplied event merge
+SHA is first checked against the event's exact parents. GitHub can include a
+previous merge SHA in a synchronize event; only that stale merge hint may be
+resolved again, with the same bounded parent and live-identity checks. The
+event's base and head never change; rerunning an old event does not change its baseline.
 Update the PR to obtain a fresh event after its base or head changes.
 
 Only the trusted baseline is checked out. Fetching the candidate adds Git

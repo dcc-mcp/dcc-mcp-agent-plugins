@@ -1,8 +1,7 @@
 """Stage the canonical Skill suite as a publishable npm package.
 
-The package carries no code. It vendors the same `skills/` directory the
-Agent Skills CLI installs, so hosts that resolve Skills from `node_modules`
-get byte-identical instructions to every other channel.
+The package vendors the same `skills/` directory as the other channels and a
+small local installer that links agents to a single user-level copy.
 """
 
 from __future__ import annotations
@@ -42,7 +41,8 @@ def _package_json(catalog: dict, manifest: dict) -> dict:
         },
         "bugs": {"url": f"{catalog['repository']}/issues"},
         "publishConfig": {"access": manifest["npm"]["access"], "registry": manifest["npm"]["registry"]},
-        "files": ["skills", "catalog.json", "agent-installers.json", "README.md", "LICENSE"],
+        "files": ["skills", "bin", "catalog.json", "agent-installers.json", "README.md", "LICENSE"],
+        "bin": {"dcc-mcp-skills": "bin/dcc-mcp-skills.cjs"},
     }
 
 
@@ -59,14 +59,24 @@ def _readme(catalog: dict, manifest: dict) -> str:
 {catalog["description"]}
 
 This package vendors the canonical DCC-MCP Agent Skills. It ships instructions
-only - no runtime code - and stays byte-identical to the Skills published to
-every other channel.
+and a local shared-install helper. Skill files stay byte-identical to the
+Skills published to every other channel; the package contains no DCC runtime.
 
 ## Install
 
 ```bash
 {catalog["install"]["npm"]}
 ```
+
+To install one canonical copy for your agents (requires Python 3.10+):
+
+```bash
+npx --yes --package {catalog["repository"]}/releases/download/v{catalog["version"]}/dcc-mcp-skills-{catalog["version"]}.tgz dcc-mcp-skills install --agent codex --agent claude-code --migrate
+```
+
+The helper installs this package's exact version to `~/.agents/skills`, keeps
+backups of replaced copies and links the selected agents. It works with one
+agent as well. Set `DCC_SKILLS_PYTHON` if Python is not on PATH.
 
 Skills land in `node_modules/{manifest["npm"]["package"]}/skills/<slug>/SKILL.md`.
 Hosts that read Skills from `node_modules` can sync them with the Agent Skills
@@ -126,6 +136,10 @@ def build(output: Path, root: Path = ROOT) -> dict:
 
     for skill in catalog["skills"]:
         copy_skill(root / skill["source_path"], output / "skills" / skill["slug"])
+
+    (output / "bin").mkdir()
+    shutil.copyfile(root / "scripts/dcc-mcp-skills.cjs", output / "bin/dcc-mcp-skills.cjs")
+    (output / "bin/dcc-mcp-skills.cjs").chmod(0o755)
 
     package = _package_json(catalog, manifest)
     (output / "package.json").write_text(json.dumps(package, indent=2) + "\n", encoding="utf-8")
