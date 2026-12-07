@@ -151,19 +151,25 @@ An installed `dcc-mcp` Skill carries a static `metadata.dcc-mcp.version` in
 `SKILL.md` and an offline snapshot in `references/PRODUCTS.json`. During
 first-run onboarding or update checks:
 
-- Compare the installed Skill version and bundled product counts against the
-  latest release (`https://dcc-mcp.github.io/dcc-mcp-agent-plugins/catalog.json`
-  or `https://api.github.com/repos/dcc-mcp/dcc-mcp-agent-plugins/releases/latest`)
-  via `python scripts/first_run_report.py --skill-release <file>`.
+- Run `python scripts/first_run_report.py --pretty`: the helper fetches the
+  official catalog (`https://dcc-mcp.github.io/dcc-mcp-agent-plugins/catalog.json`)
+  itself, so freshness is checked on first run without a separately supplied
+  file. Pass `--offline` in an air-gapped environment. You may also pass a
+  version-only GitHub Release body via `--skill-release`; product counts are
+  backfilled from the official catalog so a same-version count change still
+  triggers a prompt.
 - When either the Skill version or product count does not match the latest
-  release (`skill.update_recommended: true`), report the discrepancy and prompt
-  the user to update the Skill through their installation owner (`skills`,
-  native plugin marketplace, `npm`, or ClawHub); do not overwrite installed
-  Skill files automatically.
-- Treat live `dccmcp dcc-types` and `dccmcp list` output as the source of truth
-  for supported products, with `references/PRODUCTS.json` only as an offline
-  fallback, so newly added applications are immediately discoverable without
-  waiting for a Skill reinstall.
+  release (`skill.update_recommended: true`, including an unchanged version with
+  a changed product count), report the discrepancy and prompt the user to
+  update the Skill through their installation owner (`skills`, native plugin
+  marketplace, `npm`, or ClawHub); do not overwrite installed Skill files
+  automatically.
+- Treat `dccmcp dcc-types` output as the source of truth for supported products
+  only when its catalog source is live (`catalog.source: "live"` and not
+  offline). An offline/cache/bundled catalog is not live; `dccmcp list` (live
+  instances) only supplements runtime status and never defines support. Keep
+  `references/PRODUCTS.json` as the offline fallback so newly added applications
+  are discoverable through a live CLI catalog without a Skill reinstall.
 
 ## Quick, non-blocking update guidance
 

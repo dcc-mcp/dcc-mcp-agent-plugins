@@ -1,8 +1,11 @@
 """Compose first-run evidence without launching a CLI, scanning, or installing.
 
 The agent collects the existing Core reports after checking the selected CLI's
-entry-point safety. This helper only reads explicitly selected JSON and the
-existing user-provided application-path cache. It never executes report text.
+entry-point safety. This helper reads explicitly selected JSON, the existing
+user-provided application-path cache, and (unless offline) performs one bounded,
+read-only GET of the official public Skill catalog so first run can check
+freshness without a separately supplied release file. It never installs,
+launches, uploads, contacts a gateway, or executes report text.
 """
 
 from __future__ import annotations
@@ -13,6 +16,7 @@ import platform
 import re
 import shutil
 import time
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +44,58 @@ def read_object(path: Path) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise TypeError("evidence must be a JSON object")
     return value
+
+
+def fetch_skill_release(
+    url: str = SKILL_CATALOG_URL, timeout: float = 10.0
+) -> dict[str, Any] | None:
+    """Read the official public Skill catalog once for first-run freshness.
+
+    A network failure, oversized body or malformed JSON is reported as absence of
+    evidence; it never becomes a claim that the installed Skill is current.
+    """
+    try:
+        request = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "dcc-mcp-first-run",
+                "Accept": "application/json",
+            },
+        )
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            raw = response.read(MAX_BYTES + 1)
+    except (OSError, ValueError):
+        return None
+    if len(raw) > MAX_BYTES:
+        return None
+    try:
+        value = json.loads(raw)
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    return value if isinstance(value, dict) else None
+
+
+_RELEASE_COUNT_FIELDS = (
+    "products",
+    "application_routes",
+    "curated_count",
+    "application_routes_count",
+    "released_product_source",
+    "released_cli_types_count",
+    "product_count",
+)
+
+
+def _merge_release_counts(
+    explicit: dict[str, Any], fetched: dict[str, Any] | None
+) -> dict[str, Any]:
+    """Backfill product counts for version-only releases (e.g. GitHub Release JSON)."""
+    merged = dict(explicit)
+    if isinstance(fetched, dict):
+        for field in _RELEASE_COUNT_FIELDS:
+            if merged.get(field) is None and fetched.get(field) is not None:
+                merged[field] = fetched[field]
+    return merged
 
 
 def identifier(value: Any) -> str:
@@ -286,6 +342,10 @@ def _parse_dcc_types_report(
         if isinstance(catalog_meta, dict)
         else "unknown"
     )
+    # A reported "live" source is not sufficient when the CLI itself marks the
+    # invocation offline or the catalog data is a cache/bundle.
+    if report.get("offline") is True:
+        catalog_source = "cache"
     return result, catalog_source
 
 
@@ -518,6 +578,8 @@ def build_report(
     dcc_types_report: dict[str, Any] | None = None,
     live_list_report: dict[str, Any] | None = None,
     runtime_scope: str = "local",
+    fetch_release: bool = True,
+    skill_catalog_url: str = SKILL_CATALOG_URL,
 ) -> dict[str, Any]:
     """Project independent observations; absence never proves missing software."""
     products = products if products is not None else read_object(PRODUCTS)
@@ -532,7 +594,11 @@ def build_report(
     live_types, cli_catalog_source = _parse_dcc_types_report(dcc_types_report)
     live_list_types = _parse_live_list_report(live_list_report)
     live_known = set(live_types.keys()) | live_list_types
-    has_live_catalog = dcc_types_report is not None or live_list_report is not None
+    # Only a live dcc-types response is a source of truth for supported products.
+    # An offline/cache/bundled dcc-types catalog and the live instance inventory
+    # are not: the latter only supplements runtime status.
+    cli_types_are_live = cli_catalog_source == "live"
+    has_live_catalog = cli_types_are_live
     by_dcc = {}
     for decision in decisions or []:
         if (
@@ -617,8 +683,12 @@ def build_report(
             category = "install_available"
         else:
             category = "unknown"
-        if key in live_types:
+        if key in live_types and cli_types_are_live:
             catalog_origin = "live_cli_catalog"
+        elif key in live_types:
+            # Offline/cache/bundled dcc-types catalog: snapshot evidence, not a
+            # live source of truth, so it cannot claim live_cli_catalog.
+            catalog_origin = "offline_cli_catalog"
         elif key in live_list_types:
             catalog_origin = "live_instance_inventory"
         elif key in known:
@@ -668,17 +738,33 @@ def build_report(
         if skill_version is not None
         else read_skill_version(skill_md if skill_md is not None else SKILL_MD)
     )
+    # First run must check freshness on its own, without an explicitly supplied
+    # release file. Fetch the official catalog once and backfill product counts
+    # when the supplied release is version-only (e.g. a GitHub Release response).
+    fetched_release = (
+        fetch_skill_release(skill_catalog_url) if fetch_release else None
+    )
+    if not isinstance(fetched_release, dict) or not fetched_release:
+        fetched_release = None
+    effective_release = (
+        _merge_release_counts(skill_release, fetched_release)
+        if skill_release is not None
+        else fetched_release
+    )
     skill = skill_summary(
         installed_version=installed_skill_version,
         products=products,
-        skill_release=skill_release,
-        live_dcc_types=live_types if dcc_types_report is not None else None,
+        skill_release=effective_release,
+        live_dcc_types=live_types if cli_types_are_live else None,
     )
-    if dcc_types_report is not None:
+    if cli_types_are_live:
         source_of_truth = "live_cli_dcc_types"
-    elif live_list_report is not None:
-        source_of_truth = "live_cli_list"
+    elif dcc_types_report is not None:
+        # Offline/cache/bundled dcc-types output is not a live source of truth.
+        source_of_truth = "offline_cli_catalog"
     else:
+        # A live instance inventory only describes runtime status; it never
+        # becomes the supported-product source of truth.
         source_of_truth = "bundled_skill_fallback"
     return {
         "schema_version": "dcc-mcp.first-run.v1",
@@ -694,9 +780,7 @@ def build_report(
         "product_catalog": {
             "source_of_truth": source_of_truth,
             "cli_catalog_source": cli_catalog_source,
-            "live_types_count": len(live_types)
-            if dcc_types_report is not None
-            else None,
+            "live_types_count": len(live_types) if cli_types_are_live else None,
             **skill["bundled_products"],
         },
         "applications": rows,
@@ -731,6 +815,16 @@ def main() -> int:
     parser.add_argument("--dcc-types", type=Path)
     parser.add_argument("--live-list", type=Path)
     parser.add_argument("--runtime-scope", choices=("local", "remote"), default="local")
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="do not fetch the official Skill catalog; use only explicit release evidence",
+    )
+    parser.add_argument(
+        "--skill-catalog-url",
+        default=SKILL_CATALOG_URL,
+        help="official catalog URL used for freshness (must be the official endpoint)",
+    )
     parser.add_argument("--pretty", action="store_true")
     args = parser.parse_args()
     try:
@@ -755,6 +849,8 @@ def main() -> int:
             if args.live_list
             else None,
             runtime_scope=args.runtime_scope,
+            fetch_release=not args.offline,
+            skill_catalog_url=args.skill_catalog_url,
         )
     except (OSError, ValueError, TypeError, KeyError):
         print(

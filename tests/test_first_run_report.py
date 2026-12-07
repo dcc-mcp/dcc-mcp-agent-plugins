@@ -104,6 +104,11 @@ class FirstRunReportTests(unittest.TestCase):
             sys.modules["first_run_report"] = REPORT
             mock.start()
             self.addCleanup(mock.stop)
+        # Keep tests hermetic: default to no fetched catalog; individual tests
+        # override this to exercise the first-run fetch and count backfill.
+        fetch_mock = patch("first_run_report.fetch_skill_release", return_value=None)
+        fetch_mock.start()
+        self.addCleanup(fetch_mock.stop)
 
     def report(self, **kwargs):
         return REPORT.build_report(products=self.products, **kwargs)
@@ -631,6 +636,188 @@ class FirstRunReportTests(unittest.TestCase):
             self.assertEqual("live_cli_dcc_types", payload["product_catalog"]["source_of_truth"])
             rows = {row["identity"]["row_id"]: row for row in payload["applications"]}
             self.assertEqual("live_cli_catalog", rows["cascadeur"]["catalog"])
+
+    def test_first_run_fetches_catalog_and_detects_stale_skill_without_release_file(self):
+        """NACK P2: first run must check freshness on its own, with product counts."""
+        catalog = {
+            "version": "0.19.140",
+            "products": [{"id": "blender"}],
+            "application_routes": [{"id": "obs"}],
+            "released_product_source": {"reported_total": 50, "dcc_types": ["blender", "obs"]},
+        }
+        REPORT.fetch_skill_release.return_value = catalog
+        result = self.report(skill_version="0.19.139")
+        skill = result["skill"]
+        self.assertEqual("update_available", skill["version_status"])
+        self.assertEqual("mismatch", skill["product_count_status"])
+        self.assertEqual("stale", skill["freshness"])
+        self.assertTrue(skill["update_recommended"])
+        self.assertIn("released_types=2", skill["update_prompt"])
+        REPORT.fetch_skill_release.assert_called_once_with(REPORT.SKILL_CATALOG_URL)
+
+    def test_fetch_failure_or_offline_never_claims_current(self):
+        """NACK P2: an unavailable catalog is absent evidence, never 'current'."""
+        for fetched in (None, {}, []):
+            with self.subTest(fetched=fetched):
+                REPORT.fetch_skill_release.return_value = fetched
+                skill = self.report(skill_version="0.19.139")["skill"]
+                self.assertEqual("unknown", skill["version_status"])
+                self.assertFalse(skill["update_recommended"])
+                self.assertEqual("skill_release_not_supplied", skill["reason"])
+
+        # Offline CLI flag suppresses the fetch entirely.
+        REPORT.fetch_skill_release.reset_mock()
+        skill = self.report(skill_version="0.19.139", fetch_release=False)["skill"]
+        self.assertFalse(skill["update_recommended"])
+        REPORT.fetch_skill_release.assert_not_called()
+
+    def test_fetch_skips_oversized_and_malformed_catalog(self):
+        """NACK P2: fetch helper rejects oversized/malformed bodies safely."""
+        bad = b" " * (REPORT.MAX_BYTES + 1)
+        with patch.object(REPORT.urllib.request, "urlopen") as urlopen:
+            urlopen.return_value.__enter__ = lambda self: self
+            urlopen.return_value.__exit__ = lambda *args: None
+            urlopen.return_value.read = lambda size: bad
+            self.assertIsNone(REPORT.fetch_skill_release())
+        with patch.object(REPORT.urllib.request, "urlopen") as urlopen:
+            urlopen.return_value.__enter__ = lambda self: self
+            urlopen.return_value.__exit__ = lambda *args: None
+            urlopen.return_value.read = lambda size: b"{not json"
+            self.assertIsNone(REPORT.fetch_skill_release())
+
+    def test_version_only_release_gets_product_counts_backfilled(self):
+        """NACK P2: same version with changed product count must still prompt."""
+        github_release = {"tag_name": "v0.19.140"}
+        catalog = {
+            "version": "0.19.140",
+            "released_product_source": {"reported_total": 50},
+        }
+        REPORT.fetch_skill_release.return_value = catalog
+        # Bundled snapshot has 1 released type; the 50-type release count must
+        # be backfilled and flagged as a mismatch.
+        self.products = {
+            "products": [{"id": "blender"}],
+            "application_routes": [],
+            "sources": {"released_cli": {"dcc_types": ["blender"]}},
+        }
+        stale = self.report(
+            skill_version="0.19.140", skill_release=github_release
+        )["skill"]
+        self.assertEqual("up_to_date", stale["version_status"])
+        self.assertEqual("mismatch", stale["product_count_status"])
+        self.assertEqual("stale", stale["freshness"])
+        self.assertTrue(stale["update_recommended"])
+        self.assertIn("released_types=50", stale["update_prompt"])
+
+    def test_same_version_changed_product_count_prompts_via_fetch(self):
+        """NACK P2: same Skill version but a changed product count must prompt."""
+        REPORT.fetch_skill_release.return_value = {
+            "version": "0.19.140",
+            "products": [{"id": "blender"}],
+            "application_routes": [],
+            "released_product_source": {"reported_total": 50},
+        }
+        self.products = {
+            "products": [{"id": "blender"}],
+            "application_routes": [],
+            "sources": {"released_cli": {"dcc_types": ["blender"]}},
+        }
+        stale = self.report(skill_version="0.19.140")["skill"]
+        self.assertEqual("up_to_date", stale["version_status"])
+        self.assertEqual("mismatch", stale["product_count_status"])
+        self.assertEqual("stale", stale["freshness"])
+        self.assertTrue(stale["update_recommended"])
+        self.assertIn("released_types=50", stale["update_prompt"])
+
+    def test_first_run_freshness_check_runs_through_cli_entrypoint(self):
+        """NACK P2: the documented first-run entry point prompts without a file."""
+        catalog = {
+            "version": "0.19.140",
+            "products": [{"id": "blender"}],
+            "application_routes": [{"id": "obs"}],
+            "released_product_source": {"reported_total": 50, "dcc_types": ["blender", "obs"]},
+        }
+        with TemporaryDirectory() as directory:
+            skill_md = Path(directory) / "SKILL.md"
+            skill_md.write_text(
+                '---\nname: dcc-mcp\nmetadata:\n  dcc-mcp:\n    version: "0.19.139"\n---\n',
+                encoding="utf-8",
+            )
+            catalog_file = Path(directory) / "catalog.json"
+            catalog_file.write_text(json.dumps(catalog), encoding="utf-8")
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS / "first_run_report.py"),
+                    "--skill-md",
+                    str(skill_md),
+                    "--skill-catalog-url",
+                    catalog_file.as_uri(),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(0, proc.returncode, proc.stderr)
+        payload = json.loads(proc.stdout)
+        self.assertEqual("update_available", payload["skill"]["version_status"])
+        self.assertEqual("stale", payload["skill"]["freshness"])
+        self.assertTrue(payload["skill"]["update_recommended"])
+        self.assertEqual("mismatch", payload["skill"]["product_count_status"])
+
+    def test_offline_dcc_types_is_not_a_live_source_of_truth(self):
+        """NACK P2: CLI 0.23.3 offline cache must not be labelled live."""
+        for source in ("cache", "bundled", "remote", "explicit"):
+            with self.subTest(source=source):
+                report = self.report(
+                    dcc_types_report={
+                        "total": 1,
+                        "dcc_types": [{"dcc_type": "blender"}],
+                        "catalog": {"source": source},
+                    }
+                )
+                self.assertEqual(
+                    "offline_cli_catalog", report["product_catalog"]["source_of_truth"]
+                )
+                self.assertEqual(
+                    "offline_cli_catalog", report["applications"][0]["catalog"]
+                )
+                self.assertNotEqual(
+                    "live_cli_catalog", report["applications"][0]["catalog"]
+                )
+                self.assertIsNone(
+                    report["skill"]["live_catalog_diff"],
+                    "offline catalog must not be compared as live",
+                )
+
+        # An explicit offline flag downgrades a reported 'live' source.
+        report = self.report(
+            dcc_types_report={
+                "total": 1,
+                "dcc_types": [{"dcc_type": "blender"}],
+                "catalog": {"source": "live"},
+                "offline": True,
+            }
+        )
+        self.assertEqual("offline_cli_catalog", report["product_catalog"]["source_of_truth"])
+
+    def test_empty_live_list_is_not_a_supported_product_source(self):
+        """NACK P2: an empty instance inventory cannot define support."""
+        report = self.report(live_list_report={"total": 0, "instances": []})
+        self.assertEqual(
+            "bundled_skill_fallback", report["product_catalog"]["source_of_truth"]
+        )
+        self.assertEqual("bundled_skill_snapshot", report["applications"][0]["catalog"])
+
+        # Even with instances, the inventory only marks runtime status, not support.
+        report = self.report(
+            live_list_report={"total": 1, "instances": [{"dcc_type": "plasticity"}]}
+        )
+        self.assertEqual(
+            "bundled_skill_fallback", report["product_catalog"]["source_of_truth"]
+        )
+        rows = {row["identity"]["row_id"]: row for row in report["applications"]}
+        self.assertEqual("live_instance_inventory", rows["plasticity"]["catalog"])
 
 
 if __name__ == "__main__":

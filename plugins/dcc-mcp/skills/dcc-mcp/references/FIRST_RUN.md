@@ -16,10 +16,16 @@ python scripts/first_run_report.py --pretty
 The helper checks the selected executable's availability without launching it,
 reads the installed `SKILL.md` version (`metadata.dcc-mcp.version`), reads the
 existing user-provided app-path cache, and labels bundled `PRODUCTS.json`
-metadata as an offline snapshot fallback. It never scans the filesystem, contacts
-a gateway, installs, launches, or uploads anything. Missing on this lookup means
-missing from the selected path, not absent everywhere. A cached path is not
-proof of a working installation. Unknown versions remain null.
+metadata as an offline snapshot fallback. It also makes one bounded, read-only
+GET of the official public Skill catalog
+(`https://dcc-mcp.github.io/dcc-mcp-agent-plugins/catalog.json`) so the version
+and product-count freshness check runs on first use without a separately
+supplied release file. Pass `--offline` to disable that request (for example in
+an air-gapped environment); unavailable/oversized/malformed responses are
+treated as absent evidence, never as "current". It never scans the filesystem,
+contacts a gateway, installs, launches, or uploads anything. Missing on this
+lookup means missing from the selected path, not absent everywhere. A cached
+path is not proof of a working installation. Unknown versions remain null.
 
 If missing, explain that the Skill is present but the CLI is needed for the
 requested workflow. After setup consent, follow [official CLI setup](CLI_CHEATSHEET.md#cli-setup).
@@ -44,19 +50,25 @@ dccmcp --output json dcc-types
 dccmcp --output json list
 ```
 
-Treat live `dccmcp dcc-types` and `dccmcp list` output as the source of truth
-for supported products; use `references/PRODUCTS.json` only as an offline
-fallback when the CLI is unavailable or offline. Adding a new application to the
-CLI/Core catalog makes it visible through `dccmcp dcc-types` / `dccmcp list`
-without reinstalling the whole Skill.
+Treat `dccmcp dcc-types` output as the source of truth for supported products
+**only when the catalog source is live** (`catalog.source: "live"` and the
+invocation is not offline). An offline/cache/bundled `dcc-types` catalog is not
+a live source of truth; use `references/PRODUCTS.json` as the offline fallback
+when the CLI is unavailable or offline. `dccmcp list` (live instance inventory)
+only supplements runtime status and never defines which products are supported.
+Adding a new application to the CLI/Core catalog makes it visible through a
+live `dccmcp dcc-types` / `dccmcp list` without reinstalling the whole Skill.
 
 Check Skill freshness by comparing the installed Skill version
 (`metadata.dcc-mcp.version` in `SKILL.md`) and bundled product counts in
-`references/PRODUCTS.json` against the latest release (`catalog.json` at
-`https://dcc-mcp.github.io/dcc-mcp-agent-plugins/catalog.json` or the latest
-GitHub release). When `--skill-release` shows a version or product-count
-mismatch (`skill.update_recommended: true`), prompt the user to update the
-Skill using their installation method instead of updating automatically.
+`references/PRODUCTS.json` against the latest release. The default invocation
+already fetches the official `catalog.json`; pass a version-only GitHub Release
+body via `--skill-release` and product counts are backfilled from the catalog.
+The check also runs on a first-run invocation that supplies no release file at
+all. When `skill.update_recommended: true` from a version or product-count
+mismatch (including the same Skill version with a changed product count),
+prompt the user to update the Skill using their installation method instead of
+updating automatically.
 
 Preserve both the original report
 and its source evidence; installed receipt, executing CLI, bundled Core, and a
@@ -103,7 +115,9 @@ python scripts/first_run_report.py --cli <selected-cli> \
 ```
 
 Each `--decision` accepts one existing Core discovery-decision v1 object and
-can be repeated for different products. This first report is local-only:
+can be repeated for different products. `--offline` skips the catalog fetch when
+the environment has no network; `--skill-catalog-url` is for a verified mirror
+only (the default is the official endpoint). This first report is local-only:
 `--runtime-scope remote` fails closed before projecting local host/cache evidence.
 Use the separate remote workflow above instead. The helper does not fetch, execute commands from, or attest the
 origin of these files. The agent must bind them to this environment, selected

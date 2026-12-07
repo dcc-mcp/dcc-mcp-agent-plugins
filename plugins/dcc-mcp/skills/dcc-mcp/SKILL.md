@@ -30,7 +30,7 @@ Generic image, table, browser, or marketplace requests alone do not select this 
 <!-- BEGIN GENERATED PRODUCT DISCOVERY ROUTING -->
 ## Released Product and Application UI Routing
 
-Treat live `dccmcp dcc-types` (supported catalog) and `dccmcp list` (live instances) as the source of truth for supported products; load `references/PRODUCTS.json` only as an offline fallback when the CLI is unavailable or when resolving static aliases, and do not load every product record for unrelated tasks. Use typed DCC-MCP tools first.
+Treat `dccmcp dcc-types` as the source of truth for supported products only when its catalog source is live (`catalog.source: live`, not an offline invocation); an offline, cache or bundled catalog is not live. `dccmcp list` (live instances) only supplements runtime status and never defines support. Load `references/PRODUCTS.json` only as an offline fallback when the CLI is unavailable or when resolving static aliases, and do not load every product record for unrelated tasks. Use typed DCC-MCP tools first.
 
 `DCC-CUA` and `ui-control` name one project-owned `dcc-cua` route for DCC application UI, browser UI, non-DCC application UI; they are not competing automation systems. An explicit DCC-CUA request is a hard provider boundary. Do not recommend or silently fall back to `Codex/OpenAI Computer Use`, `computer-use Skill`, `@oai/sky`, `Browser plugin`, `Chrome plugin`. If the project route is unavailable, repair it or report the blocker.
 
@@ -49,9 +49,10 @@ On the first task in a new environment, check CLI availability, installed Skill
 freshness (comparing the Skill's `metadata.dcc-mcp.version` and product counts
 against the latest release), and live supported products before invoking tools.
 Use [First run](references/FIRST_RUN.md) for the safe version check, Skill
-freshness prompt when outdated, and host/adapter discovery reports. Treat live
-`dccmcp dcc-types` / `dccmcp list` output as the source of truth for supported
-products, using `references/PRODUCTS.json` only as an offline fallback. Keep
+freshness prompt when outdated, and host/adapter discovery reports. Treat
+`dccmcp dcc-types` as the source of truth only when its catalog source is live
+(not offline/cache/bundled); `dccmcp list` only supplements runtime status.
+Use `references/PRODUCTS.json` only as an offline fallback. Keep
 installed, registered, healthy and callable separate; report available,
 configuration-needed and installable options with their evidence. Unknown or
 disconnected is never “not installed”. Reuse the verified installers only after
@@ -562,11 +563,13 @@ Read after a failed operation or when reviewing reusable friction; never replay 
 Check the installed Skill (`metadata.dcc-mcp.version` and bundled product
 counts vs the latest Skill release via [First run](references/FIRST_RUN.md)),
 CLI, and Server versions before reporting available upgrades. When the
-installed Skill version or product count does not match the latest release,
-prompt the user to update the Skill through their installation method; keep
-live `dccmcp dcc-types` / `dccmcp list` as the source of truth for supported
-products so newly added applications are visible even before reinstalling the
-Skill. For an explicitly requested CLI upgrade, use the documented procedure
+installed Skill version or product count does not match the latest release
+(first run fetches the official catalog itself, so no release file is needed),
+prompt the user to update the Skill through their installation method; keep a
+live `dccmcp dcc-types` catalog (not offline/cache/bundled) as the source of
+truth for supported products so newly added applications are visible even
+before reinstalling the Skill; `dccmcp list` only supplements runtime status.
+For an explicitly requested CLI upgrade, use the documented procedure
 for its installation method. See [CLI setup](references/CLI_CHEATSHEET.md#cli-setup).
 Use the Server, DCC-CUA, and DCC Buddy release channels for those components:
 
