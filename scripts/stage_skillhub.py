@@ -26,6 +26,12 @@ def publication_paths(source: Path) -> list[tuple[Path, Path]]:
             raise ValueError(f"SkillHub filename collision: {relative}")
         destinations.add(key)
         paths.append((path, relative))
+    directories = {parent.as_posix().casefold()
+                   for _, relative in paths for parent in relative.parents
+                   if parent != Path(".")}
+    collisions = destinations & directories
+    if collisions:
+        raise ValueError(f"SkillHub filename collision: {min(collisions)}")
     return paths
 
 

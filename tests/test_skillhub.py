@@ -46,12 +46,15 @@ class SkillHubTests(unittest.TestCase):
                 stage(root, root / "other")
 
     def test_notice_rename_never_overwrites_an_existing_file(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            (root / "LICENSE").write_text("upstream license")
-            (root / "license.txt").write_text("different notice")
-            with self.assertRaisesRegex(ValueError, "filename collision"):
-                publication_paths(root)
+        for conflict in ("license.txt", "LICENSE.txt/detail.md"):
+            with self.subTest(conflict=conflict), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                (root / "LICENSE").write_text("upstream license")
+                path = root / conflict
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("different notice")
+                with self.assertRaisesRegex(ValueError, "filename collision"):
+                    publication_paths(root)
 
     def test_delimiters_in_values_and_array_manifest(self):
         for array_manifest in (False, True):

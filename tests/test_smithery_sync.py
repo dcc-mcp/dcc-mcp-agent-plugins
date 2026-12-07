@@ -1,6 +1,9 @@
 """Smithery publication request contract tests."""
 
 import unittest
+import json
+from tempfile import TemporaryDirectory
+from pathlib import Path
 from io import BytesIO
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -11,6 +14,20 @@ from scripts import smithery_sync
 
 
 class SmitheryPublicationTests(unittest.TestCase):
+    def test_existing_mixed_case_namespaces_remain_valid(self):
+        with TemporaryDirectory() as temporary:
+            manifest = Path(temporary) / "manifest.json"
+            data = json.loads(smithery_sync.MANIFEST.read_text(encoding="utf-8"))
+            for namespace in ("loonghao", "MUmerRazzaq", "../outside", "space name"):
+                with self.subTest(namespace=namespace):
+                    data["namespace"] = namespace
+                    manifest.write_text(json.dumps(data), encoding="utf-8")
+                    if namespace in ("loonghao", "MUmerRazzaq"):
+                        self.assertTrue(smithery_sync.validate_manifest(manifest))
+                    else:
+                        with self.assertRaisesRegex(ValueError, "valid namespace"):
+                            smithery_sync.validate_manifest(manifest)
+
     def test_publish_identifies_the_official_client(self):
         response = BytesIO(b'{"namespace":"dcc-mcp","slug":"dcc-cua"}')
         skill = {

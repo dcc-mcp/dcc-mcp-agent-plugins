@@ -17,7 +17,7 @@ MANIFEST = REPO_ROOT / ".github" / "smithery-skills.json"
 API_BASE = "https://api.smithery.ai"
 USER_AGENT = "dcc-mcp-agent-plugins"
 SLUG_RE = re.compile(r"^[a-z0-9-]+$")
-NAMESPACE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,37}[a-z0-9]$")
+NAMESPACE_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9-]{1,37}[a-zA-Z0-9]$")
 NAME_RE = re.compile(r"^name:\s*[\"']?([a-z0-9-]+)[\"']?\s*$", re.MULTILINE)
 
 
