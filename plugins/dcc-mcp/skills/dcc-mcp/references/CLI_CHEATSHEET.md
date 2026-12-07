@@ -120,6 +120,28 @@ original field plus any explicit `not_evaluated`, `pass` or `fail` state.
 CLI projection does not establish fresh native acceptance or change a
 physical result. Adapter/caller save policy remains adapter-owned.
 
+### Publish DCC FileRefs for review
+
+On Gateways with review publications, select the Gateway endpoint with
+`dccmcp --base-url <gateway-origin>` for search, describe and call. Search
+for `artefact_publication__publish` with `--dcc-type gateway`. Describe the
+returned slug, then call it with a title, `project_id`, `job_id`, and a
+`files` object keyed by relative attachment names. Pass the FileRef from
+the tool result. Include its producing `instance_id` for a raw
+`artefact://sha256/…` URI, or use the qualified URI from Gateway
+`resources/list`. The producer must serve artefact resources during import.
+For a standalone producer, enable this with
+`dcc-mcp-server serve --enable-artefact-resources` and the tool's registry directory.
+
+Give reviewers `version_url` for sign-off or `url` to follow the current
+head. For another revision, pass the same review `id` and its
+`expected_version`. After a conflict, read the head before revising.
+Discover `artefact_publication__list` to find current reviews by
+`project_id`, versions produced by `job_id`, or the history of an `id`.
+Use `artefact_publication__read` with `id` and `version` to reopen an
+exact manifest after the producing DCC exits. The browser library is at
+`/reviews/` on the same Gateway.
+
 ### Job strategy and recovery
 
 Read `metadata.dcc.jobStrategy` from `search` or `describe`; do not infer it
