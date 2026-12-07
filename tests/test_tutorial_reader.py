@@ -5,6 +5,7 @@ import inspect
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -431,12 +432,16 @@ class TutorialReaderTests(unittest.TestCase):
         with TemporaryDirectory() as directory, ExitStack() as cleanup:
             child_marker = Path(directory) / "owned-child"
             sibling_marker = Path(directory) / "unrelated-sibling"
-            # A heartbeat proves that the child actually started and stopped;
-            # absence of a delayed marker alone could mean it never started.
+            # The receipt proves the child started. Its exclusive socket
+            # remains held until exit, without concurrent file-write races.
             code = (
-                "import time,pathlib,sys; marker=pathlib.Path(sys.argv[1]); "
-                "staged=marker.with_suffix('.tmp'); "
-                "\nwhile True:\n staged.write_text(str(time.monotonic_ns())); staged.replace(marker); time.sleep(0.05)"
+                "import time,pathlib,sys,socket; marker=pathlib.Path(sys.argv[1]); "
+                "held=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); "
+                "held.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1) "
+                "if hasattr(socket,'SO_EXCLUSIVEADDRUSE') else None; "
+                "held.bind(('127.0.0.1',0)); "
+                "marker.write_text(str(held.getsockname()[1])); "
+                "\nwhile True:\n time.sleep(0.05)"
             )
             sibling = subprocess.Popen(
                 [sys.executable, "-c", code, str(sibling_marker)]
@@ -464,12 +469,16 @@ class TutorialReaderTests(unittest.TestCase):
             self.assertEqual("wall_clock", result["error"]["stage"])
             self.assertTrue((Path(directory) / "timed-out/evidence.json").is_file())
             self.assertTrue(child_marker.is_file(), "the supervised child must have started")
-            child_heartbeat = child_marker.read_text()
-            sibling_heartbeat = sibling_marker.read_text()
+            # A live but descheduled child still holds this socket and cannot
+            # pass. No post-return grace period may hide unfinished cleanup.
+            child_port = int(child_marker.read_text())
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as exit_probe:
+                exit_probe.bind(('127.0.0.1', child_port))
             time.sleep(0.2)
-            self.assertEqual(child_heartbeat, child_marker.read_text())
-            self.assertNotEqual(sibling_heartbeat, sibling_marker.read_text())
             self.assertIsNone(sibling.poll())
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as live_probe:
+                with self.assertRaises(OSError):
+                    live_probe.bind(('127.0.0.1', int(sibling_marker.read_text())))
 
     @unittest.skipUnless(shutil.which("ffprobe"), "ffprobe is optional")
     def test_local_media_decoder_rejects_unapproved_demuxer(self):

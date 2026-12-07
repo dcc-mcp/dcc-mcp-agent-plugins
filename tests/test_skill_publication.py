@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from pathlib import Path
+import os
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -22,6 +24,41 @@ def workflow(relative: str) -> dict:
 
 
 class SkillPublicationWorkflowTests(unittest.TestCase):
+    def test_recovery_tag_is_validated_before_checkout(self) -> None:
+        document = workflow(".github/workflows/release.yml")
+        job = document["jobs"]["resolve-tag"]
+        source = job["steps"][0]["run"].split("<<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
+        for tag, accepted in (("v0.19.141", True), ("main", False),
+                              ("v1.2.3-rc1", False), ("v01.2.3", False),
+                              ("v1.2.3\nmain", False), ("v1.2.3; echo unsafe", False)):
+            with self.subTest(tag=tag), TemporaryDirectory() as directory:
+                output = Path(directory) / "outputs.txt"
+                result = subprocess.run([sys.executable, "-c", source],
+                                        env=dict(os.environ, RELEASE_TAG=tag, GITHUB_OUTPUT=str(output)),
+                                        capture_output=True, text=True, timeout=10)
+                self.assertEqual(result.returncode == 0, accepted, result.stderr)
+                if accepted:
+                    self.assertEqual(output.read_text(), f"tag={tag}\n")
+                else:
+                    self.assertFalse(output.exists())
+
+    def test_recovery_pins_publishers_to_the_validated_tag_source(self) -> None:
+        document = workflow(".github/workflows/release.yml")
+        jobs = document["jobs"]
+        self.assertEqual(document["concurrency"]["group"],
+                         "release-v2-${{ inputs.tag || github.ref_name }}")
+        self.assertEqual(jobs["github-release"]["needs"], "resolve-tag")
+        checkout = jobs["github-release"]["steps"][0]
+        self.assertEqual(checkout["with"]["ref"], "refs/tags/${{ needs.resolve-tag.outputs.tag }}")
+        source = "${{ needs.github-release.outputs.source-sha }}"
+        for name in ("publish-clawhub", "publish-skillhub"):
+            self.assertEqual(jobs[name]["with"]["checkout-ref"], source)
+        for name in ("publish-smithery", "publish-npm", "verify-public-install"):
+            self.assertEqual(jobs[name]["steps"][0]["with"]["ref"], source)
+        commands = "\n".join(step.get("run", "") for step in jobs["github-release"]["steps"])
+        self.assertIn('test "$(git rev-parse \'FETCH_HEAD^{commit}\')" = "$RELEASE_SOURCE"', commands)
+        self.assertNotIn("--clobber", commands)
+
     def test_release_includes_the_versioned_shared_installer_archive(self) -> None:
         document = workflow(".github/workflows/release.yml")
         steps = document["jobs"]["github-release"]["steps"]

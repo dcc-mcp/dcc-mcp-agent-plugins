@@ -334,11 +334,23 @@ untracked files, and rerun `--update <commit-sha> --require-main --repair`.
 
 ### Release channels
 
-Merging any validated Skill version change publishes the six Skills to ClawHub. Tagging
+Merging a validated Skill version change updates the canonical source. Tagging
 `v<version>` creates a GitHub Release with plugin and standalone Skill archives, then fans
 out to ClawHub, SkillHub, Smithery, GitHub Pages, and npm (when `NPM_TOKEN` is configured).
 Pages builds the latest published tag from the protected `main` branch, and a separate
 matrix job verifies public installs on Linux, macOS, and Windows.
+
+If GitHub leaves a tagged run stuck before creating its release, start a fresh
+run from `main` with the existing immutable tag:
+
+```bash
+gh workflow run release.yml --ref main -f tag=v0.19.141
+```
+
+The recovery queue is independent of older runs. Packaging and every publisher
+use the tag's exact commit, and the tag is checked again before publication.
+Existing releases and assets are preserved; this entry point creates a missing
+release rather than replacing one.
 
 | Secret | Channel |
 |---|---|
