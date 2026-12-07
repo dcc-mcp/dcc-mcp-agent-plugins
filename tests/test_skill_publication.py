@@ -22,6 +22,13 @@ def workflow(relative: str) -> dict:
 
 
 class SkillPublicationWorkflowTests(unittest.TestCase):
+    def test_release_includes_the_versioned_shared_installer_archive(self) -> None:
+        document = workflow(".github/workflows/release.yml")
+        steps = document["jobs"]["github-release"]["steps"]
+        commands = "\n".join(step.get("run", "") for step in steps)
+        self.assertIn("npm pack ./dist/npm --pack-destination dist", commands)
+        self.assertIn("dist/*.tgz", commands)
+
     def test_clawhub_pin_has_an_explicit_supported_node_runtime(self) -> None:
         document = workflow(".github/workflows/clawhub.yml")
         self.assertEqual("clawhub@0.24.1", document["env"]["CLAWHUB_CLI_PACKAGE"])

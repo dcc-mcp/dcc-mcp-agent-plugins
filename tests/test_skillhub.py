@@ -173,11 +173,14 @@ class SkillHubPublishTests(unittest.TestCase):
         events = workflow[True]
         self.assertEqual(events['workflow_call']['inputs']['slug']['default'], '')
         self.assertEqual(events['workflow_dispatch']['inputs']['slug']['options'],
-                         ['', 'dcc-cua', 'dcc-mcp', 'dcc-model-quality',
+                         ['all', 'dcc-cua', 'dcc-mcp', 'dcc-model-quality',
                           'dcc-mcp-creator', 'dcc-mcp-skills-creator',
                           'dcc-tree-workflow'])
         for step in workflow['jobs']['sync']['steps']:
             self.assertNotIn('${{ inputs.slug }}', step.get('run', ''))
+            if 'SELECTED_SLUG' in step.get('env', {}):
+                self.assertEqual(step['env']['SELECTED_SLUG'],
+                                 "${{ inputs.slug != 'all' && inputs.slug || '' }}")
         clawhub = yaml.safe_load((root / '.github/workflows/publish-clawhub.yml').read_text())
         import fnmatch
         for changed in ('.github/workflows/skillhub.yml', 'scripts/publish_skillhub.py', 'scripts/product_discovery.py', 'tests/test_skillhub.py'):

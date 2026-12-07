@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import json
 import subprocess
 import unittest
 from contextlib import redirect_stdout
@@ -17,7 +18,21 @@ BOOTSTRAP = "213194ff992c28951fbbb37473199c33af6ebfb2"
 
 
 class PublicationGateWorkflowTests(unittest.TestCase):
+    def test_execution_policy_allows_only_the_trusted_gate_events(self) -> None:
+        policy = json.loads((WORKFLOW.parents[1] / "actions-policies/publication-gates.json").read_text(encoding="utf-8"))
+        self.assertEqual(policy["enforcement"], "active")
+        self.assertEqual(policy["conditions"], {"workflow_path": {
+            "include": [".github/workflows/publication-gates.yml"], "exclude": []}})
+        self.assertEqual(policy["rules"], [{"type": "restrict_action_events",
+            "parameters": {"allowed_events": ["pull_request_target", "push"]}}])
+
     def setUp(self) -> None:
+        # These tests simulate inline workflow environments, not process setup.
+        # Mutating Windows' native environment drops empty Git config values
+        # when patch.dict restores them, corrupting subsequent Git fixtures.
+        environment = patch.object(os, "environ", dict(os.environ))
+        environment.start()
+        self.addCleanup(environment.stop)
         # BaseLoader preserves GitHub's `on` key instead of YAML 1.1 booleans.
         self.workflow = yaml.load(WORKFLOW.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
         self.jobs = self.workflow["jobs"]

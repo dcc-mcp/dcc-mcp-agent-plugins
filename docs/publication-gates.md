@@ -36,6 +36,18 @@ policy is unchanged too.
 
 ## Trusted baseline, untrusted candidate
 
+GitHub's default public-repository policy blocks `pull_request_target` starting
+December 2, 2026, before any job runs. This workflow needs an explicit Actions
+event policy because only trusted baseline code may publish its commit status.
+The repository policy in
+[`publication-gates.json`](../.github/actions-policies/publication-gates.json)
+allows only `push` and `pull_request_target` for this exact workflow path.
+It does not allow the event for other workflows or grant them new permissions.
+Apply that payload with the repository Actions Policies API after reviewing the
+trusted-code boundaries below, and verify the saved policy before retrying a
+fresh PR event. A startup-failed run is not a successful publication check and
+may not support rerun.
+
 The workflow runs for pull requests targeting `main` and every push to `main`,
 without path filters. It uses the existing pinned checkout and Python actions,
 and no publication secrets. The validation job has only `contents: read`.
@@ -58,8 +70,11 @@ GitHub commit metadata, and a second PR read must retain the same identity and
 merge SHA. Only that validated scalar reaches the read-only gate, which fetches
 the immutable commit and repeats the exact-parent check using Git. An unavailable
 merge commit, identity drift, malformed metadata, or API error fails closed.
-There is no head-only check or candidate-code fallback. A supplied valid event
-merge SHA remains unchanged; rerunning an old event does not change its baseline.
+There is no head-only check or candidate-code fallback. A supplied event merge
+SHA is first checked against the event's exact parents. GitHub can include a
+previous merge SHA in a synchronize event; only that stale merge hint may be
+resolved again, with the same bounded parent and live-identity checks. The
+event's base and head never change; rerunning an old event does not change its baseline.
 Update the PR to obtain a fresh event after its base or head changes.
 
 Only the trusted baseline is checked out. Fetching the candidate adds Git

@@ -69,11 +69,11 @@ RELEASED_CORE_WORKFLOW_REQUIRED_TRIGGERS = {
                               'publish': {'type': 'boolean', 'default': False}},
                    'secrets': {'SKILLHUB_KEY': {'required': False}}},
  'workflow_dispatch': {'inputs': {'slug': {'description': 'Only this confirmed-unpublished slug; '
-                                                          'blank publishes all (never use all to '
+                                                          'all publishes every Skill (never use all to '
                                                           'resume)',
                                            'type': 'choice',
-                                           'default': '',
-                                           'options': ['',
+                                           'default': 'all',
+                                           'options': ['all',
                                                        'dcc-cua',
                                                        'dcc-mcp',
                                                        'dcc-model-quality',
@@ -142,7 +142,7 @@ RELEASED_CORE_WORKFLOW_REQUIRED_TRIGGERS = {
 # and comments remain free, while every job, step, action, command, and execution
 # control is enumerated; an added job or changed executable surface fails closed.
 RELEASED_CORE_WORKFLOW_JOB_DIGESTS = {
-    ".github/workflows/skillhub.yml": {'sync': 'ccf8ff8575cfd48c703850ca613134c6522203a77551c1788455894fb5924fc0'},
+    ".github/workflows/skillhub.yml": {'sync': '8f17329f5fda767d894a8314332d440eee31cd21c896852030a1b21217d23df0'},
     ".github/workflows/ci.yml": {
         "product-discovery": "6a5ab32b7de74afec3f2f75e68c839c096ecb08738ac1b8ca7f8b615aba28fad",
         "validate": "e64cdf25d6aca10edd35821298ce4bf750e9ac59a8c2b8e55e67aa4b004178a9",
@@ -152,7 +152,7 @@ RELEASED_CORE_WORKFLOW_JOB_DIGESTS = {
         "verify-public": "4e3f2f1b6416c406e0769ba06dc6ea79196f2b5902bc034b463ee00692ea7852",
     },
     ".github/workflows/release.yml": {
-        "github-release": "1a68b46569cd955c2ac86150c1aa0618e43c5a5bcfe6c9b5c993b76ddc04fbec",
+        "github-release": "4bf0de9581cc9269a78d1ebaee0aad04307e121740f1fc7ac24fac82e5c5c6d5",
         "publish-clawhub": "c911a32259c3658a50b2f6c47ba2a80240a9e168c4bcfda483cb212640340330",
         "publish-skillhub": "c615caf60b1514b58e53c02ca2758e92c0bc0f836cb2f870e1c3c142152bb2a7",
         "publish-smithery": "2749e01e660ea0ed74c37d4e4f25c23f6848925055806bf91ca4634e67e75530",
