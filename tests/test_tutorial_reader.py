@@ -7,8 +7,10 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 import unittest
 from pathlib import Path
+from contextlib import ExitStack
 from tempfile import TemporaryDirectory
 from types import ModuleType
 from typing import ClassVar
@@ -409,45 +411,65 @@ class TutorialReaderTests(unittest.TestCase):
                 [sys.executable, "-c", "import time;time.sleep(10)"], timeout=0.1
             )
 
+    def test_deadline_receipt_cleans_partial_captions_before_worker_startup(self):
+        def fail_worker(payload, output):
+            (output / "source.en.vtt.part").write_text("x" * 11)
+            raise READER.BudgetExceeded("Collection exceeded the overall wall-clock budget")
+
+        with TemporaryDirectory() as directory, patch.object(READER, "MAX_CAPTION_BYTES", 10), patch.object(READER, "_run_worker", side_effect=fail_worker):
+            output = Path(directory) / "timed-out"
+            result = READER.collect(URL, output, ["en"], [])
+            self.assertFalse(result["success"])
+            self.assertEqual("wall_clock", result["error"]["stage"])
+            self.assertEqual(11, result["discarded_oversize_captions"][0]["bytes"])
+            self.assertFalse((output / "source.en.vtt.part").exists())
+            self.assertEqual(result, json.loads((output / "evidence.json").read_text()))
+
     def test_owned_worker_deadline_kills_only_its_descendants_and_keeps_failure_receipt(
         self,
     ):
-        with TemporaryDirectory() as directory:
+        with TemporaryDirectory() as directory, ExitStack() as cleanup:
             child_marker = Path(directory) / "owned-child"
             sibling_marker = Path(directory) / "unrelated-sibling"
-            code = "import time,pathlib;time.sleep(2);pathlib.Path(__import__('sys').argv[1]).write_text('alive')"
+            # A heartbeat proves that the child actually started and stopped;
+            # absence of a delayed marker alone could mean it never started.
+            code = (
+                "import time,pathlib,sys; marker=pathlib.Path(sys.argv[1]); "
+                "staged=marker.with_suffix('.tmp'); "
+                "\nwhile True:\n staged.write_text(str(time.monotonic_ns())); staged.replace(marker); time.sleep(0.05)"
+            )
             sibling = subprocess.Popen(
                 [sys.executable, "-c", code, str(sibling_marker)]
             )
+            cleanup.callback(sibling.wait)
+            cleanup.callback(sibling.terminate)
             worker = (
-                "import json,sys,subprocess,time,pathlib;p=json.load(sys.stdin);"
-                "(pathlib.Path(p['output'])/'source.en.vtt.part').write_text('x'*11);"
+                "import json,sys,subprocess,time;p=json.load(sys.stdin);"
                 "subprocess.Popen([sys.executable,'-c',sys.argv[1],sys.argv[2]]);time.sleep(10)"
             )
             self.worker_patch.stop()
             with (
-                patch.object(READER, "MAX_CAPTION_BYTES", 10),
                 patch.object(
                     READER,
                     "_run_worker",
                     side_effect=lambda payload, output: READER._supervise(
                         [sys.executable, "-c", worker, code, str(child_marker)],
                         payload,
-                        1.0,
+                        5.0,
                     ),
                 ),
             ):
                 result = READER.collect(URL, Path(directory) / "timed-out", ["en"], [])
-            sibling.wait(timeout=5)
             self.assertFalse(result["success"])
             self.assertEqual("wall_clock", result["error"]["stage"])
-            self.assertEqual(11, result["discarded_oversize_captions"][0]["bytes"])
-            self.assertFalse(
-                (Path(directory) / "timed-out/source.en.vtt.part").exists()
-            )
             self.assertTrue((Path(directory) / "timed-out/evidence.json").is_file())
-            self.assertTrue(sibling_marker.is_file())
-            self.assertFalse(child_marker.exists())
+            self.assertTrue(child_marker.is_file(), "the supervised child must have started")
+            child_heartbeat = child_marker.read_text()
+            sibling_heartbeat = sibling_marker.read_text()
+            time.sleep(0.2)
+            self.assertEqual(child_heartbeat, child_marker.read_text())
+            self.assertNotEqual(sibling_heartbeat, sibling_marker.read_text())
+            self.assertIsNone(sibling.poll())
 
     @unittest.skipUnless(shutil.which("ffprobe"), "ffprobe is optional")
     def test_local_media_decoder_rejects_unapproved_demuxer(self):

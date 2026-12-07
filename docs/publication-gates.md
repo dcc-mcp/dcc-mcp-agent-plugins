@@ -36,6 +36,18 @@ policy is unchanged too.
 
 ## Trusted baseline, untrusted candidate
 
+GitHub's default public-repository policy blocks `pull_request_target` starting
+December 2, 2026, before any job runs. This workflow needs an explicit Actions
+event policy because only trusted baseline code may publish its commit status.
+The repository policy in
+[`publication-gates.json`](../.github/actions-policies/publication-gates.json)
+allows only `push` and `pull_request_target` for this exact workflow path.
+It does not allow the event for other workflows or grant them new permissions.
+Apply that payload with the repository Actions Policies API after reviewing the
+trusted-code boundaries below, and verify the saved policy before retrying a
+fresh PR event. A startup-failed run is not a successful publication check and
+may not support rerun.
+
 The workflow runs for pull requests targeting `main` and every push to `main`,
 without path filters. It uses the existing pinned checkout and Python actions,
 and no publication secrets. The validation job has only `contents: read`.
