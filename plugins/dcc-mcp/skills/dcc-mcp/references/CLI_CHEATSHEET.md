@@ -129,6 +129,8 @@ returned slug, then call it with a title, `project_id`, `job_id`, and a
 the tool result. Include its producing `instance_id` for a raw
 `artefact://sha256/…` URI, or use the qualified URI from Gateway
 `resources/list`. The producer must serve artefact resources during import.
+For a standalone producer, enable this with
+`dcc-mcp-server serve --enable-artefact-resources` and the tool's registry directory.
 
 Give reviewers `version_url` for sign-off or `url` to follow the current
 head. For another revision, pass the same review `id` and its
