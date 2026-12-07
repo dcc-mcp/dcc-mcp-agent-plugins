@@ -122,8 +122,9 @@ physical result. Adapter/caller save policy remains adapter-owned.
 
 ### Publish DCC FileRefs for review
 
-On Gateways with review publications, search for
-`artefact_publication__publish` with `--dcc-type gateway`. Describe the
+On Gateways with review publications, select the Gateway endpoint with
+`dccmcp --base-url <gateway-origin>` for search, describe and call. Search
+for `artefact_publication__publish` with `--dcc-type gateway`. Describe the
 returned slug, then call it with a title, `project_id`, `job_id`, and a
 `files` object keyed by relative attachment names. Pass the FileRef from
 the tool result. Include its producing `instance_id` for a raw
