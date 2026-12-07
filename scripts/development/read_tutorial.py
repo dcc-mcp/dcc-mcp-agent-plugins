@@ -19,6 +19,7 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 from datetime import datetime, timezone
 from fractions import Fraction
 from pathlib import Path
@@ -545,6 +546,18 @@ def _windows_job(process):
             ("peak_job", ctypes.c_size_t),
         ]
 
+    class Accounting(ctypes.Structure):
+        _fields_ = [
+            ("user_time", ctypes.c_int64),
+            ("kernel_time", ctypes.c_int64),
+            ("period_user_time", ctypes.c_int64),
+            ("period_kernel_time", ctypes.c_int64),
+            ("page_faults", wintypes.DWORD),
+            ("total_processes", wintypes.DWORD),
+            ("active_processes", wintypes.DWORD),
+            ("terminated_processes", wintypes.DWORD),
+        ]
+
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
     kernel.CreateJobObjectW.restype = wintypes.HANDLE
@@ -556,6 +569,11 @@ def _windows_job(process):
     ]
     kernel.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
     kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
+    kernel.QueryInformationJobObject.argtypes = [
+        wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p,
+        wintypes.DWORD, ctypes.c_void_p,
+    ]
     job = kernel.CreateJobObjectW(None, None)
     if not job:
         raise ctypes.WinError(ctypes.get_last_error())
@@ -567,7 +585,33 @@ def _windows_job(process):
         error = ctypes.WinError(ctypes.get_last_error())
         kernel.CloseHandle(job)
         raise error
-    return lambda: kernel.CloseHandle(job)
+    def close_job():
+        try:
+            if not kernel.TerminateJobObject(job, 1):
+                raise ctypes.WinError(ctypes.get_last_error())
+            # Job termination is asynchronous. Keep the handle until the
+            # worker and inherited children have drained, before the caller
+            # inspects or removes their partially written evidence.
+            deadline = time.monotonic() + 2
+            try:
+                process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                raise RuntimeError("Tutorial worker did not finish termination") from None
+            accounting = Accounting()
+            while True:
+                if not kernel.QueryInformationJobObject(
+                    job, 1, ctypes.byref(accounting), ctypes.sizeof(accounting), None
+                ):
+                    raise ctypes.WinError(ctypes.get_last_error())
+                if not accounting.active_processes:
+                    break
+                if time.monotonic() >= deadline:
+                    raise RuntimeError("Tutorial worker job did not finish termination")
+                time.sleep(0.01)
+        finally:
+            kernel.CloseHandle(job)
+
+    return close_job
 
 
 def _supervise(command: list[str], payload: dict, timeout: float) -> None:
@@ -593,16 +637,18 @@ def _supervise(command: list[str], payload: dict, timeout: float) -> None:
     finally:
         # Never inspect names or terminate unrelated PIDs. The worker blocks on stdin
         # until its ownership group/job has been assigned.
-        if close_job is not None:
-            close_job()
-        elif os.name != "nt":
-            with contextlib.suppress(ProcessLookupError):
-                os.killpg(process.pid, signal.SIGKILL)
-        if process.poll() is None:
-            process.kill()
-        process.wait()
-        if process.stdin:
-            process.stdin.close()
+        try:
+            if close_job is not None:
+                close_job()
+            elif os.name != "nt":
+                with contextlib.suppress(ProcessLookupError):
+                    os.killpg(process.pid, signal.SIGKILL)
+        finally:
+            if process.poll() is None:
+                process.kill()
+            process.wait()
+            if process.stdin:
+                process.stdin.close()
 
 
 def _run_worker(payload: dict, output: Path) -> None:
