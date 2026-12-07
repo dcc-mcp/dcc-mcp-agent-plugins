@@ -79,9 +79,14 @@ class ApprovalWorkflowGuidanceTests(unittest.TestCase):
         normalized = " ".join(WORKFLOW.read_text(encoding="utf-8").split())
         for phrase in (
             "Treat an interrupted or lost response as result unknown, never as failure",
-            "the DCC may already have applied the change",
-            "reconnect to the same instance/document and read back the target state",
-            "Apply the step again only after a readback confirms",
+            "the DCC may already have applied the change, and the original request may still be running",
+            "A client-side timeout or disconnect does not prove cancellation",
+            "cancelling work in Maya requires the running task to acknowledge the cancel",
+            "The original request has terminated and cannot write again",
+            "Confirm through the host/task API that the in-flight task actually stopped",
+            "Do not retry while the original request could still complete",
+            "The target state is read back in the original session",
+            "Apply the step again only after both the terminated-request check and the",
             "stop and pause for the authoritative Desktop/CueMesh owner",
             "never replay on a fresh session or task ID",
         ):

@@ -69,13 +69,25 @@ change to the same scene after reconnecting."
    new task, start a new task/approval record rather than silently reusing IDs.
    **Treat an interrupted or lost response as result unknown, never as failure.**
    If a `dccmcp call` returns an error, times out, or the connection drops after
-   it was sent, the DCC may already have applied the change. Before any retry,
-   reconnect to the same instance/document and read back the target state in
-   the original session to determine whether the dependent change is already
-   present. Apply the step again only after a readback confirms it was **not**
-   applied. If the readback is inconclusive or cannot establish the original
-   session, stop and pause for the authoritative Desktop/CueMesh owner instead
-   of issuing a second mutation; never replay on a fresh session or task ID.
+   it was sent, the DCC may already have applied the change, and the original
+   request may still be running. A client-side timeout or disconnect does not
+   prove cancellation: for example, cancelling work in Maya requires the running
+   task to acknowledge the cancel, so a timed-out request can still finish and
+   write afterwards. Before any retry, establish **both** conditions:
+   1. **The original request has terminated and cannot write again.** Confirm
+      through the host/task API that the in-flight task actually stopped (or was
+      cancelled and acknowledged) — not merely that the client gave up waiting.
+      Do not retry while the original request could still complete.
+   2. **The target state is read back in the original session.** Reconnect to
+      the same instance/document and read back the target to determine whether
+      the dependent change is already present, fully or partially applied.
+
+   Apply the step again only after both the terminated-request check and the
+   readback confirm the change was **not** applied. If the request may still be
+   running, the readback is inconclusive, or the original session cannot be
+   established, stop and pause for the authoritative Desktop/CueMesh owner
+   instead of issuing a second mutation; never replay on a fresh session or
+   task ID.
 5. **Verify the original-session result.** Read back the resulting scene or
    document on that same instance and record it against the original
    task/approval IDs. One approval yields one dependent mutation; a duplicate
