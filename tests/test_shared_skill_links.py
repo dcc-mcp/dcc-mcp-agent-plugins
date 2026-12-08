@@ -17,6 +17,10 @@ class SharedSkillLinksTests(unittest.TestCase):
         self.addCleanup(environment.stop)
         for name in implementation.CONFIG_ENV.values():
             os.environ.pop(name, None)
+        # CI runners may export XDG_CONFIG_HOME; clear it so every test resolves
+        # config dirs inside the disposable HOME. The explicit/unset comparison
+        # (test_shared_path_detection_with_xdg_unset_and_explicit) sets its own.
+        os.environ.pop("XDG_CONFIG_HOME", None)
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.home = Path(self.directory.name)
@@ -255,16 +259,22 @@ class SharedSkillLinksTests(unittest.TestCase):
         self.assertTrue(self.canonical.joinpath("SKILL.md").is_file())
 
     def _seed_shared_config_client(self):
-        """Amp and Replit share ~/.config/agents/skills as their target."""
-        alias = self.home / ".config/agents/skills/dcc-cua"
+        """Seed a private copy at the path Amp and Replit both resolve to.
+
+        Their root depends on XDG_CONFIG_HOME: without it, ~/.config/agents;
+        with an override, <XDG_CONFIG_HOME>/agents. Seeding via agent_root
+        keeps the fixture correct whether or not a runner exports XDG.
+        """
+        alias = implementation.agent_root(self.home, "amp") / "skills/dcc-cua"
         alias.mkdir(parents=True)
         alias.joinpath("SKILL.md").write_text("private shared config", encoding="utf-8")
         return alias
 
     def test_preflight_reports_every_client_sharing_an_install_path(self):
-        # Amp and Replit resolve to the same ~/.config/agents/skills directory.
-        # Selecting only Amp for a link must still report Replit as affected and
-        # about to be written, because the shared directory is replaced.
+        # Amp and Replit resolve to the same ~/.config/agents/skills directory
+        # (or <XDG_CONFIG_HOME>/agents when overridden). Selecting only Amp for
+        # a link must still report Replit as affected and about to be written,
+        # because the shared directory is replaced.
         alias = self._seed_shared_config_client()
         self.assertEqual(implementation.agent_root(self.home, "amp"),
                          implementation.agent_root(self.home, "replit"))
@@ -280,8 +290,8 @@ class SharedSkillLinksTests(unittest.TestCase):
 
     def test_first_install_preflight_reports_all_clients_at_shared_path(self):
         # Before the first write the canonical root may not exist, yet the
-        # install creates it. Amp and Replit both read ~/.config/agents/skills,
-        # so both must be listed as written even though neither has a marker.
+        # install creates it. Amp and Replit both read the shared config agents
+        # directory, so both must be listed as written even without a marker.
         for child in self.canonical.iterdir():
             child.unlink()
         self.canonical.rmdir()
@@ -303,6 +313,56 @@ class SharedSkillLinksTests(unittest.TestCase):
         by_agent = {item["agent"]: item for item in affected}
         self.assertTrue(by_agent["amp"]["will_write"])
         self.assertTrue(by_agent["replit"]["will_write"])
+
+    def test_status_is_not_a_write_scope_preview(self):
+        # The read-only `status` command inventories detected clients only; its
+        # affected list omits path-sharing clients and canonical readers, so it
+        # must not be presented as a cancellable preview of a write. Confirm
+        # that behavior here so no future change mistakes it for a scope gate.
+        self._seed_shared_config_client()
+        out = io.StringIO()
+        with patch("sys.argv", ["shared_skill_links.py", "status", "--home", str(self.home),
+                                "--agent", "amp", "--skill", "dcc-cua"]), redirect_stdout(out):
+            self.assertEqual(implementation.main(), 0)
+        report = json.loads(out.getvalue())
+        status_agents = {item["agent"] for item in report["affected"]}
+        self.assertIn("amp", status_agents)
+        self.assertNotIn("replit", status_agents)
+        # The write-time manifest (log, not a consent gate) does include them.
+        written = {item["agent"] for item in implementation.preflight_affected(
+            self.home, ["amp"], ["dcc-cua"], writes_canonical=False)}
+        self.assertIn("replit", written)
+
+    def test_shared_path_detection_with_xdg_unset_and_explicit(self):
+        # Control: the shared install path follows XDG_CONFIG_HOME when set and
+        # falls back to ~/.config/agents otherwise. Production XDG support and
+        # the Amp/Replit assertion must hold in both cases.
+        cases = {}
+        for label, with_xdg in (("unset", False), ("explicit", True)):
+            with self.subTest(xdg=label):
+                if with_xdg:
+                    os.environ["XDG_CONFIG_HOME"] = str(self.home / "xdg-config")
+                else:
+                    os.environ.pop("XDG_CONFIG_HOME", None)
+                alias = self._seed_shared_config_client()
+                expected = (self.home / "xdg-config" / "agents" if with_xdg
+                            else self.home / ".config" / "agents")
+                self.assertEqual(implementation.agent_root(self.home, "amp"), expected)
+                self.assertEqual(implementation.agent_root(self.home, "replit"), expected)
+                affected = implementation.preflight_affected(
+                    self.home, ["amp"], ["dcc-cua"], writes_canonical=False)
+                by_agent = {item["agent"]: item for item in affected}
+                self.assertEqual(by_agent["amp"]["state"], "private")
+                self.assertEqual(by_agent["replit"]["state"], "private")
+                self.assertEqual(Path(by_agent["amp"]["path"]), expected / "skills/dcc-cua")
+                self.assertTrue(by_agent["amp"]["will_write"])
+                self.assertTrue(by_agent["replit"]["will_write"])
+                self.assertEqual(alias.joinpath("SKILL.md").read_text(), "private shared config")
+                # Cleaning up lets the two control cases reuse the same fixture home.
+                alias.joinpath("SKILL.md").unlink()
+                alias.rmdir()
+                cases[label] = expected
+        self.assertNotEqual(cases["unset"], cases["explicit"])
 
     def test_explicit_migration_only_replaces_selected_client(self):
         selected = self._seed_client(".workbuddy")

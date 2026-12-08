@@ -300,6 +300,10 @@ def main() -> int:
     # unreadable private copy in an unselected client cannot block the install.
     affected = preflight_affected(home, agents, skills,
                                   writes_canonical=args.command == "install")
+    # This is a write-time informational log of the resolved scope, not a
+    # cancellable preview or a consent gate. The read-only `status` command does
+    # not enumerate path-sharing clients or canonical readers, so it cannot
+    # serve as a write-scope preview either; consent happens before this call.
     print(json.dumps({"affected": affected, "requested_agents": agents,
                       "requested_skills": skills}, ensure_ascii=False), file=sys.stderr)
     changes = (install_shared(home, args.source, agents, skills, migrate=args.migrate,

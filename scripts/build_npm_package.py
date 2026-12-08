@@ -71,12 +71,20 @@ Skills published to every other channel; the package contains no DCC runtime.
 To install one canonical copy for your agents (requires Python 3.10+):
 
 ```bash
-npx --yes --package {catalog["repository"]}/releases/download/v{catalog["version"]}/dcc-mcp-skills-{catalog["version"]}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent codex --agent claude-code --migrate
+npx --yes --package {catalog["repository"]}/releases/download/v{catalog["version"]}/dcc-mcp-skills-{catalog["version"]}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent codex --agent claude-code
 ```
 
-The helper installs this package's exact version to `~/.agents/skills`, keeps
-backups of replaced copies and links the selected agents. It works with one
-agent as well. Set `DCC_SKILLS_PYTHON` if Python is not on PATH.
+The helper installs this package's exact version to `~/.agents/skills` and links
+the selected agents. Existing private copies are preserved by default; the
+command fails rather than replacing them. It works with one agent as well. Set
+`DCC_SKILLS_PYTHON` if Python is not on PATH.
+
+To replace existing private copies with links after authorizing migration, add
+`--migrate`; each old copy is first backed up under `~/.agents/backups`:
+
+```bash
+npx --yes --package {catalog["repository"]}/releases/download/v{catalog["version"]}/dcc-mcp-skills-{catalog["version"]}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent codex --agent claude-code --migrate
+```
 
 Skills land in `node_modules/{manifest["npm"]["package"]}/skills/<slug>/SKILL.md`.
 Hosts that read Skills from `node_modules` can sync them with the Agent Skills

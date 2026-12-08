@@ -25,23 +25,23 @@ The GitHub Pages installer selects the native or Agent Skills path for each supp
 
 | Platform | Path | Target | Command |
 | --- | --- | --- | --- |
-| Codex | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent codex` |
-| Claude Code | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent claude-code` |
-| Cursor | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent cursor` |
-| Gemini CLI | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent gemini-cli` |
-| GitHub Copilot | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent github-copilot` |
-| Windsurf | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent windsurf` |
-| OpenCode | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent opencode` |
-| Cline | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent cline` |
-| Roo Code | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent roo` |
-| Kiro | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent kiro-cli` |
-| Amp | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent amp` |
-| CodeBuddy | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent codebuddy` |
-| OpenHands | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent openhands` |
-| Continue | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent continue` |
-| Replit Agent | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent replit` |
-| OpenClaw | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent openclaw` |
-| WorkBuddy | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent workbuddy` |
+| Codex | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent codex` |
+| Claude Code | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent claude-code` |
+| Cursor | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent cursor` |
+| Gemini CLI | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent gemini-cli` |
+| GitHub Copilot | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent github-copilot` |
+| Windsurf | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent windsurf` |
+| OpenCode | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent opencode` |
+| Cline | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent cline` |
+| Roo Code | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent roo` |
+| Kiro | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent kiro-cli` |
+| Amp | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent amp` |
+| CodeBuddy | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent codebuddy` |
+| OpenHands | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent openhands` |
+| Continue | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent continue` |
+| Replit Agent | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent replit` |
+| OpenClaw | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent openclaw` |
+| WorkBuddy | skills-cli | Shared user-level Skills | `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent workbuddy` |
 
 `published` denotes a configured publication workflow, not a confirmed successful publication.
 Release workflows run from `.github/workflows/release.yml` on a `v*` tag.
@@ -59,7 +59,7 @@ Versioned Skill links become available only after the corresponding Git tag is p
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
 - **Skill URL (current main)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/main/plugins/dcc-mcp/skills/dcc-mcp
 - **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.144/plugins/dcc-mcp/skills/dcc-mcp
-- **Install**: `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --agent codex --migrate`
+- **Install**: `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp --agent codex`
 - **Description**: Default DCC-MCP router for 18 released creative products and 3 current application routes. Use for a named supported app or explicit DCC-MCP request. Controls live apps, writes files, contacts gateways, and can install a CLI with setup authorization. Use typed DCC-MCP tools first. For application UI, including browsers and non-DCC apps, DCC-CUA and ui-control name the same project-owned route and explicit DCC-CUA requests never fall back to generic Computer Use providers.
 - **Tags**: dcc, dcc-mcp, typed-tools, dcc-cua, ui-control, 3dsmax, aftereffects, blender, godot, houdini, katana, maya, mobu, nuke, openusd, photoshop, premiere, renderdoc, shotgrid, substance3d_designer, substance3d_painter, unreal, zbrush, obs, liquigen, office-suite
 
@@ -70,7 +70,7 @@ Versioned Skill links become available only after the corresponding Git tag is p
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
 - **Skill URL (current main)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/main/plugins/dcc-mcp/skills/dcc-cua
 - **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.144/plugins/dcc-mcp/skills/dcc-cua
-- **Install**: `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-cua --agent codex --migrate`
+- **Install**: `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-cua --agent codex`
 - **Description**: Default general DCC-CUA route for DCC, browser, form, independent background, and non-DCC UI work. Use for explicit DCC-CUA requests or complex and dependent workflows, including reuse of an existing live process, window, and document. Plan bounded batches, parallelize isolated targets, serialize shared focus, and preserve evidence for resume.
 - **Tags**: dcc-cua, dcc-ui-control, ui-control, browser-dom, exact-window, computer-use, infrastructure
 
@@ -81,7 +81,7 @@ Versioned Skill links become available only after the corresponding Git tag is p
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
 - **Skill URL (current main)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/main/plugins/dcc-mcp/skills/dcc-model-quality
 - **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.144/plugins/dcc-mcp/skills/dcc-model-quality
-- **Install**: `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-model-quality --agent codex --migrate`
+- **Install**: `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-model-quality --agent codex`
 - **Description**: Audit and refine editable polygon or procedural props across DCC applications. Use for topology, normals, hard and soft edges, UV mirrors and tangents, shader or normal-map handoff, intersections, lighting, saving and cross-application acceptance.
 - **Tags**: -
 
@@ -92,7 +92,7 @@ Versioned Skill links become available only after the corresponding Git tag is p
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
 - **Skill URL (current main)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/main/plugins/dcc-mcp/skills/dcc-mcp-skills-creator
 - **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.144/plugins/dcc-mcp/skills/dcc-mcp-skills-creator
-- **Install**: `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp-skills-creator --agent codex --migrate`
+- **Install**: `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp-skills-creator --agent codex`
 - **Description**: Create, edit or validate DCC-MCP tool skill packages (SKILL.md and tools.yaml). Use dcc-mcp-creator for complete adapter repositories.
 - **Tags**: -
 
@@ -103,7 +103,7 @@ Versioned Skill links become available only after the corresponding Git tag is p
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
 - **Skill URL (current main)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/main/plugins/dcc-mcp/skills/dcc-mcp-creator
 - **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.144/plugins/dcc-mcp/skills/dcc-mcp-creator
-- **Install**: `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp-creator --agent codex --migrate`
+- **Install**: `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-mcp-creator --agent codex`
 - **Description**: Build or modernize DCC-MCP adapters and standalone studio MCP services. For individual tool skill packages, use dcc-mcp-skills-creator.
 - **Tags**: adapter-development, internal-mcp-service, standalone, host-runtime, dispatcher, gateway, nuke, blender, 3dsmax, unreal, zbrush
 
@@ -114,7 +114,7 @@ Versioned Skill links become available only after the corresponding Git tag is p
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
 - **Skill URL (current main)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/main/plugins/dcc-mcp/skills/dcc-tree-workflow
 - **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.144/plugins/dcc-mcp/skills/dcc-tree-workflow
-- **Install**: `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-tree-workflow --agent codex --migrate`
+- **Install**: `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill dcc-tree-workflow --agent codex`
 - **Description**: Coordinate reference-guided procedural tree creation and verification across SpeedTree and Blender using DCC-MCP. Use when a task requires an editable SpeedTree candidate, measured geometry and cross-host visual review; use individual host tools for a single-host task.
 - **Tags**: speedtree, blender, tree, reference, cross-dcc, verification
 
