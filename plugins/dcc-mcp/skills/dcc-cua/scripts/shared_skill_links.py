@@ -253,9 +253,11 @@ def main() -> int:
     if args.command == "status":
         print(json.dumps(inspect(home, agents, skills), ensure_ascii=False, indent=2))
         return 0
-    # Inventory every linked client of the selected Skills before writing the shared
-    # canonical root, so an update of one Skill shows all clients it will affect.
-    affected = inspect(home, sorted(set(agents + detected_agents(home))), skills)["affected"]
+    # Inventory every client at its real install path before writing the shared
+    # canonical root. Detection markers miss clients that read the canonical root
+    # directly (for example Cline uses ~/.agents/skills), so inspect all known
+    # agents and keep only those that share the root or hold a private copy.
+    affected = inspect(home, sorted(AGENTS), skills)["affected"]
     print(json.dumps({"affected": affected, "requested_agents": agents,
                       "requested_skills": skills}, ensure_ascii=False), file=sys.stderr)
     changes = (install_shared(home, args.source, agents, skills, migrate=args.migrate,

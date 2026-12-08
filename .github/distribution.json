@@ -40,16 +40,6 @@
   },
   "agent_installers": [
     {
-      "id": "auto",
-      "name": "Auto-detect",
-      "mark": "◎",
-      "kind": "skills-cli",
-      "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
-      "featured": false
-    },
-    {
       "id": "codex",
       "name": "Codex",
       "mark": "C",

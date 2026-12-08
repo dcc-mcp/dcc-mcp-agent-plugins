@@ -194,6 +194,23 @@ class SharedSkillLinksTests(unittest.TestCase):
         self.assertEqual(selected.joinpath("SKILL.md").read_text(), "private .workbuddy")
         self.assertEqual(implementation.skill_version(self.canonical), "1.2.3")
 
+    def test_preflight_lists_cline_via_its_canonical_install_path(self):
+        # Cline reads ~/.agents/skills directly, so a canonical write affects it
+        # even without a ~/.cline marker directory.
+        source = self.home / "package/skills/dcc-cua"
+        source.mkdir(parents=True)
+        source.joinpath("SKILL.md").write_text(
+            self.canonical.joinpath("SKILL.md").read_text().replace("1.2.3", "1.2.4"), encoding="utf-8")
+        errors = io.StringIO()
+        argv = ["shared_skill_links.py", "install", "--home", str(self.home), "--source", str(source.parent),
+                "--agent", "workbuddy", "--skill", "dcc-cua"]
+        with patch("sys.argv", argv), redirect_stdout(io.StringIO()), redirect_stderr(errors):
+            self.assertEqual(implementation.main(), 0)
+        preflight = json.loads(errors.getvalue())
+        states = {(item["agent"], item["state"]) for item in preflight["affected"]}
+        self.assertIn(("cline", "shared"), states)
+        self.assertEqual(preflight["requested_agents"], ["workbuddy"])
+
     def test_explicit_migration_only_replaces_selected_client(self):
         selected = self._seed_client(".workbuddy")
         other = self._seed_client(".codex")
@@ -205,7 +222,7 @@ class SharedSkillLinksTests(unittest.TestCase):
             self.assertEqual(implementation.main(), 0)
         preflight = json.loads(errors.getvalue())
         self.assertEqual({(item["agent"], item["state"]) for item in preflight["affected"]},
-                         {("workbuddy", "private"), ("codex", "private")})
+                         {("workbuddy", "private"), ("codex", "private"), ("cline", "shared")})
         self.assertEqual(preflight["requested_agents"], ["workbuddy"])
         self.assertTrue(json.loads(output.getvalue())["changes"])
         self.assertEqual(selected.resolve(), self.canonical.resolve())

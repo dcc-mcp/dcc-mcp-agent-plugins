@@ -71,7 +71,7 @@ Skills published to every other channel; the package contains no DCC runtime.
 To install one canonical copy for your agents (requires Python 3.10+):
 
 ```bash
-npx --yes --package {catalog["repository"]}/releases/download/v{catalog["version"]}/dcc-mcp-skills-{catalog["version"]}.tgz dcc-mcp-skills install --agent codex --agent claude-code --migrate
+npx --yes --package {catalog["repository"]}/releases/download/v{catalog["version"]}/dcc-mcp-skills-{catalog["version"]}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent codex --agent claude-code --migrate
 ```
 
 The helper installs this package's exact version to `~/.agents/skills`, keeps
