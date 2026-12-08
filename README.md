@@ -200,7 +200,10 @@ npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/la
 
 Run the migration only after authorizing replacement of the named private
 copies. It keeps each old copy under `~/.agents/backups/dcc-mcp`, then links the
-agent to the installed `~/.agents/skills/<skill>` directory. On Windows it uses
+agent to the installed `~/.agents/skills/<skill>` directory. If two clients
+share one install directory (for example Amp and Replit), name both with
+`--agent`: a migration that would replace a copy still used by an unselected
+client is refused before writing, and the error lists the clients to add. On Windows it uses
 a directory junction when symlinks are unavailable. It never downloads a Skill
 or rewrites plugin caches. The npm command uses only its versioned local package
 as the installation source. Without npm, run the helper from an extracted

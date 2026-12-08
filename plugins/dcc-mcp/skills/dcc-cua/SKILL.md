@@ -68,6 +68,9 @@ overwrite caches. Reload the Agent session after an authorized update.
 Use the packaged `scripts/shared_skill_links.py status` to inspect known
 user-level copies. After the user authorizes migration, its `link --migrate`
 mode retains backups and points the selected agents at the shared installation.
+When several selected clients share one install directory, migrate them
+together: a partial migration is refused before any copy is replaced, and the
+error names the unselected clients that must be added.
 
 Use the standalone CUA forwarding contract; do not download an arbitrary executable:
 

@@ -364,6 +364,42 @@ class SharedSkillLinksTests(unittest.TestCase):
                 cases[label] = expected
         self.assertNotEqual(cases["unset"], cases["explicit"])
 
+    def test_partial_migration_of_shared_private_copy_is_rejected(self):
+        # Migrating only Amp would replace the private copy Replit also reads.
+        # The installer must reject before touching the directory and ask the
+        # caller to include every client at that path.
+        alias = self._seed_shared_config_client()
+        before = alias.joinpath("SKILL.md").read_bytes()
+        for command in ("link", "install"):
+            with self.subTest(command=command):
+                argv = ["shared_skill_links.py", command, "--home", str(self.home),
+                        "--agent", "amp", "--skill", "dcc-cua", "--migrate"]
+                if command == "install":
+                    source = self.home / "package/skills/dcc-cua"
+                    source.mkdir(parents=True, exist_ok=True)
+                    source.joinpath("SKILL.md").write_text(
+                        self.canonical.joinpath("SKILL.md").read_text().replace("1.2.3", "1.2.4"),
+                        encoding="utf-8")
+                    argv += ["--source", str(source.parent)]
+                with patch("sys.argv", argv), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                    with self.assertRaisesRegex(ValueError, "unselected clients"):
+                        implementation.main()
+                self.assertEqual(alias.joinpath("SKILL.md").read_bytes(), before)
+                self.assertFalse(list((self.home / ".agents/backups/dcc-mcp/amp").rglob("SKILL.md")))
+
+    def test_complete_migration_of_shared_private_copy_succeeds(self):
+        # Selecting both clients at the shared path replaces the private copy
+        # once and retains its backup, with both clients linked to canonical.
+        alias = self._seed_shared_config_client()
+        argv = ["shared_skill_links.py", "link", "--home", str(self.home),
+                "--agent", "amp", "--agent", "replit", "--skill", "dcc-cua", "--migrate"]
+        output = io.StringIO()
+        with patch("sys.argv", argv), redirect_stdout(output), redirect_stderr(io.StringIO()):
+            self.assertEqual(implementation.main(), 0)
+        self.assertEqual(alias.resolve(), self.canonical.resolve())
+        backups = list((self.home / ".agents/backups/dcc-mcp").rglob("SKILL.md"))
+        self.assertEqual([p.read_text() for p in backups], ["private shared config"])
+
     def test_explicit_migration_only_replaces_selected_client(self):
         selected = self._seed_client(".workbuddy")
         other = self._seed_client(".codex")

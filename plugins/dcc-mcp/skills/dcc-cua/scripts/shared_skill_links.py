@@ -141,6 +141,35 @@ def preflight_affected(home: Path, agents: list[str], skills: list[str],
     return affected
 
 
+def validate_migration_scope(home: Path, agents: list[str], skills: list[str]) -> None:
+    """Reject a migration that would replace a private copy shared with an
+    unselected client.
+
+    Several clients can resolve to one install directory (Amp and Replit both
+    use ~/.config/agents). If that directory holds a private copy, migrating
+    just one of them replaces the copy seen by every client at that path. A
+    canonical link or a missing path is not a private copy awaiting replacement,
+    so only real shared private directories are guarded.
+    """
+    selected = set(agents)
+    canonical = (home / ".agents" / "skills").resolve()
+    for skill in skills:
+        by_path: dict[Path, list[str]] = {}
+        for agent in sorted(AGENTS):
+            path = (agent_root(home, agent) / "skills" / skill).resolve()
+            by_path.setdefault(path, []).append(agent)
+        for path, clients in by_path.items():
+            if len(clients) < 2 or path == canonical or not exists(path):
+                continue
+            unselected = [client for client in clients if client not in selected]
+            if unselected and selected.intersection(clients):
+                raise ValueError(
+                    f"migration of {skill} at {path} is shared by {', '.join(clients)}; "
+                    f"unselected clients {', '.join(unselected)} also use this directory. "
+                    f"Include all clients with --agent before migrating."
+                )
+
+
 def directory_link(destination: Path, source: Path) -> None:
     try:
         destination.symlink_to(source, target_is_directory=True)
@@ -306,6 +335,11 @@ def main() -> int:
     # serve as a write-scope preview either; consent happens before this call.
     print(json.dumps({"affected": affected, "requested_agents": agents,
                       "requested_skills": skills}, ensure_ascii=False), file=sys.stderr)
+    # A migration replaces any private copy at the selected paths. Reject a
+    # partial selection when that path is shared with an unselected client,
+    # before any directory is touched, and ask the caller to complete the scope.
+    if args.migrate:
+        validate_migration_scope(home, agents, skills)
     changes = (install_shared(home, args.source, agents, skills, migrate=args.migrate,
                               allow_external_agent_root=args.allow_external_agent_root)
                if args.command == "install" else
