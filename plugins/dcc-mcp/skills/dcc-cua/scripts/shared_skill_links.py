@@ -94,7 +94,11 @@ def inspect(home: Path, agents: list[str], skills: list[str]) -> dict:
             entries.append({"agent": agent, "skill": skill, "canonical": source,
                             "installed": current, "shared": linked,
                             "drift": current.get("sha256") != source.get("sha256")})
-    return {"canonical_root": str(root), "entries": entries}
+    affected = [{"agent": entry["agent"], "skill": entry["skill"],
+                 "state": "shared" if entry["shared"] else
+                          "private" if entry["installed"]["state"] == "present" else "missing"}
+                for entry in entries if entry["shared"] or entry["installed"]["state"] == "present"]
+    return {"canonical_root": str(root), "entries": entries, "affected": affected}
 
 
 def directory_link(destination: Path, source: Path) -> None:
@@ -162,6 +166,8 @@ def link_one(home: Path, agent: str, skill: str, *, migrate: bool = False,
 def install_shared(home: Path, source: Path, agents: list[str], skills: list[str], *,
                    migrate: bool = False, allow_external_agent_root: bool = False) -> list[dict]:
     """Install one validated local package into the canonical root, even for one agent."""
+    if not agents or not skills:
+        raise ValueError("explicit agent and Skill selection is required for a write")
     if not set(skills).issubset(SKILLS) or not set(agents).issubset(AGENTS):
         raise ValueError("unknown agent or Skill")
     source = source.resolve()
@@ -236,24 +242,30 @@ def main() -> int:
     parser.add_argument("--allow-external-agent-root", action="store_true", help="Allow the explicitly configured agent root outside --home")
     args = parser.parse_args()
     home = args.home.expanduser().absolute()
-    agents = sorted(set(args.agent or detected_agents(home)))
+    # Auto-detection is read-only inventory input; writes need an explicit client selection.
+    agents = sorted(set(args.agent or (detected_agents(home) if args.command == "status" else [])))
     source_roots = [args.source] if args.command == "install" else [home / ".agents/skills"]
     if args.command == "status":
         source_roots += [agent_root(home, agent) / "skills" for agent in agents]
     skills = sorted(set(args.skill or [name for name in SKILLS if any((root / name / "SKILL.md").is_file() for root in source_roots)]))
-    if not skills:
-        if args.command != "status":
-            parser.error("no source Skills found; install a versioned package first")
+    if args.command != "status" and (not args.agent or not args.skill):
+        parser.error("explicit --agent and --skill selection is required for a write")
     if args.command == "status":
         print(json.dumps(inspect(home, agents, skills), ensure_ascii=False, indent=2))
         return 0
+    # Inventory every linked client of the selected Skills before writing the shared
+    # canonical root, so an update of one Skill shows all clients it will affect.
+    affected = inspect(home, sorted(set(agents + detected_agents(home))), skills)["affected"]
+    print(json.dumps({"affected": affected, "requested_agents": agents,
+                      "requested_skills": skills}, ensure_ascii=False), file=sys.stderr)
     changes = (install_shared(home, args.source, agents, skills, migrate=args.migrate,
                               allow_external_agent_root=args.allow_external_agent_root)
                if args.command == "install" else
                [link_one(home, agent, skill, migrate=args.migrate,
                          allow_external_agent_root=args.allow_external_agent_root)
                 for agent in agents for skill in skills])
-    print(json.dumps({"changes": changes, "restart_agents": True, "inspection": inspect(home, agents, skills)}, ensure_ascii=False, indent=2))
+    print(json.dumps({"changes": changes, "restart_agents": True,
+                      "inspection": inspect(home, agents, skills)}, ensure_ascii=False, indent=2))
     return 0
 
 

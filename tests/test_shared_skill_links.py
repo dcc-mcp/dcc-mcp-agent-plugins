@@ -5,7 +5,7 @@ from unittest.mock import patch
 import os
 import io
 import json
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 
 from scripts.shared_skill_links import identity, implementation, inspect, link_one
 
@@ -126,6 +126,93 @@ class SharedSkillLinksTests(unittest.TestCase):
             self.assertEqual(implementation.main(), 0)
         report = json.loads(output.getvalue())
         self.assertIn("dcc-mcp", [row["skill"] for row in report["entries"]])
+
+    def _seed_client(self, subdir):
+        alias = self.home / subdir / "skills/dcc-cua"
+        alias.mkdir(parents=True)
+        alias.joinpath("SKILL.md").write_text("private " + subdir, encoding="utf-8")
+        return alias
+
+    def test_default_status_is_read_only_and_inspects_every_client(self):
+        workbuddy = self._seed_client(".workbuddy")
+        codex = self._seed_client(".codex")
+        before = {p: p.read_bytes() for p in (workbuddy / "SKILL.md", codex / "SKILL.md", self.canonical / "SKILL.md")}
+        output = io.StringIO()
+        with patch("sys.argv", ["shared_skill_links.py", "--home", str(self.home)]), redirect_stdout(output):
+            self.assertEqual(implementation.main(), 0)
+        report = json.loads(output.getvalue())
+        self.assertEqual({entry["agent"] for entry in report["entries"]}, {"workbuddy", "codex"})
+        self.assertEqual({(item["agent"], item["state"]) for item in report["affected"]},
+                         {("workbuddy", "private"), ("codex", "private")})
+        self.assertTrue(all(path.read_bytes() == data for path, data in before.items()))
+
+    def test_install_without_explicit_agent_or_skill_is_rejected(self):
+        source = self.home / "package/skills/dcc-cua"
+        source.mkdir(parents=True)
+        source.joinpath("SKILL.md").write_text(self.canonical.joinpath("SKILL.md").read_text(), encoding="utf-8")
+        for argv in (["install", "--home", str(self.home), "--source", str(source.parent)],
+                     ["install", "--home", str(self.home), "--source", str(source.parent), "--agent", "workbuddy"],
+                     ["install", "--home", str(self.home), "--source", str(source.parent), "--skill", "dcc-cua"]):
+            with self.subTest(argv=argv):
+                with patch("sys.argv", ["shared_skill_links.py", *argv]), redirect_stdout(io.StringIO()):
+                    with self.assertRaises(SystemExit):
+                        implementation.main()
+                self.assertFalse((self.home / ".workbuddy/skills/dcc-cua").exists())
+
+    def test_selected_install_leaves_other_client_and_private_copy_untouched(self):
+        # Only codex has a private copy; workbuddy is selected and has no existing Skill.
+        other = self._seed_client(".codex")
+        source = self.home / "package/skills/dcc-cua"
+        source.mkdir(parents=True)
+        source.joinpath("SKILL.md").write_text(
+            self.canonical.joinpath("SKILL.md").read_text().replace("1.2.3", "1.2.4"), encoding="utf-8")
+        argv = ["shared_skill_links.py", "install", "--home", str(self.home), "--source", str(source.parent),
+                "--agent", "workbuddy", "--skill", "dcc-cua"]
+        output = io.StringIO()
+        with patch("sys.argv", argv), redirect_stdout(output):
+            self.assertEqual(implementation.main(), 0)
+        result = json.loads(output.getvalue())
+        self.assertTrue(result["changes"])
+        # The private copy at the unselected codex client is reported but not touched.
+        self.assertEqual(other.joinpath("SKILL.md").read_text(), "private .codex")
+        self.assertEqual(other.joinpath("SKILL.md").read_text(), "private .codex")
+        self.assertFalse((self.home / ".codex/skills/dcc-cua").is_symlink())
+        self.assertEqual((self.home / ".workbuddy/skills/dcc-cua").resolve(), self.canonical.resolve())
+        self.assertEqual(implementation.skill_version(self.canonical), "1.2.4")
+
+    def test_selected_install_preserves_private_copy_without_migration(self):
+        selected = self._seed_client(".workbuddy")
+        source = self.home / "package/skills/dcc-cua"
+        source.mkdir(parents=True)
+        source.joinpath("SKILL.md").write_text(
+            self.canonical.joinpath("SKILL.md").read_text().replace("1.2.3", "1.2.4"), encoding="utf-8")
+        argv = ["shared_skill_links.py", "install", "--home", str(self.home), "--source", str(source.parent),
+                "--agent", "workbuddy", "--skill", "dcc-cua"]
+        with patch("sys.argv", argv), redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(ValueError, "preserved"):
+                implementation.main()
+        self.assertEqual(selected.joinpath("SKILL.md").read_text(), "private .workbuddy")
+        self.assertEqual(implementation.skill_version(self.canonical), "1.2.3")
+
+    def test_explicit_migration_only_replaces_selected_client(self):
+        selected = self._seed_client(".workbuddy")
+        other = self._seed_client(".codex")
+        output = io.StringIO()
+        errors = io.StringIO()
+        argv = ["shared_skill_links.py", "link", "--home", str(self.home), "--agent", "workbuddy",
+                "--skill", "dcc-cua", "--migrate"]
+        with patch("sys.argv", argv), redirect_stdout(output), redirect_stderr(errors):
+            self.assertEqual(implementation.main(), 0)
+        preflight = json.loads(errors.getvalue())
+        self.assertEqual({(item["agent"], item["state"]) for item in preflight["affected"]},
+                         {("workbuddy", "private"), ("codex", "private")})
+        self.assertEqual(preflight["requested_agents"], ["workbuddy"])
+        self.assertTrue(json.loads(output.getvalue())["changes"])
+        self.assertEqual(selected.resolve(), self.canonical.resolve())
+        self.assertEqual(other.joinpath("SKILL.md").read_text(), "private .codex")
+        backups = list((self.home / ".agents/backups/dcc-mcp/workbuddy").rglob("SKILL.md"))
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(backups[0].read_text(), "private .workbuddy")
 
 
 if __name__ == "__main__":
