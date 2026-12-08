@@ -109,24 +109,35 @@ def preflight_affected(home: Path, agents: list[str], skills: list[str],
     client must not be decoded or hashed, so an unreadable file there cannot
     block a scoped write. The report includes the canonical paths an install
     creates (Cline reads ~/.agents/skills directly) and the selected agents'
-    target paths, even when they do not exist yet. ``will_write`` marks exactly
-    the paths this operation creates or replaces.
+    target paths, even when they do not exist yet.
+
+    ``will_write`` is derived from the real target path, not the client name:
+    several clients may resolve to one directory (Amp and Replit both use
+    ~/.config/agents), so writing one of them replaces the shared directory for
+    every client at that path. Any client whose resolved target is one of the
+    paths this operation creates or replaces is reported as ``will_write``.
     """
     canonical_root = home / ".agents" / "skills"
-    selected = set(agents)
     affected = []
     for skill in skills:
         canonical = canonical_root / skill
+        # The exact paths this write creates or replaces: the canonical root for
+        # installs, plus every selected agent's resolved target directory.
+        written_paths = set()
+        if writes_canonical:
+            written_paths.add(canonical.resolve())
+        written_paths.update((agent_root(home, agent) / "skills" / skill).resolve()
+                             for agent in agents)
         for agent in sorted(AGENTS):
             path = agent_root(home, agent) / "skills" / skill
             is_canonical = path.resolve() == canonical.resolve()
             present = exists(path)
-            if not (is_canonical or present or agent in selected):
+            is_written = path.resolve() in written_paths
+            if not (is_canonical or present or is_written):
                 continue
             state = "shared" if is_canonical else "private" if present else "missing"
             affected.append({"agent": agent, "skill": skill, "state": state,
-                             "path": str(path),
-                             "will_write": (writes_canonical and is_canonical) or agent in selected})
+                             "path": str(path), "will_write": is_written})
     return affected
 
 

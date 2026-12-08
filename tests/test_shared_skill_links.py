@@ -254,6 +254,56 @@ class SharedSkillLinksTests(unittest.TestCase):
         self.assertTrue(all(item["will_write"] for item in preflight["affected"]))
         self.assertTrue(self.canonical.joinpath("SKILL.md").is_file())
 
+    def _seed_shared_config_client(self):
+        """Amp and Replit share ~/.config/agents/skills as their target."""
+        alias = self.home / ".config/agents/skills/dcc-cua"
+        alias.mkdir(parents=True)
+        alias.joinpath("SKILL.md").write_text("private shared config", encoding="utf-8")
+        return alias
+
+    def test_preflight_reports_every_client_sharing_an_install_path(self):
+        # Amp and Replit resolve to the same ~/.config/agents/skills directory.
+        # Selecting only Amp for a link must still report Replit as affected and
+        # about to be written, because the shared directory is replaced.
+        alias = self._seed_shared_config_client()
+        self.assertEqual(implementation.agent_root(self.home, "amp"),
+                         implementation.agent_root(self.home, "replit"))
+        affected = implementation.preflight_affected(
+            self.home, ["amp"], ["dcc-cua"], writes_canonical=False)
+        by_agent = {item["agent"]: item for item in affected}
+        self.assertEqual(by_agent["amp"]["state"], "private")
+        self.assertEqual(by_agent["replit"]["state"], "private")
+        self.assertEqual(by_agent["amp"]["path"], by_agent["replit"]["path"])
+        self.assertTrue(by_agent["amp"]["will_write"])
+        self.assertTrue(by_agent["replit"]["will_write"])
+        self.assertEqual(alias.joinpath("SKILL.md").read_text(), "private shared config")
+
+    def test_first_install_preflight_reports_all_clients_at_shared_path(self):
+        # Before the first write the canonical root may not exist, yet the
+        # install creates it. Amp and Replit both read ~/.config/agents/skills,
+        # so both must be listed as written even though neither has a marker.
+        for child in self.canonical.iterdir():
+            child.unlink()
+        self.canonical.rmdir()
+        affected = implementation.preflight_affected(
+            self.home, ["amp"], ["dcc-cua"], writes_canonical=True)
+        by_agent = {item["agent"]: item for item in affected}
+        self.assertEqual(by_agent["amp"]["state"], "missing")
+        self.assertEqual(by_agent["replit"]["state"], "missing")
+        self.assertTrue(by_agent["amp"]["will_write"])
+        self.assertTrue(by_agent["replit"]["will_write"])
+        self.assertEqual(by_agent["amp"]["path"], by_agent["replit"]["path"])
+
+    def test_preflight_install_marks_shared_path_clients_as_written(self):
+        # An install replaces the canonical root; clients that read a shared
+        # private directory via an install from a release must all be reported.
+        self._seed_shared_config_client()
+        affected = implementation.preflight_affected(
+            self.home, ["amp"], ["dcc-cua"], writes_canonical=True)
+        by_agent = {item["agent"]: item for item in affected}
+        self.assertTrue(by_agent["amp"]["will_write"])
+        self.assertTrue(by_agent["replit"]["will_write"])
+
     def test_explicit_migration_only_replaces_selected_client(self):
         selected = self._seed_client(".workbuddy")
         other = self._seed_client(".codex")
