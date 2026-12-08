@@ -14,7 +14,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform Windows/macOS/Linux. Requires the independently installed official dccmcp CLI on PATH. Use --require-gateway and --agent-session-id when gateway stats are required.
-    version: "0.19.141"
+    version: "0.19.142"
     search-hint: "DCC-MCP typed tool discovery create edit inspect simulate animate render composite export automate 操作 控制 创建 编辑 检查 动画 渲染 合成 导出; released products: 3dsmax Autodesk 3ds Max 3ds Max aftereffects Adobe After Effects After Effects blender godot Godot Engine houdini SideFX Houdini katana Foundry Katana maya Autodesk Maya mobu Autodesk MotionBuilder MotionBuilder nuke Foundry Nuke openusd Universal Scene Description photoshop Adobe Photoshop premiere Adobe Premiere Pro Premiere Pro Adobe Premiere renderdoc shotgrid Autodesk Flow Production Tracking Flow Production Tracking substance3d_designer Adobe Substance 3D Designer Substance 3D Designer Substance Designer substance3d_painter Adobe Substance 3D Painter Substance 3D Painter Substance Painter unreal Unreal Engine UE4 UE5 虚幻引擎 UE zbrush obs OBS Studio OBS 录屏 OBS录屏 OBS 录制 OBS录制 liquigen Liquid Gen office-suite Microsoft Office Microsoft Excel Microsoft Word Microsoft Outlook 表格 电子表格 做表 spreadsheet Excel Word Outlook; application UI route: DCC-CUA dcc cua ui-control browser UI bounded list_apps list_windows launch_app discovery then exact PID HWND fresh observation latest snapshot post-action readback no generic Computer Use; local application path cache cached executable path ask before launch guide a new path"
     tags: "dcc, dcc-mcp, typed-tools, dcc-cua, ui-control, 3dsmax, aftereffects, blender, godot, houdini, katana, maya, mobu, nuke, openusd, photoshop, premiere, renderdoc, shotgrid, substance3d_designer, substance3d_painter, unreal, zbrush, obs, liquigen, office-suite"
   openclaw:
@@ -150,6 +150,7 @@ Read only the reference needed for the selected task:
 | Explicit Figma, Penpot, Pencil / pen.dev, Sketch, or Framer component-library to page/frontend task | [Experimental design workflow](references/DESIGN_WORKFLOW.md); reuse an authorized official session, discover current capabilities, and retain native acceptance evidence |
 | New software support request | [Software request draft](references/SOFTWARE_REQUEST.md); verify ownership, deduplicate and obtain approval before publishing |
 | Failed call, readiness fault or bug report | [Failure reporting](references/FAILURE_REPORTING.md) |
+| Multi-step DCC work with a human approval gate | [Multi-step approval workflow (preview)](references/MULTI_STEP_APPROVAL_WORKFLOW.md); live MCP/API first, exact PID/HWND only for scoped UI, Buddy overlay as observability, Desktop/CueMesh for authoritative task/approval IDs; not packaged PC8 acceptance |
 | Command syntax or recovery details | [CLI cheatsheet](references/CLI_CHEATSHEET.md) |
 
 

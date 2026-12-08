@@ -78,6 +78,57 @@ unrecoverable. See [continuation identity](CONTINUATION.md).
 | `dccmcp call <slug> --require-gateway --agent-session-id task-42 --json '{"radius":2}'` | Invoke one tool through the measured gateway route with a stable task-scoped stats identifier |
 | `dccmcp call <slug> --require-gateway --agent-session-id task-42 --json '{"radius":2}' --meta-json '{"lease_owner":"workflow-42"}'` | Invoke a measured tool call on an instance leased by this workflow |
 | `dccmcp call <slug> --require-gateway --wait --wait-timeout-secs 600 --json '{}'` | Wait inside the CLI for an asynchronous job instead of spending agent calls on status polling |
+| `dccmcp call --batch --steps '<json-array>' --require-gateway --agent-session-id task-42` | Invoke an ordered sequence of calls on one selected instance (released CLI 0.23.4; see "Ordered batches" below) |
+
+### Direct discovery on released CLI 0.23.4
+
+`dccmcp search` and `dccmcp describe` use direct per-DCC MCP discovery in the
+`local` profile. On the released Maya adapter 0.9.46 / Server 0.22.3 path with
+a registered `discovery_mcp_url`, the released CLI 0.23.4 finds and describes
+tools directly: this is a real result, not a gateway fallback. JSON-RPC
+`-32601 Method not found` means the target did not expose that discovery
+method; it is a discovery error, **not** an empty or zero-tool result. Record
+the exact error and check that instance's discovery registration instead of
+claiming the DCC has no tools. Automatic gateway fallback for unsupported
+direct discovery (CLI #34) is still unreleased: do not advertise it or silently
+replay a search through a Gateway.
+
+If a dispatch-only sidecar has no `discovery_mcp_url`, direct discovery is not
+available on 0.23.4. An explicit Gateway is a temporary workaround **only**
+when that Gateway can actually discover the target: check the instance is
+listed and callable through `dccmcp list --gateway <profile>` and a Gateway
+search before relying on it. A Gateway that cannot route the target does not
+turn `0` into a valid empty result. Do not treat `--gateway` as a repair for a
+missing discovery URL and do not change adapter registration to make the error
+disappear.
+
+Direct control through MCP is separate from measured Gateway statistics. Local
+direct calls are excluded from Gateway stats; when stats are required evidence,
+use `--require-gateway --agent-session-id <task-id>` from the first call and
+confirm `stats_coverage` on the task-scoped `dccmcp stats` read. A zero
+`total_calls` or `configured_route_recorded=false` reports missing telemetry,
+not a call that did not happen.
+
+Instance scoping is required for every batch or continuation: select the exact
+instance that owns the document or scene, keep its full slug and instance ID,
+and re-run `list` and `search` after a restart. A stats session ID or UI Control
+session ID is logical attribution, not an OS process or instance identity.
+
+### Ordered batches
+
+`dccmcp call --batch --steps '<json-array>'` invokes an ordered sequence of
+tool calls on one selected instance on released CLI 0.23.4. `--steps` takes a
+JSON array (or pass a `{"calls": [...]}` object via `--json-file`); check
+`dccmcp call --help` first because older builds may not have the flag. Batches
+always use the Gateway REST route, even when single calls use the direct MCP
+path, so they are covered by Gateway stats when `--require-gateway` and an
+`--agent-session-id` are set. Use batches only for safe, idempotent steps whose
+dependencies are already known: verify the current schema for every slug with
+`describe`, confirm one target instance owns the document, and keep the batch
+scoped to that instance. After the batch, read back the resulting scene or
+document; a batch exit code alone does not prove each step's native effect. Do
+not batch a step whose input depends on an earlier step's output or a mutation
+whose replay is unsafe: use separate calls with postcondition readback instead.
 
 `dcc-types` reports the release catalog, not running instances. Entries include
 their canonical `dcc_type`, adapters, version/source data when available, and
@@ -338,6 +389,7 @@ dccmcp call maya.a1b2c3d4.maya_primitives__create_sphere \
 | CLI not found | Follow the [official CLI setup](#cli-setup) after user approval |
 | Gateway health fails | Run `dccmcp doctor` and inspect the CLI JSON/stderr. Agent-control and endpoint/admin/update commands auto-ensure only loopback gateway targets. For remote profiles or `--base-url`, auto-start is not possible. Ask before installing adapters or launching GUI DCC apps |
 | `gateway_stats_recorded=false` | The call used compatibility direct MCP. If stats are required, repeat the workflow with `--require-gateway --agent-session-id <task-id>`; do not infer from the partial stats count |
+| `-32601 Method not found` on `search`/`describe` | Direct discovery is unsupported on that target, not a zero-tool result. On CLI 0.23.4, record the error; a Gateway retry is only a temporary workaround when that Gateway can discover the target. Automatic fallback is unreleased CLI #34 — do not advertise it |
 | `--agent-session-id` conflicts with `--meta-json` | Keep one exact task ID. `--agent-session-id` owns `_meta.agent_context.session_id`; UI Control's argument-level `session_id` is a different scoped UI session |
 | `total == 0` | For a continuation, diagnose and reattach the authorized target. For a new task, start or enable a DCC adapter, then re-run `dccmcp list` |
 | Listed row is booting or `dispatch_status=unavailable` | Read `direct_control.recommended_next_action` and `direct_control.diagnostics`, then run `dccmcp wait-ready --dcc-type <dcc> --instance-id <id>` or `dccmcp doctor`; do not call tools until `direct_control.ready=true` |
