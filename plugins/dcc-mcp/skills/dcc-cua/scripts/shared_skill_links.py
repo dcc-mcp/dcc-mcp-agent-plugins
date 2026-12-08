@@ -101,6 +101,35 @@ def inspect(home: Path, agents: list[str], skills: list[str]) -> dict:
     return {"canonical_root": str(root), "entries": entries, "affected": affected}
 
 
+def preflight_affected(home: Path, agents: list[str], skills: list[str],
+                       *, writes_canonical: bool) -> list[dict]:
+    """Report clients affected by a scoped Skill write using paths only.
+
+    File contents are deliberately not read: a private copy in an unselected
+    client must not be decoded or hashed, so an unreadable file there cannot
+    block a scoped write. The report includes the canonical paths an install
+    creates (Cline reads ~/.agents/skills directly) and the selected agents'
+    target paths, even when they do not exist yet. ``will_write`` marks exactly
+    the paths this operation creates or replaces.
+    """
+    canonical_root = home / ".agents" / "skills"
+    selected = set(agents)
+    affected = []
+    for skill in skills:
+        canonical = canonical_root / skill
+        for agent in sorted(AGENTS):
+            path = agent_root(home, agent) / "skills" / skill
+            is_canonical = path.resolve() == canonical.resolve()
+            present = exists(path)
+            if not (is_canonical or present or agent in selected):
+                continue
+            state = "shared" if is_canonical else "private" if present else "missing"
+            affected.append({"agent": agent, "skill": skill, "state": state,
+                             "path": str(path),
+                             "will_write": (writes_canonical and is_canonical) or agent in selected})
+    return affected
+
+
 def directory_link(destination: Path, source: Path) -> None:
     try:
         destination.symlink_to(source, target_is_directory=True)
@@ -255,9 +284,11 @@ def main() -> int:
         return 0
     # Inventory every client at its real install path before writing the shared
     # canonical root. Detection markers miss clients that read the canonical root
-    # directly (for example Cline uses ~/.agents/skills), so inspect all known
-    # agents and keep only those that share the root or hold a private copy.
-    affected = inspect(home, sorted(AGENTS), skills)["affected"]
+    # directly (for example Cline uses ~/.agents/skills), so include canonical
+    # readers even before the first write. This preflight uses paths only so an
+    # unreadable private copy in an unselected client cannot block the install.
+    affected = preflight_affected(home, agents, skills,
+                                  writes_canonical=args.command == "install")
     print(json.dumps({"affected": affected, "requested_agents": agents,
                       "requested_skills": skills}, ensure_ascii=False), file=sys.stderr)
     changes = (install_shared(home, args.source, agents, skills, migrate=args.migrate,

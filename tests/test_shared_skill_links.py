@@ -211,6 +211,49 @@ class SharedSkillLinksTests(unittest.TestCase):
         self.assertIn(("cline", "shared"), states)
         self.assertEqual(preflight["requested_agents"], ["workbuddy"])
 
+    def test_preflight_ignores_unreadable_unselected_private_copy(self):
+        # An unreadable private copy in an unselected client must not block a
+        # scoped install: preflight inspects paths only, never file contents.
+        other = self._seed_client(".codex")
+        unreadable = other / "SKILL.md"
+        unreadable.write_bytes(b"\xff\xfe\x00bad-utf8")
+        source = self.home / "package/skills/dcc-cua"
+        source.mkdir(parents=True)
+        source.joinpath("SKILL.md").write_text(
+            self.canonical.joinpath("SKILL.md").read_text().replace("1.2.3", "1.2.4"), encoding="utf-8")
+        errors = io.StringIO()
+        argv = ["shared_skill_links.py", "install", "--home", str(self.home), "--source", str(source.parent),
+                "--agent", "workbuddy", "--skill", "dcc-cua"]
+        with patch("sys.argv", argv), redirect_stdout(io.StringIO()), redirect_stderr(errors):
+            self.assertEqual(implementation.main(), 0)
+        preflight = json.loads(errors.getvalue())
+        states = {(item["agent"], item["state"]) for item in preflight["affected"]}
+        self.assertIn(("codex", "private"), states)
+        self.assertEqual(unreadable.read_bytes(), b"\xff\xfe\x00bad-utf8")
+        self.assertEqual((self.home / ".workbuddy/skills/dcc-cua").resolve(), self.canonical.resolve())
+
+    def test_first_install_preflight_reports_written_canonical_path(self):
+        # Before the first write the canonical directory may not exist, yet the
+        # install creates it and Cline reads it directly. It must be reported.
+        for child in self.canonical.iterdir():
+            child.unlink()
+        self.canonical.rmdir()
+        source = self.home / "package/skills/dcc-cua"
+        source.mkdir(parents=True)
+        source.joinpath("SKILL.md").write_text(
+            '---\nname: dcc-cua\nmetadata:\n  dcc-mcp:\n    version: "1.2.4"\n---\nnew', encoding="utf-8")
+        errors = io.StringIO()
+        argv = ["shared_skill_links.py", "install", "--home", str(self.home), "--source", str(source.parent),
+                "--agent", "workbuddy", "--skill", "dcc-cua"]
+        with patch("sys.argv", argv), redirect_stdout(io.StringIO()), redirect_stderr(errors):
+            self.assertEqual(implementation.main(), 0)
+        preflight = json.loads(errors.getvalue())
+        affected = {(item["agent"], item["state"]) for item in preflight["affected"]}
+        self.assertIn(("cline", "shared"), affected)
+        self.assertIn(("workbuddy", "missing"), affected)
+        self.assertTrue(all(item["will_write"] for item in preflight["affected"]))
+        self.assertTrue(self.canonical.joinpath("SKILL.md").is_file())
+
     def test_explicit_migration_only_replaces_selected_client(self):
         selected = self._seed_client(".workbuddy")
         other = self._seed_client(".codex")
