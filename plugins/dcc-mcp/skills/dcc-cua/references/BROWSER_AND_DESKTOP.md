@@ -1,6 +1,6 @@
 ## Browser and non-DCC route
 
-Browser work remains inside project-owned DCC-MCP routes. For external Chrome/Edge windows, non-DCC desktop applications, and any explicit `dcc-cua` request, use the Host's typed DCC-CUA browser surface and `browser_dom` capabilities, never a third-party Browser or Chrome plugin.
+Browser work remains inside project-owned DCC-MCP routes. For external Chrome/Edge windows and other browser targets, use the Host's typed DCC-CUA browser surface and `browser_dom` capabilities; for non-DCC native desktop applications, keep native DCC-CUA actions instead of `browser_dom`. Route all of them through `dcc-cua` (including any explicit `dcc-cua` request), never a third-party Browser or Chrome plugin.
 
 ### DCC-MCP Desktop Built-in Sidebar Browser (`desktop_sidebar`)
 
