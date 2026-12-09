@@ -266,6 +266,7 @@ For UI in a registered DCC instance, read [DCC host commands](references/DCC_HOS
 ## Browser and non-DCC route
 
 For browser or non-DCC application UI, read [browser and desktop binding](references/BROWSER_AND_DESKTOP.md).
+When running inside the project-owned **DCC-MCP Desktop** sidebar (`DCC_MCP_RUNTIME_SURFACE=desktop_sidebar` and `DCC_MCP_SIDEBAR_BROWSER=1`, or when `<sidebar-browser-context source="ambient-ui-state">` is provided) and the target webpage or signed-in web session is open in that sidebar browser without an explicit `dcc-cua` request, prefer the built-in `sidebar_browser_*` MCP tools (`sidebar_browser_get_tab_context`, `sidebar_browser_snapshot`, `sidebar_browser_click`, `sidebar_browser_type`, and `sidebar_browser_request_handoff` at login/SSO/MFA/CAPTCHA/payment boundaries) over launching an external browser. Keep external Chrome/Edge windows, native DCC/desktop UI, and any explicit `dcc-cua` request on `dcc-cua`.
 For a missing browser extension, explain its benefits and obtain any missing
 setup authorization once. Then automatically complete supported installation,
 native bridge configuration, exact-tab pairing and the approved verification

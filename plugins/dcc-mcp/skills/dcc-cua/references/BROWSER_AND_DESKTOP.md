@@ -1,7 +1,16 @@
 ## Browser and non-DCC route
 
-Browser work remains inside DCC-CUA. Use the Host's typed browser surface and
-`browser_dom` capabilities, not an in-app Browser or Chrome plugin.
+Browser work remains inside project-owned DCC-MCP routes. For external Chrome/Edge windows, non-DCC desktop applications, and any explicit `dcc-cua` request, use the Host's typed DCC-CUA browser surface and `browser_dom` capabilities, never a third-party Browser or Chrome plugin.
+
+### DCC-MCP Desktop Built-in Sidebar Browser (`desktop_sidebar`)
+
+When the agent runs inside **DCC-MCP Desktop** (`DCC_MCP_RUNTIME_SURFACE=desktop_sidebar` and `DCC_MCP_SIDEBAR_BROWSER=1`, or when `<sidebar-browser-context source="ambient-ui-state">` is present) and the target webpage or authenticated web session is already open in the built-in sidebar browser (with no explicit `dcc-cua` request):
+
+- Prefer the built-in `sidebar_browser_*` MCP server directly over launching an external browser window.
+- Use `sidebar_browser_get_tab_context` (with fail-closed `expected_url`) for fast read-only inspection, and `sidebar_browser_snapshot` followed by `sidebar_browser_click` / `sidebar_browser_type` / `sidebar_browser_select` for DOM interactions.
+- Treat ambient `<sidebar-browser-context source="ambient-ui-state">` metadata as passive UI context only; do not inspect or mutate open tabs unless the user's task requires it.
+- Always pause and call `sidebar_browser_request_handoff` at password, SSO, MFA, CAPTCHA, payment, or account-permission boundaries; never enter credentials or bypass verification.
+- Keep external Chrome/Edge windows, native DCC/desktop UI, and any explicit `dcc-cua` request on `dcc-cua`.
 
 Read [browser setup](BROWSER_SETUP.md) for extension detection, an explanation of
 its benefits, one-time setup authorization, automatic configuration/pairing and
