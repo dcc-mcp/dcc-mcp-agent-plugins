@@ -52,6 +52,22 @@ and callable separate; report available, configuration-needed and installable
 options with their evidence. Unknown or disconnected is never “not installed”.
 Reuse the verified installers only after the user chooses setup.
 
+## DCC Buddy Desktop sidebar browser route
+
+When running inside the `DCC Buddy` desktop sidebar (`DCC_MCP_RUNTIME_SURFACE=desktop_sidebar`,
+`DCC_MCP_SIDEBAR_BROWSER=1`) and `sidebar_browser_*` MCP tools are mounted:
+
+- Keep typed DCC-MCP tools (`dccmcp`) first for live DCC scene/asset operations.
+- For general web research, dashboards, forms, or web auth sessions inside the desktop
+  client, prefer the built-in `sidebar_browser_*` tools by default (`sidebar_browser_get_tab_context`
+  for fast reads, `sidebar_browser_snapshot` + `sidebar_browser_click`/`sidebar_browser_type`
+  for interactive DOM steps, or `sidebar_browser_open` to open a sidebar tab) instead of
+  launching external Chrome/Edge or `dcc-cua`.
+- Never automate passwords, SSO/2FA, CAPTCHAs, or payments — call
+  `sidebar_browser_request_handoff` so the user completes the step directly in the sidebar.
+- Reserve `dcc-cua` for external browser windows, native desktop/DCC UI without typed tools,
+  or any explicit `dcc-cua` request (which remains a hard non-substitution boundary).
+
 ## Live application workflow
 
 Use `dccmcp` (from `dcc-mcp/dcc-mcp-cli`; `dcc-mcp-cli` remains a compatibility alias)

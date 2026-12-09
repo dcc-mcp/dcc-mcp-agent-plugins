@@ -23,6 +23,16 @@ class DesktopSidebarBrowserGuidanceTests(unittest.TestCase):
         self.assertIn("Non-substitution contract", skill)
         self.assertIn("ambient-ui-state", ref)
 
+    def test_dcc_mcp_top_level_router_documents_dcc_buddy_desktop_sidebar_route(self) -> None:
+        top_skill = (ROOT / "plugins/dcc-mcp/skills/dcc-mcp/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("DCC Buddy", top_skill)
+        self.assertIn("DCC_MCP_RUNTIME_SURFACE=desktop_sidebar", top_skill)
+        self.assertIn("DCC_MCP_SIDEBAR_BROWSER=1", top_skill)
+        self.assertIn("sidebar_browser_open", top_skill)
+        self.assertIn("sidebar_browser_get_tab_context", top_skill)
+        self.assertIn("sidebar_browser_request_handoff", top_skill)
+        self.assertIn("explicit `dcc-cua` request", top_skill)
+
 
 if __name__ == "__main__":
     unittest.main()
