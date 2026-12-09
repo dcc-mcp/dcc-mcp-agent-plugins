@@ -80,7 +80,8 @@ RELEASED_CORE_WORKFLOW_REQUIRED_TRIGGERS = {
                                                        'dcc-model-quality',
                                                        'dcc-mcp-creator',
                                                        'dcc-mcp-skills-creator',
-                                                       'dcc-tree-workflow']},
+                                                       'dcc-tree-workflow',
+                                                       'stagecut']},
                                   'publish': {'description': 'Publish instead of dry-running',
                                               'type': 'boolean',
                                               'default': False}}},
@@ -166,7 +167,7 @@ RELEASED_CORE_WORKFLOW_JOB_DIGESTS = {
         "publish-smithery": "c504562c0fc74bc98ebb82857c80e533de5fa1f3c44c5e0d987e734e5152b53e",
         "publish-npm": "0b3b836d3330fc44100aec93724a84800dd2761fac2173d28b6e7f8d5fe45fc5",
         "request-pages": "dbd45e5b5be1b6a425c322459d59dd14ced3e8e6c14f9a27db6f4c71ed52c785",
-        "verify-public-install": "d9675d2fe57b21e1a7bc6ca977fe1e3359b23fac3292e23f1074079e7dd0c078",
+        "verify-public-install": "f9b1e59ee5962ecbce97a6d9c530a2596b02453326029889430a62cba543fa2a",
     },
     ".github/workflows/pages.yml": {
         "resolve": "f285a91c8a4a3b85515d05e7616798bd2df616e67624f2e21c26fe231ddd22f7",

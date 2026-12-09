@@ -191,7 +191,7 @@ class SkillHubPublishTests(unittest.TestCase):
         self.assertEqual(events['workflow_dispatch']['inputs']['slug']['options'],
                          ['all', 'dcc-cua', 'dcc-mcp', 'dcc-model-quality',
                           'dcc-mcp-creator', 'dcc-mcp-skills-creator',
-                          'dcc-tree-workflow'])
+                          'dcc-tree-workflow', 'stagecut'])
         for step in workflow['jobs']['sync']['steps']:
             self.assertNotIn('${{ inputs.slug }}', step.get('run', ''))
             if 'SELECTED_SLUG' in step.get('env', {}):

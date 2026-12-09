@@ -39,6 +39,7 @@ class DistributionCoverageTests(unittest.TestCase):
             "dcc-mcp-skills-creator",
             "dcc-model-quality",
             "dcc-tree-workflow",
+            "stagecut",
         }
         clawhub = json.loads(
             (ROOT / ".github" / "clawhub-skills.json").read_text(encoding="utf-8")

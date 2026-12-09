@@ -35,6 +35,12 @@
       "slug": "dcc-tree-workflow",
       "owner": "loonghao",
       "version": "0.19.144"
+    },
+    {
+      "path": "plugins/dcc-mcp/skills/stagecut",
+      "slug": "stagecut",
+      "owner": "loonghao",
+      "version": "0.19.144"
     }
   ]
 }

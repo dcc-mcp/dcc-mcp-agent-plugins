@@ -118,6 +118,17 @@ Versioned Skill links become available only after the corresponding Git tag is p
 - **Description**: Coordinate reference-guided procedural tree creation and verification across SpeedTree and Blender using DCC-MCP. Use when a task requires an editable SpeedTree candidate, measured geometry and cross-host visual review; use individual host tools for a single-host task.
 - **Tags**: speedtree, blender, tree, reference, cross-dcc, verification
 
+### stagecut
+
+- **Name**: stagecut
+- **Version**: 0.19.142
+- **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
+- **Skill URL (current main)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/main/plugins/dcc-mcp/skills/stagecut
+- **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.142/plugins/dcc-mcp/skills/stagecut
+- **Install**: `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.142/dcc-mcp-skills-0.19.142.tgz dcc-mcp-skills install --skill stagecut --migrate`
+- **Description**: Record desktop, browser, and DCC-MCP application walkthroughs and render declarative JSON screenplays into verified VP9 WebM demo videos, PR demos, and annotated PNG screenshots with StageCut. Use when creating a PR demo video, recording a DCC-MCP showcase (Maya, Blender, Houdini, 3ds Max, Unreal, Photoshop, Godot), capturing browser UI flows, or annotating before/after screenshots with highlights, redactions, and captions.
+- **Tags**: stagecut, demo-video, pr-demo, dcc-showcase, screen-recording, screenplay, screenshot-annotation, vp9, webm, dcc-mcp
+
 ## Released product routing matrix
 
 Curated routes from `dccmcp --output json dcc-types --offline` in release `0.23.2`. The bundled CLI catalog lists 50 identifiers.
