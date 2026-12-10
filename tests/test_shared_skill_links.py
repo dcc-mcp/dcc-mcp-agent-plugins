@@ -74,6 +74,23 @@ class SharedSkillLinksTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             link_one(self.home, "workbuddy", "../outside")
 
+    def test_stagecut_is_installable_and_in_default_selection(self):
+        # stagecut is a published Skill: the CLI must accept it explicitly and
+        # an unscoped status must inventory it alongside the other Skills.
+        self.assertIn("stagecut", implementation.SKILLS)
+        source = self.home / "package/skills/stagecut"
+        source.mkdir(parents=True)
+        source.joinpath("SKILL.md").write_text(
+            '---\nname: stagecut\nmetadata:\n  dcc-mcp:\n    version: "1.2.3"\n---\n',
+            encoding="utf-8",
+        )
+        implementation.install_shared(self.home, source.parent, ["workbuddy"], ["stagecut"])
+        self.assertTrue((self.home / ".agents/skills/stagecut/SKILL.md").is_file())
+        self.assertEqual(self.alias.parent.joinpath("stagecut").resolve(),
+                         (self.home / ".agents/skills/stagecut").resolve())
+        report = implementation.inspect(self.home, ["workbuddy"], ["stagecut"])
+        self.assertTrue(all(entry["shared"] for entry in report["entries"]))
+
     def test_failed_publish_restores_the_private_copy(self):
         self.alias.mkdir(parents=True)
         self.alias.joinpath("SKILL.md").write_text("private", encoding="utf-8")

@@ -29,6 +29,7 @@ on:
           - dcc-mcp-creator
           - dcc-mcp-skills-creator
           - dcc-tree-workflow
+          - stagecut
       publish:
         description: Publish instead of dry-running
         type: boolean
