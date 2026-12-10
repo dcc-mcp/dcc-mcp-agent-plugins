@@ -127,5 +127,5 @@ Read only the reference matching your task:
 ## Rules & boundaries
 
 - Never overwrite an existing artifact silently — StageCut refuses to overwrite output paths; pick a fresh output filename when iterating.
-- Never publish secrets, API tokens, personal bookmarks, or internal filesystem paths in demo frames — crop cleanly or apply `privacy` / `redactions`.
+- Never publish secrets, API tokens, personal bookmarks, or internal filesystem paths in demo frames — crop cleanly or apply timed `edit.redactions` for videos and `redactions` in annotation JSON for screenshots.
 - Never fabricate visual verification: always inspect rendered review PNGs before claiming a video or screenshot is ready for a PR.

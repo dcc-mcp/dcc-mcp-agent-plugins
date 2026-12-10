@@ -31,6 +31,7 @@ do not put them at the top level.
     ],
     "cover": { "at_ms": 10000 },
     "camera": [
+      { "at_ms": 0, "center": { "x": 640, "y": 360 }, "zoom": 1.0 },
       { "at_ms": 1200, "center": { "x": 640, "y": 360 }, "zoom": 1.5 }
     ],
     "captions": [
@@ -61,5 +62,6 @@ do not put them at the top level.
   track requires contiguous speed-1 clips; omit `edit.audio` for silent output.
 - Use timed `edit.redactions` (each with `start_ms`, `end_ms`, and `rect`) for privacy
   masks; there is no top-level `privacy` array. Camera keyframes use `center` + `zoom`
-  with no `duration_ms` field.
+  with no `duration_ms` field, and the first keyframe must be at `at_ms: 0` — StageCut
+  rejects a camera timeline that does not start at zero.
 - Always preview 2–4 timestamps via `stagecut frame screenplay.json --at-ms <ms> -o review.png` before running `stagecut render`.

@@ -599,5 +599,46 @@ class IndependentReviewRegressionTests(unittest.TestCase):
             product_discovery.validate_product_catalog(mutation)
 
 
+class StageCutContractRegressionTests(unittest.TestCase):
+    """Keep the vendored stagecut Skill aligned with StageCut v0.4.0 contracts."""
+
+    def setUp(self) -> None:
+        self.skill = ROOT / "plugins/dcc-mcp/skills/stagecut"
+        self.capture = (self.skill / "scripts/capture.mjs").read_text(encoding="utf-8")
+        self.contract = (self.skill / "references/screenplay-contract.md").read_text(
+            encoding="utf-8"
+        )
+        self.skill_md = (self.skill / "SKILL.md").read_text(encoding="utf-8")
+
+    def test_capture_manifest_uses_encode_capture_epoch_contract(self) -> None:
+        # `stagecut encode-capture` (src/capture.rs) deserializes stopEpochSeconds,
+        # frames[].epochSeconds and events[].{type,epochSeconds,button:i64}. The
+        # earlier timeMs/pointer shape failed at manifest parse time.
+        for field in ("stopEpochSeconds", "epochSeconds", "type,", "entry.button ="):
+            self.assertIn(field, self.capture)
+        self.assertIn('frames.push({ file, epochSeconds: frameEpoch })', self.capture)
+        self.assertNotIn('"timeMs"', self.capture)
+        self.assertNotIn("pointer.push", self.capture)
+        self.assertIn("BUTTON_INDEX = { left: 0, middle: 1, right: 2", self.capture)
+
+    def test_capture_finalizes_frame_handlers_before_manifest(self) -> None:
+        self.assertIn("acceptingFrames = false", self.capture)
+        self.assertIn("Promise.allSettled([...pendingWrites])", self.capture)
+
+    def test_capture_installs_listeners_in_existing_frames(self) -> None:
+        self.assertIn("for (const frame of page.frames())", self.capture)
+        self.assertIn("addInitScript(installPointerListeners)", self.capture)
+
+    def test_screenplay_example_starts_camera_at_zero(self) -> None:
+        # StageCut model.rs rejects a first camera keyframe with at_ms != 0.
+        camera = self.contract.split('"camera": [', 1)[1].split("]", 1)[0]
+        self.assertIn('"at_ms": 0', camera)
+        self.assertNotIn('"duration_ms"', self.contract)
+
+    def test_skill_md_does_not_recommend_rejected_privacy_field(self) -> None:
+        self.assertNotIn("`privacy` / `redactions`", self.skill_md)
+        self.assertIn("`edit.redactions`", self.skill_md)
+
+
 if __name__ == "__main__":
     unittest.main()
