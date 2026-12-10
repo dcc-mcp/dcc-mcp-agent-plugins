@@ -27,24 +27,32 @@ run typed DCC-MCP tools, and route scoped application UI through project-owned `
 
 ### Most agents (recommended)
 
-Install the default `dcc-mcp` Skill with one command. The installer detects supported
-agents and lets you choose the target. Prefer one user-level shared installation
-in `~/.agents/skills`, with links for supported agents instead of private copies. The
+Install the default `dcc-mcp` Skill with one command. Name the target agents with
+`--agent`; installs never auto-detect write targets. Prefer one user-level shared
+installation in `~/.agents/skills`, with links for named agents instead of private copies. The
 [DCC-MCP website](https://dcc-mcp.github.io/dcc-mcp-agent-plugins/) also provides a
 platform selector with copy-ready native and Agent Skills install commands for Codex,
 Claude Code, Cursor, Gemini CLI, GitHub Copilot, Windsurf, OpenCode, Cline, Roo Code,
 Kiro, Amp, OpenHands, Continue, Replit, OpenClaw, CodeBuddy, and WorkBuddy.
 
 ```bash
-npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/latest/download/dcc-mcp-skills.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate
+npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/latest/download/dcc-mcp-skills.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent codex
 ```
 
 The default command reads the installer from the official GitHub release; it does not require npm publication credentials. Each release includes a versioned archive and `SHA256SUMS`.
 
 The packaged installer requires Python 3.10+ and always populates the canonical
 directory, even for a single agent. Use `--agent codex`, `--agent claude-code`,
-or `--agent workbuddy` for explicit targets; otherwise it detects installed
-agents. `--migrate` keeps backups before replacing private copies with links.
+or `--agent workbuddy` to name the targets; auto-detection is read-only and never
+selects write targets. Existing private copies are preserved by default: the
+command fails rather than replacing them. Only after authorizing replacement of
+those copies, add `--migrate` to back each one up under `~/.agents/backups` and
+link it to the shared installation:
+
+```bash
+npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/latest/download/dcc-mcp-skills.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent codex --migrate
+```
+
 Set `DCC_SKILLS_PYTHON` to a Python executable if it is not on PATH. Start a new
 agent session if the host discovers Skills only at startup.
 
@@ -187,12 +195,15 @@ directories, this repository supplies a read-only inventory and a link migration
 
 ```bash
 npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/latest/download/dcc-mcp-skills.tgz dcc-mcp-skills status
-npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/latest/download/dcc-mcp-skills.tgz dcc-mcp-skills install --agent workbuddy --agent codex --migrate
+npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/latest/download/dcc-mcp-skills.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent workbuddy --agent codex --migrate
 ```
 
 Run the migration only after authorizing replacement of the named private
 copies. It keeps each old copy under `~/.agents/backups/dcc-mcp`, then links the
-agent to the installed `~/.agents/skills/<skill>` directory. On Windows it uses
+agent to the installed `~/.agents/skills/<skill>` directory. If two clients
+share one install directory (for example Amp and Replit), name both with
+`--agent`: a migration that would replace a copy still used by an unselected
+client is refused before writing, and the error lists the clients to add. On Windows it uses
 a directory junction when symlinks are unavailable. It never downloads a Skill
 or rewrites plugin caches. The npm command uses only its versioned local package
 as the installation source. Without npm, run the helper from an extracted

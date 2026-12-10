@@ -94,7 +94,80 @@ def inspect(home: Path, agents: list[str], skills: list[str]) -> dict:
             entries.append({"agent": agent, "skill": skill, "canonical": source,
                             "installed": current, "shared": linked,
                             "drift": current.get("sha256") != source.get("sha256")})
-    return {"canonical_root": str(root), "entries": entries}
+    affected = [{"agent": entry["agent"], "skill": entry["skill"],
+                 "state": "shared" if entry["shared"] else
+                          "private" if entry["installed"]["state"] == "present" else "missing"}
+                for entry in entries if entry["shared"] or entry["installed"]["state"] == "present"]
+    return {"canonical_root": str(root), "entries": entries, "affected": affected}
+
+
+def preflight_affected(home: Path, agents: list[str], skills: list[str],
+                       *, writes_canonical: bool) -> list[dict]:
+    """Report clients affected by a scoped Skill write using paths only.
+
+    File contents are deliberately not read: a private copy in an unselected
+    client must not be decoded or hashed, so an unreadable file there cannot
+    block a scoped write. The report includes the canonical paths an install
+    creates (Cline reads ~/.agents/skills directly) and the selected agents'
+    target paths, even when they do not exist yet.
+
+    ``will_write`` is derived from the real target path, not the client name:
+    several clients may resolve to one directory (Amp and Replit both use
+    ~/.config/agents), so writing one of them replaces the shared directory for
+    every client at that path. Any client whose resolved target is one of the
+    paths this operation creates or replaces is reported as ``will_write``.
+    """
+    canonical_root = home / ".agents" / "skills"
+    affected = []
+    for skill in skills:
+        canonical = canonical_root / skill
+        # The exact paths this write creates or replaces: the canonical root for
+        # installs, plus every selected agent's resolved target directory.
+        written_paths = set()
+        if writes_canonical:
+            written_paths.add(canonical.resolve())
+        written_paths.update((agent_root(home, agent) / "skills" / skill).resolve()
+                             for agent in agents)
+        for agent in sorted(AGENTS):
+            path = agent_root(home, agent) / "skills" / skill
+            is_canonical = path.resolve() == canonical.resolve()
+            present = exists(path)
+            is_written = path.resolve() in written_paths
+            if not (is_canonical or present or is_written):
+                continue
+            state = "shared" if is_canonical else "private" if present else "missing"
+            affected.append({"agent": agent, "skill": skill, "state": state,
+                             "path": str(path), "will_write": is_written})
+    return affected
+
+
+def validate_migration_scope(home: Path, agents: list[str], skills: list[str]) -> None:
+    """Reject a migration that would replace a private copy shared with an
+    unselected client.
+
+    Several clients can resolve to one install directory (Amp and Replit both
+    use ~/.config/agents). If that directory holds a private copy, migrating
+    just one of them replaces the copy seen by every client at that path. A
+    canonical link or a missing path is not a private copy awaiting replacement,
+    so only real shared private directories are guarded.
+    """
+    selected = set(agents)
+    canonical = (home / ".agents" / "skills").resolve()
+    for skill in skills:
+        by_path: dict[Path, list[str]] = {}
+        for agent in sorted(AGENTS):
+            path = (agent_root(home, agent) / "skills" / skill).resolve()
+            by_path.setdefault(path, []).append(agent)
+        for path, clients in by_path.items():
+            if len(clients) < 2 or path == canonical or not exists(path):
+                continue
+            unselected = [client for client in clients if client not in selected]
+            if unselected and selected.intersection(clients):
+                raise ValueError(
+                    f"migration of {skill} at {path} is shared by {', '.join(clients)}; "
+                    f"unselected clients {', '.join(unselected)} also use this directory. "
+                    f"Include all clients with --agent before migrating."
+                )
 
 
 def directory_link(destination: Path, source: Path) -> None:
@@ -162,6 +235,8 @@ def link_one(home: Path, agent: str, skill: str, *, migrate: bool = False,
 def install_shared(home: Path, source: Path, agents: list[str], skills: list[str], *,
                    migrate: bool = False, allow_external_agent_root: bool = False) -> list[dict]:
     """Install one validated local package into the canonical root, even for one agent."""
+    if not agents or not skills:
+        raise ValueError("explicit agent and Skill selection is required for a write")
     if not set(skills).issubset(SKILLS) or not set(agents).issubset(AGENTS):
         raise ValueError("unknown agent or Skill")
     source = source.resolve()
@@ -236,24 +311,43 @@ def main() -> int:
     parser.add_argument("--allow-external-agent-root", action="store_true", help="Allow the explicitly configured agent root outside --home")
     args = parser.parse_args()
     home = args.home.expanduser().absolute()
-    agents = sorted(set(args.agent or detected_agents(home)))
+    # Auto-detection is read-only inventory input; writes need an explicit client selection.
+    agents = sorted(set(args.agent or (detected_agents(home) if args.command == "status" else [])))
     source_roots = [args.source] if args.command == "install" else [home / ".agents/skills"]
     if args.command == "status":
         source_roots += [agent_root(home, agent) / "skills" for agent in agents]
     skills = sorted(set(args.skill or [name for name in SKILLS if any((root / name / "SKILL.md").is_file() for root in source_roots)]))
-    if not skills:
-        if args.command != "status":
-            parser.error("no source Skills found; install a versioned package first")
+    if args.command != "status" and (not args.agent or not args.skill):
+        parser.error("explicit --agent and --skill selection is required for a write")
     if args.command == "status":
         print(json.dumps(inspect(home, agents, skills), ensure_ascii=False, indent=2))
         return 0
+    # Inventory every client at its real install path before writing the shared
+    # canonical root. Detection markers miss clients that read the canonical root
+    # directly (for example Cline uses ~/.agents/skills), so include canonical
+    # readers even before the first write. This preflight uses paths only so an
+    # unreadable private copy in an unselected client cannot block the install.
+    affected = preflight_affected(home, agents, skills,
+                                  writes_canonical=args.command == "install")
+    # This is a write-time informational log of the resolved scope, not a
+    # cancellable preview or a consent gate. The read-only `status` command does
+    # not enumerate path-sharing clients or canonical readers, so it cannot
+    # serve as a write-scope preview either; consent happens before this call.
+    print(json.dumps({"affected": affected, "requested_agents": agents,
+                      "requested_skills": skills}, ensure_ascii=False), file=sys.stderr)
+    # A migration replaces any private copy at the selected paths. Reject a
+    # partial selection when that path is shared with an unselected client,
+    # before any directory is touched, and ask the caller to complete the scope.
+    if args.migrate:
+        validate_migration_scope(home, agents, skills)
     changes = (install_shared(home, args.source, agents, skills, migrate=args.migrate,
                               allow_external_agent_root=args.allow_external_agent_root)
                if args.command == "install" else
                [link_one(home, agent, skill, migrate=args.migrate,
                          allow_external_agent_root=args.allow_external_agent_root)
                 for agent in agents for skill in skills])
-    print(json.dumps({"changes": changes, "restart_agents": True, "inspection": inspect(home, agents, skills)}, ensure_ascii=False, indent=2))
+    print(json.dumps({"changes": changes, "restart_agents": True,
+                      "inspection": inspect(home, agents, skills)}, ensure_ascii=False, indent=2))
     return 0
 
 

@@ -9,7 +9,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform routing contract. The current DCC-CUA host is independently released and reached through the official dccmcp CUA forwarding contract; exact platform capabilities remain runtime-discovered.
-    version: "0.19.142"
+    version: "0.19.144"
     search-hint: "default general dcc-cua DCC CUA dcc cua our dcc-cua our dcc cua 我们的 dcc-cua 我们的 dcc cua browser form independent background complex dependent workflow existing live process window document arbitrary continuing application project-owned UI control browser DOM exact PID HWND computer use automation task-jsonl mcp-server terminal_task response_projection same process scene instance continuation registry zero"
     tags: "dcc-cua, dcc-ui-control, ui-control, browser-dom, exact-window, computer-use, infrastructure"
   openclaw:
@@ -68,6 +68,9 @@ overwrite caches. Reload the Agent session after an authorized update.
 Use the packaged `scripts/shared_skill_links.py status` to inspect known
 user-level copies. After the user authorizes migration, its `link --migrate`
 mode retains backups and points the selected agents at the shared installation.
+When several selected clients share one install directory, migrate them
+together: a partial migration is refused before any copy is replaced, and the
+error names the unselected clients that must be added.
 
 Use the standalone CUA forwarding contract; do not download an arbitrary executable:
 

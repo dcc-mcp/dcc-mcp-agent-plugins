@@ -40,23 +40,13 @@
   },
   "agent_installers": [
     {
-      "id": "auto",
-      "name": "Auto-detect",
-      "mark": "◎",
-      "kind": "skills-cli",
-      "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
-      "featured": false
-    },
-    {
       "id": "codex",
       "name": "Codex",
       "mark": "C",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent codex",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent codex",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": true
     },
     {
@@ -65,8 +55,8 @@
       "mark": "✦",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent claude-code",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent claude-code",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": true
     },
     {
@@ -75,8 +65,8 @@
       "mark": "◇",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent cursor",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent cursor",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": true
     },
     {
@@ -85,8 +75,8 @@
       "mark": "✧",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent gemini-cli",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent gemini-cli",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": true
     },
     {
@@ -95,8 +85,8 @@
       "mark": "●",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent github-copilot",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent github-copilot",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": true
     },
     {
@@ -105,8 +95,8 @@
       "mark": "≈",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent windsurf",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent windsurf",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": true
     },
     {
@@ -115,8 +105,8 @@
       "mark": "⌘",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent opencode",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent opencode",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": true
     },
     {
@@ -125,8 +115,8 @@
       "mark": "◉",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent cline",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent cline",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": true
     },
     {
@@ -135,8 +125,8 @@
       "mark": "↗",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent roo",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent roo",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": true
     },
     {
@@ -145,8 +135,8 @@
       "mark": "K",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent kiro-cli",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent kiro-cli",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": true
     },
     {
@@ -155,8 +145,8 @@
       "mark": "A",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent amp",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent amp",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": false
     },
     {
@@ -165,8 +155,8 @@
       "mark": "B",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent codebuddy",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent codebuddy",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": false
     },
     {
@@ -175,8 +165,8 @@
       "mark": "O",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent openhands",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent openhands",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": false
     },
     {
@@ -185,8 +175,8 @@
       "mark": "N",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent continue",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent continue",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": false
     },
     {
@@ -195,8 +185,8 @@
       "mark": "R",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent replit",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent replit",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": false
     },
     {
@@ -205,8 +195,8 @@
       "mark": "◌",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent openclaw",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent openclaw",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": false
     },
     {
@@ -215,8 +205,8 @@
       "mark": "W",
       "kind": "skills-cli",
       "target": "Shared user-level Skills",
-      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --migrate --agent workbuddy",
-      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are backed up.",
+      "command": "npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v{version}/dcc-mcp-skills-{version}.tgz dcc-mcp-skills install --skill dcc-mcp --skill dcc-cua --agent workbuddy",
+      "description": "Install one versioned package in the canonical user directory and link this agent; existing private copies are preserved.",
       "featured": false
     }
   ],

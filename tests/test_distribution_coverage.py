@@ -10,6 +10,19 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class DistributionCoverageTests(unittest.TestCase):
+    def test_documented_install_commands_have_explicit_scope(self) -> None:
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        commands = [
+            line.strip()
+            for line in readme.splitlines()
+            if "dcc-mcp-skills install" in line
+        ]
+        self.assertTrue(commands)
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertIn("--agent", command)
+                self.assertIn("--skill", command)
+
     def test_default_skill_cli_installers_share_the_user_installation(self) -> None:
         manifest = json.loads((ROOT / ".github/distribution.json").read_text(encoding="utf-8"))
         for entry in manifest["agent_installers"]:
