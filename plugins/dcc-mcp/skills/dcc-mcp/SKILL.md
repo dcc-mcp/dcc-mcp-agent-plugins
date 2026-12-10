@@ -14,7 +14,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform Windows/macOS/Linux. Requires the independently installed official dccmcp CLI on PATH. Use --require-gateway and --agent-session-id when gateway stats are required.
-    version: "0.19.145"
+    version: "0.19.146"
     search-hint: "DCC-MCP typed tool discovery create edit inspect simulate animate render composite export automate 操作 控制 创建 编辑 检查 动画 渲染 合成 导出; released products: 3dsmax Autodesk 3ds Max 3ds Max aftereffects Adobe After Effects After Effects blender godot Godot Engine houdini SideFX Houdini katana Foundry Katana maya Autodesk Maya mobu Autodesk MotionBuilder MotionBuilder nuke Foundry Nuke openusd Universal Scene Description photoshop Adobe Photoshop premiere Adobe Premiere Pro Premiere Pro Adobe Premiere renderdoc shotgrid Autodesk Flow Production Tracking Flow Production Tracking substance3d_designer Adobe Substance 3D Designer Substance 3D Designer Substance Designer substance3d_painter Adobe Substance 3D Painter Substance 3D Painter Substance Painter unreal Unreal Engine UE4 UE5 虚幻引擎 UE zbrush obs OBS Studio OBS 录屏 OBS录屏 OBS 录制 OBS录制 liquigen Liquid Gen office-suite Microsoft Office Microsoft Excel Microsoft Word Microsoft Outlook 表格 电子表格 做表 spreadsheet Excel Word Outlook; application UI route: DCC-CUA dcc cua ui-control browser UI bounded list_apps list_windows launch_app discovery then exact PID HWND fresh observation latest snapshot post-action readback no generic Computer Use; local application path cache cached executable path ask before launch guide a new path"
     tags: "dcc, dcc-mcp, typed-tools, dcc-cua, ui-control, 3dsmax, aftereffects, blender, godot, houdini, katana, maya, mobu, nuke, openusd, photoshop, premiere, renderdoc, shotgrid, substance3d_designer, substance3d_painter, unreal, zbrush, obs, liquigen, office-suite"
   openclaw:
@@ -51,6 +51,31 @@ existing host/adapter discovery reports. Keep installed, registered, healthy
 and callable separate; report available, configuration-needed and installable
 options with their evidence. Unknown or disconnected is never “not installed”.
 Reuse the verified installers only after the user chooses setup.
+
+## DCC Buddy Desktop sidebar browser route
+
+When running inside the `DCC Buddy` desktop sidebar (`DCC_MCP_RUNTIME_SURFACE=desktop_sidebar`,
+`DCC_MCP_SIDEBAR_BROWSER=1`), or when the ambient
+`<sidebar-browser-context source="ambient-ui-state">` is present, `sidebar_browser_*` MCP tools
+are mounted, and the requested webpage or authenticated web session is already open in that
+sidebar browser without an explicit `dcc-cua` request:
+
+- Keep typed DCC-MCP tools (`dccmcp`) first for live DCC scene/asset operations.
+- For that already-open page or session, prefer the built-in `sidebar_browser_*` tools by default
+  (`sidebar_browser_get_tab_context` with a fail-closed `expected_url` for fast reads,
+  `sidebar_browser_snapshot` + `sidebar_browser_click`/`sidebar_browser_type` for interactive DOM
+  steps) instead of launching external Chrome/Edge or `dcc-cua`.
+- Opening a new tab with `sidebar_browser_open` is outside this reuse preference. A request for a
+  page or target that is not already open stays on `dcc-cua` unless the user explicitly asks to
+  open it in the sidebar browser.
+- Never automate passwords, SSO/2FA, CAPTCHAs, payments, or account-permission
+  decisions — call `sidebar_browser_request_handoff` so the user completes the step
+  directly in the sidebar.
+- This sidebar route binds to the exact tab from `sidebar_browser_get_tab_context` under the
+  `sidebar_browser_*` provider. The DCC-CUA `provider=... pid=... hwnd=...` attestation and
+  native window binding above apply only to the DCC-CUA route, not to this sidebar route.
+- Reserve `dcc-cua` for external browser windows, native desktop/DCC UI without typed tools,
+  or any explicit `dcc-cua` request (which remains a hard non-substitution boundary).
 
 ## Live application workflow
 
