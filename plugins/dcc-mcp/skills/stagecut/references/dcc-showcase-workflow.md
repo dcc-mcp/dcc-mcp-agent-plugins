@@ -8,7 +8,7 @@ window capture + declarative screenplay rendering to produce high-clarity DCC de
 
 - Keep shelves, viewport HUD, and scene outliner free of internal paths, personal plugins, or sensitive assets.
 - Discover live DCC instances with `dccmcp list` first. Never launch a replacement host if an authorized instance is already running.
-- For multi-agent visual companionship, optionally start `dcc-buddy ensure --capture-visible --json` (omit in headless CI).
+- For multi-agent visual companionship, start the companion with `dcc-buddy daemon --skin voxy` and check it with `dcc-buddy status --json` (omit in headless CI). Released `dcc-buddy v0.2.2` exposes `daemon`, `status`, `emit`, and `manifest`; use `dcc-buddy ensure --capture-visible` only when `dcc-buddy --help` / `dcc-buddy daemon --help` explicitly advertises those newer flags. See the dcc-cua `SWARM_COMPANION.md` reference for the capability boundary.
 
 ## 2. Bind the exact DCC window for StageCut
 

@@ -121,11 +121,11 @@ Versioned Skill links become available only after the corresponding Git tag is p
 ### stagecut
 
 - **Name**: stagecut
-- **Version**: 0.19.142
+- **Version**: 0.19.144
 - **Repository**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins
 - **Skill URL (current main)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/main/plugins/dcc-mcp/skills/stagecut
-- **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.142/plugins/dcc-mcp/skills/stagecut
-- **Install**: `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.142/dcc-mcp-skills-0.19.142.tgz dcc-mcp-skills install --skill stagecut --migrate`
+- **Skill URL (version tag)**: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/tree/v0.19.144/plugins/dcc-mcp/skills/stagecut
+- **Install**: `npx --yes --package https://github.com/dcc-mcp/dcc-mcp-agent-plugins/releases/download/v0.19.144/dcc-mcp-skills-0.19.144.tgz dcc-mcp-skills install --skill stagecut --agent codex`
 - **Description**: Record desktop, browser, and DCC-MCP application walkthroughs and render declarative JSON screenplays into verified VP9 WebM demo videos, PR demos, and annotated PNG screenshots with StageCut. Use when creating a PR demo video, recording a DCC-MCP showcase (Maya, Blender, Houdini, 3ds Max, Unreal, Photoshop, Godot), capturing browser UI flows, or annotating before/after screenshots with highlights, redactions, and captions.
 - **Tags**: stagecut, demo-video, pr-demo, dcc-showcase, screen-recording, screenplay, screenshot-annotation, vp9, webm, dcc-mcp
 

@@ -13,7 +13,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform Windows/macOS/Linux. Uses the independently installed StageCut CLI (stagecut) with replaceable LGPL 2.1 FFmpeg 8.1 shared libraries.
-    version: "0.19.142"
+    version: "0.19.144"
     search-hint: "stagecut demo video PR demo pull request video DCC showcase screen recording screenplay VP9 WebM screenshot annotate caption highlight redact before after 演示视频 PR视频 录屏 标注 截图"
     tags: "stagecut, demo-video, pr-demo, dcc-showcase, screen-recording, screenplay, screenshot-annotation, vp9, webm, dcc-mcp"
   openclaw:
@@ -100,7 +100,7 @@ stagecut annotate /abs/path/raw.png /abs/path/annotations.json -o /abs/path/anno
 2. Author `screenplay.json` (see [Screenplay contract](references/screenplay-contract.md)):
    - Trim dead setup/wait time with `clips`; speed up repetitive waits (`speed: 2`–`4`) rather than hiding state transitions.
    - Use `camera` zoom (`1.2`–`2.0`) only on dense panels, small buttons, or viewport details.
-   - Add `cursor` click beats, `shortcuts` key badges, `highlights` callouts, `captions`, and `privacy` redactions for secrets or local paths.
+   - Record pointer and shortcut beats in `recording.events`; use timed `edit.highlights`, `edit.captions`, and `edit.redactions` for callouts and for masking secrets or local paths.
    - Choose `cover.at_ms` at the clearest moment so PR thumbnails open on the strongest frame.
 3. Render and visually inspect 2–4 review PNG frames BEFORE full encoding:
 
