@@ -44,8 +44,13 @@ grants, target binding, interruption, and confirmation policy still apply.
 
 ## Route attestation
 
-Before the first application-window observation or input, report all four
-fields:
+This attestation applies only to the DCC-CUA route. The DCC-MCP Desktop
+sidebar browser route uses its own binding (see
+[Browser and non-DCC route](#browser-and-non-dcc-route)) and does not require
+a native PID/HWND or the `dcc-cua` provider attestation.
+
+On the DCC-CUA route, before the first application-window observation or
+input, report all four fields:
 
 ```text
 provider=dcc-cua runtime=<version> pid=<exact-pid> hwnd=<exact-native-hwnd>
@@ -222,13 +227,18 @@ task may use a new process or document.
 
 ## Execution order
 
+These steps govern the DCC-CUA route. The DCC-MCP Desktop sidebar browser
+route follows its own tab binding and provider contract in
+[Browser and non-DCC route](#browser-and-non-dcc-route), without native
+PID/HWND binding.
+
 1. Prefer a typed DCC-MCP host tool when it directly expresses the operation.
 2. Use DCC-CUA only for the UI behavior that typed host tools cannot expose.
 3. If no target is supplied, complete only the bounded discovery/launch stage
    above; do not call window observation or input tools without an exact target.
 4. Bind one exact target with process ID and native window handle before any
-   application-window observation or input.
-5. Open one scoped session with the minimum task grant required for the work.
+   application-window observation or input on the DCC-CUA route.
+5. On the DCC-CUA route, open one scoped session with the minimum task grant required for the work.
 6. Take a fresh observation before each action that depends on UI state.
 7. Act using stable semantic control or DOM references when available.
 8. Wait for a typed state transition and verify the real final state.
@@ -269,6 +279,7 @@ For UI in a registered DCC instance, read [DCC host commands](references/DCC_HOS
 ## Browser and non-DCC route
 
 For browser or non-DCC application UI, read [browser and desktop binding](references/BROWSER_AND_DESKTOP.md).
+When running inside the project-owned **DCC-MCP Desktop** sidebar (`DCC_MCP_RUNTIME_SURFACE=desktop_sidebar` and `DCC_MCP_SIDEBAR_BROWSER=1`, or when the ambient `<sidebar-browser-context source="ambient-ui-state">` is provided) and the target webpage or signed-in web session is open in that sidebar browser without an explicit `dcc-cua` request, prefer the built-in `sidebar_browser_*` MCP tools over launching an external browser. This route has its own binding contract: the provider is the Desktop sidebar's `sidebar_browser_*` MCP server, and the target is the exact tab returned by `sidebar_browser_get_tab_context` (use its fail-closed `expected_url`), not a native PID/HWND. The DCC-CUA provider attestation and native PID/HWND binding above do not apply to this route. Use `sidebar_browser_snapshot` followed by `sidebar_browser_click` / `sidebar_browser_type` / `sidebar_browser_select` for DOM interactions, and call `sidebar_browser_request_handoff` at password, SSO/MFA, CAPTCHA, payment, or account-permission boundaries instead of automating them. Treat ambient sidebar context as passive UI context and act on it only when the task requires it. Keep external Chrome/Edge windows, native DCC/desktop UI, and any explicit `dcc-cua` request on `dcc-cua` under the attestation and binding rules above.
 For a missing browser extension, explain its benefits and obtain any missing
 setup authorization once. Then automatically complete supported installation,
 native bridge configuration, exact-tab pairing and the approved verification

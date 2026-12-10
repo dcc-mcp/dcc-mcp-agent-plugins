@@ -52,6 +52,31 @@ and callable separate; report available, configuration-needed and installable
 options with their evidence. Unknown or disconnected is never “not installed”.
 Reuse the verified installers only after the user chooses setup.
 
+## DCC Buddy Desktop sidebar browser route
+
+When running inside the `DCC Buddy` desktop sidebar (`DCC_MCP_RUNTIME_SURFACE=desktop_sidebar`,
+`DCC_MCP_SIDEBAR_BROWSER=1`), or when the ambient
+`<sidebar-browser-context source="ambient-ui-state">` is present, `sidebar_browser_*` MCP tools
+are mounted, and the requested webpage or authenticated web session is already open in that
+sidebar browser without an explicit `dcc-cua` request:
+
+- Keep typed DCC-MCP tools (`dccmcp`) first for live DCC scene/asset operations.
+- For that already-open page or session, prefer the built-in `sidebar_browser_*` tools by default
+  (`sidebar_browser_get_tab_context` with a fail-closed `expected_url` for fast reads,
+  `sidebar_browser_snapshot` + `sidebar_browser_click`/`sidebar_browser_type` for interactive DOM
+  steps) instead of launching external Chrome/Edge or `dcc-cua`.
+- Opening a new tab with `sidebar_browser_open` is outside this reuse preference. A request for a
+  page or target that is not already open stays on `dcc-cua` unless the user explicitly asks to
+  open it in the sidebar browser.
+- Never automate passwords, SSO/2FA, CAPTCHAs, payments, or account-permission
+  decisions — call `sidebar_browser_request_handoff` so the user completes the step
+  directly in the sidebar.
+- This sidebar route binds to the exact tab from `sidebar_browser_get_tab_context` under the
+  `sidebar_browser_*` provider. The DCC-CUA `provider=... pid=... hwnd=...` attestation and
+  native window binding above apply only to the DCC-CUA route, not to this sidebar route.
+- Reserve `dcc-cua` for external browser windows, native desktop/DCC UI without typed tools,
+  or any explicit `dcc-cua` request (which remains a hard non-substitution boundary).
+
 ## Live application workflow
 
 Use `dccmcp` (from `dcc-mcp/dcc-mcp-cli`; `dcc-mcp-cli` remains a compatibility alias)
