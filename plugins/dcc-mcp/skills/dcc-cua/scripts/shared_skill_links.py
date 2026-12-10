@@ -32,7 +32,7 @@ AGENTS = {
     "replit": ".config/agents",
     "openclaw": ".openclaw",
 }
-SKILLS = {"dcc-cua", "dcc-mcp", "dcc-mcp-creator", "dcc-mcp-skills-creator", "dcc-model-quality", "dcc-tree-workflow"}
+SKILLS = {"dcc-cua", "dcc-mcp", "dcc-mcp-creator", "dcc-mcp-skills-creator", "dcc-model-quality", "dcc-tree-workflow", "stagecut"}
 CONFIG_ENV = {"codex": "CODEX_HOME", "claude-code": "CLAUDE_CONFIG_DIR"}
 
 
