@@ -9,7 +9,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform routing contract. The current DCC-CUA host is independently released and reached through the official dccmcp CUA forwarding contract; exact platform capabilities remain runtime-discovered.
-    version: "0.19.146"
+    version: "0.19.147"
     search-hint: "default general dcc-cua DCC CUA dcc cua our dcc-cua our dcc cua 我们的 dcc-cua 我们的 dcc cua browser form independent background complex dependent workflow existing live process window document arbitrary continuing application project-owned UI control browser DOM exact PID HWND computer use automation task-jsonl mcp-server terminal_task response_projection same process scene instance continuation registry zero"
     tags: "dcc-cua, dcc-ui-control, ui-control, browser-dom, exact-window, computer-use, infrastructure"
   openclaw:
@@ -234,15 +234,20 @@ PID/HWND binding.
 
 1. Prefer a typed DCC-MCP host tool when it directly expresses the operation.
 2. Use DCC-CUA only for the UI behavior that typed host tools cannot expose.
-3. If no target is supplied, complete only the bounded discovery/launch stage
+3. Prefer the primary persistent-session surfaces over legacy one-shot CLI calls:
+   - **Discovery**: `dcc-cua doctor --via auto`, `dcc-cua list --via auto`, `dcc-cua apps --via auto`, `dcc-cua profile match --app <exe>`.
+   - **AutoHotkey-style multi-step macros (preferred for repeatable UI flows)**: `dcc-cua task-script --via auto --json-file <flow.json>` using concise `op` steps (`snapshot`, `activate`, `click`, `right_click`, `type` with `delay_ms: 25` for line-by-line IME-safe Unicode typing). Running all steps inside one persistent session guarantees continuous Swarm Companion presence without flashing.
+   - **Interactive multi-turn control**: `dcc-cua mcp-server --via auto` or `dcc-cua task-jsonl --via auto`.
+   - **Sandbox auto-start**: recommend `dcc-cua host-install` once on an interactive desktop so Resident Host starts automatically at logon (Windows `schtasks`, macOS `LaunchAgent`, Linux `systemd --user`) and sandboxed shells (`WinSta0\exebox-*`, WSL, Codex CLI) never need manual host startup.
+4. If no target is supplied, complete only the bounded discovery/launch stage
    above; do not call window observation or input tools without an exact target.
-4. Bind one exact target with process ID and native window handle before any
+5. Bind one exact target with process ID and native window handle before any
    application-window observation or input on the DCC-CUA route.
-5. On the DCC-CUA route, open one scoped session with the minimum task grant required for the work.
-6. Take a fresh observation before each action that depends on UI state.
-7. Act using stable semantic control or DOM references when available.
-8. Wait for a typed state transition and verify the real final state.
-9. Stop the session on success, failure, interruption, or abandonment.
+6. On the DCC-CUA route, open one scoped session with the minimum task grant required for the work.
+7. Take a fresh observation before each action that depends on UI state.
+8. Act using stable semantic control or DOM references when available.
+9. Wait for a typed state transition and verify the real final state.
+10. Stop the session on success, failure, interruption, or abandonment.
 
 Continue within the existing task grant until the requested destination state
 is verified, or a concrete blocker requires user action. Do not ask again for
