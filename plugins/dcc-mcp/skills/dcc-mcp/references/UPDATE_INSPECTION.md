@@ -145,6 +145,32 @@ so do not publish the whole plan. Never upload the complete local diagnostic
 bundle or private source tree as an attachment by default.
 
 
+## Check Installed Skill Freshness
+
+An installed `dcc-mcp` Skill carries a static `metadata.dcc-mcp.version` in
+`SKILL.md` and an offline snapshot in `references/PRODUCTS.json`. During
+first-run onboarding or update checks:
+
+- Run `python scripts/first_run_report.py --pretty`: the helper fetches the
+  official catalog (`https://dcc-mcp.github.io/dcc-mcp-agent-plugins/catalog.json`)
+  itself, so freshness is checked on first run without a separately supplied
+  file. Pass `--offline` in an air-gapped environment. You may also pass a
+  version-only GitHub Release body via `--skill-release`; product counts are
+  backfilled from the official catalog so a same-version count change still
+  triggers a prompt.
+- When either the Skill version or product count does not match the latest
+  release (`skill.update_recommended: true`, including an unchanged version with
+  a changed product count), report the discrepancy and prompt the user to
+  update the Skill through their installation owner (`skills`, native plugin
+  marketplace, `npm`, or ClawHub); do not overwrite installed Skill files
+  automatically.
+- Treat `dccmcp dcc-types` output as the source of truth for supported products
+  only when its catalog source is live (`catalog.source: "live"` and not
+  offline). An offline/cache/bundled catalog is not live; `dccmcp list` (live
+  instances) only supplements runtime status and never defines support. Keep
+  `references/PRODUCTS.json` as the offline fallback so newly added applications
+  are discoverable through a live CLI catalog without a Skill reinstall.
+
 ## Quick, non-blocking update guidance
 
 Reuse Core's existing background refresh and cached `cli_update` evidence on

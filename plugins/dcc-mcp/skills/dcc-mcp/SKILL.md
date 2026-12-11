@@ -14,7 +14,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform Windows/macOS/Linux. Requires the independently installed official dccmcp CLI on PATH. Use --require-gateway and --agent-session-id when gateway stats are required.
-    version: "0.19.147"
+    version: "0.19.148"
     search-hint: "DCC-MCP typed tool discovery create edit inspect simulate animate render composite export automate 操作 控制 创建 编辑 检查 动画 渲染 合成 导出; released products: 3dsmax Autodesk 3ds Max 3ds Max aftereffects Adobe After Effects After Effects blender godot Godot Engine houdini SideFX Houdini katana Foundry Katana maya Autodesk Maya mobu Autodesk MotionBuilder MotionBuilder nuke Foundry Nuke openusd Universal Scene Description photoshop Adobe Photoshop premiere Adobe Premiere Pro Premiere Pro Adobe Premiere renderdoc shotgrid Autodesk Flow Production Tracking Flow Production Tracking substance3d_designer Adobe Substance 3D Designer Substance 3D Designer Substance Designer substance3d_painter Adobe Substance 3D Painter Substance 3D Painter Substance Painter unreal Unreal Engine UE4 UE5 虚幻引擎 UE zbrush obs OBS Studio OBS 录屏 OBS录屏 OBS 录制 OBS录制 liquigen Liquid Gen office-suite Microsoft Office Microsoft Excel Microsoft Word Microsoft Outlook 表格 电子表格 做表 spreadsheet Excel Word Outlook; application UI route: DCC-CUA dcc cua ui-control browser UI bounded list_apps list_windows launch_app discovery then exact PID HWND fresh observation latest snapshot post-action readback no generic Computer Use; local application path cache cached executable path ask before launch guide a new path"
     tags: "dcc, dcc-mcp, typed-tools, dcc-cua, ui-control, 3dsmax, aftereffects, blender, godot, houdini, katana, maya, mobu, nuke, openusd, photoshop, premiere, renderdoc, shotgrid, substance3d_designer, substance3d_painter, unreal, zbrush, obs, liquigen, office-suite"
   openclaw:
@@ -30,7 +30,7 @@ Generic image, table, browser, or marketplace requests alone do not select this 
 <!-- BEGIN GENERATED PRODUCT DISCOVERY ROUTING -->
 ## Released Product and Application UI Routing
 
-Load `references/PRODUCTS.json` only when released-product support, aliases, or routing are ambiguous; do not load every product record for unrelated tasks. Use typed DCC-MCP tools first.
+Treat `dccmcp dcc-types` as the source of truth for supported products only when its catalog is live: released CLI 0.23.2+ reports `catalog.source: "remote"` with `catalog.latest_checked: true` for an online lookup (`"live"` is also accepted); an offline invocation reports `cache`/`bundled` and is not live. `dccmcp list` (live instances) only supplements runtime status and never defines support. Load `references/PRODUCTS.json` only as an offline fallback when the CLI is unavailable or when resolving static aliases, and do not load every product record for unrelated tasks. Use typed DCC-MCP tools first.
 
 `DCC-CUA` and `ui-control` name one project-owned `dcc-cua` route for DCC application UI, browser UI, non-DCC application UI; they are not competing automation systems. An explicit DCC-CUA request is a hard provider boundary. Do not recommend or silently fall back to `Codex/OpenAI Computer Use`, `computer-use Skill`, `@oai/sky`, `Browser plugin`, `Chrome plugin`. If the project route is unavailable, repair it or report the blocker.
 
@@ -45,12 +45,19 @@ Discovery and packaging evidence do not claim licensed real-host validation.
 
 ## First-run environment guidance
 
-On the first task in a new environment, check CLI availability before invoking
-it. Use [First run](references/FIRST_RUN.md) for the safe version check and the
-existing host/adapter discovery reports. Keep installed, registered, healthy
-and callable separate; report available, configuration-needed and installable
-options with their evidence. Unknown or disconnected is never “not installed”.
-Reuse the verified installers only after the user chooses setup.
+On the first task in a new environment, check CLI availability, installed Skill
+freshness (comparing the Skill's `metadata.dcc-mcp.version` and product counts
+against the latest release), and live supported products before invoking tools.
+Use [First run](references/FIRST_RUN.md) for the safe version check, Skill
+freshness prompt when outdated, and host/adapter discovery reports. Treat
+`dccmcp dcc-types` as the source of truth only when its catalog is live
+(`catalog.source: "remote"` plus `catalog.latest_checked: true` on released
+CLI 0.23.2+; not offline/cache/bundled); `dccmcp list` only supplements
+runtime status. Use `references/PRODUCTS.json` only as an offline fallback. Keep
+installed, registered, healthy and callable separate; report available,
+configuration-needed and installable options with their evidence. Unknown or
+disconnected is never “not installed”. Reuse the verified installers only after
+the user chooses setup.
 
 ## DCC Buddy Desktop sidebar browser route
 
@@ -276,7 +283,9 @@ For these requests:
 
 1. **Prefer structured DCC-MCP tools** over direct application scripting,
    DCC UI Control, generic Computer Use, or shell automation.
-2. If host support is unclear, run `dccmcp dcc-types`; use its exact
+2. Treat a live `dccmcp dcc-types` catalog as the source of truth for supported
+   products (using `references/PRODUCTS.json` only as an offline fallback);
+   `dccmcp list` only inventories running instances. Use the returned exact
    `dcc_type` value instead of guessing aliases.
 3. Inventory live instances before choosing a host. If more than one matching
    instance exists, use task context or ask the user which scene/session owns
@@ -552,9 +561,19 @@ Read after a failed operation or when reviewing reusable friction; never replay 
 
 ## Updates, Components, and Marketplace Maintenance
 
-Check the installed CLI and Server versions before reporting available upgrades.
-For an explicitly requested CLI upgrade, use the documented procedure for its
-installation method. See [CLI setup](references/CLI_CHEATSHEET.md#cli-setup).
+Check the installed Skill (`metadata.dcc-mcp.version` and bundled product
+counts vs the latest Skill release via [First run](references/FIRST_RUN.md)),
+CLI, and Server versions before reporting available upgrades. When the
+installed Skill version or product count does not match the latest release
+(first run fetches the official catalog itself, so no release file is needed),
+prompt the user to update the Skill through their installation method; keep a
+live `dccmcp dcc-types` catalog (`catalog.source: "remote"` and
+`catalog.latest_checked: true` on released CLI 0.23.2+; not offline/cache/bundled)
+as the source of truth for supported products so newly added applications are
+visible even before reinstalling the Skill; `dccmcp list` only supplements
+runtime status.
+For an explicitly requested CLI upgrade, use the documented procedure
+for its installation method. See [CLI setup](references/CLI_CHEATSHEET.md#cli-setup).
 Use the Server, DCC-CUA, and DCC Buddy release channels for those components:
 
 ```bash

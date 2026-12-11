@@ -14,11 +14,18 @@ python scripts/first_run_report.py --pretty
 ```
 
 The helper checks the selected executable's availability without launching it,
-reads the existing user-provided app-path cache, and labels bundled product
-metadata as a snapshot. It never scans the filesystem, contacts a gateway,
-installs, launches, or uploads anything. Missing on this lookup means missing
-from the selected path, not absent everywhere. A cached path is not proof of a
-working installation. Unknown versions remain null.
+reads the installed `SKILL.md` version (`metadata.dcc-mcp.version`), reads the
+existing user-provided app-path cache, and labels bundled `PRODUCTS.json`
+metadata as an offline snapshot fallback. It also makes one bounded, read-only
+GET of the official public Skill catalog
+(`https://dcc-mcp.github.io/dcc-mcp-agent-plugins/catalog.json`) so the version
+and product-count freshness check runs on first use without a separately
+supplied release file. Pass `--offline` to disable that request (for example in
+an air-gapped environment); unavailable/oversized/malformed responses are
+treated as absent evidence, never as "current". It never scans the filesystem,
+contacts a gateway, installs, launches, or uploads anything. Missing on this
+lookup means missing from the selected path, not absent everywhere. A cached
+path is not proof of a working installation. Unknown versions remain null.
 
 If missing, explain that the Skill is present but the CLI is needed for the
 requested workflow. After setup consent, follow [official CLI setup](CLI_CHEATSHEET.md#cli-setup).
@@ -35,7 +42,37 @@ from a merged source change alone.
 ## 2. Collect the existing reports at the right boundary
 
 For an inspection-capable binary, capture `update inspect --offline` or an
-online inspection when freshness is needed. Preserve both the original report
+online inspection when freshness is needed, plus the live CLI product catalog
+and latest Skill release metadata when available:
+
+```bash
+dccmcp --output json dcc-types
+dccmcp --output json list
+```
+
+Treat `dccmcp dcc-types` output as the source of truth for supported products
+**only when the catalog is live**: on released CLI 0.23.2+ an online lookup
+reports `catalog.source: "remote"` with `catalog.latest_checked: true`
+(`"live"` is also accepted for older builds). An offline/cache/bundled
+`dcc-types` catalog, or a remote source without a successful live check, is not
+a source of truth; use `references/PRODUCTS.json` as the offline fallback when
+the CLI is unavailable or offline. `dccmcp list` (live instance inventory)
+only supplements runtime status and never defines which products are supported.
+Adding a new application to the CLI/Core catalog makes it visible through a
+live `dccmcp dcc-types` lookup without reinstalling the whole Skill.
+
+Check Skill freshness by comparing the installed Skill version
+(`metadata.dcc-mcp.version` in `SKILL.md`) and bundled product counts in
+`references/PRODUCTS.json` against the latest release. The default invocation
+already fetches the official `catalog.json`; pass a version-only GitHub Release
+body via `--skill-release` and product counts are backfilled from the catalog.
+The check also runs on a first-run invocation that supplies no release file at
+all. When `skill.update_recommended: true` from a version or product-count
+mismatch (including the same Skill version with a changed product count),
+prompt the user to update the Skill using their installation method instead of
+updating automatically.
+
+Preserve both the original report
 and its source evidence; installed receipt, executing CLI, bundled Core, and a
 separately running gateway/adapter are different versions.
 
@@ -74,11 +111,15 @@ Save explicitly selected, current-environment JSON outputs and compose them:
 ```bash
 python scripts/first_run_report.py --cli <selected-cli> \
   --host-manifest host-list.json --host-report host-doctor.json \
-  --decision local-blender-decision.json --update-report update-inspection.json --pretty
+  --decision local-blender-decision.json --update-report update-inspection.json \
+  --dcc-types dcc-types.json --live-list live-list.json \
+  --skill-release skill-catalog.json --pretty
 ```
 
 Each `--decision` accepts one existing Core discovery-decision v1 object and
-can be repeated for different products. This first report is local-only:
+can be repeated for different products. `--offline` skips the catalog fetch when
+the environment has no network; `--skill-catalog-url` is for a verified mirror
+only (the default is the official endpoint). This first report is local-only:
 `--runtime-scope remote` fails closed before projecting local host/cache evidence.
 Use the separate remote workflow above instead. The helper does not fetch, execute commands from, or attest the
 origin of these files. The agent must bind them to this environment, selected
