@@ -723,6 +723,32 @@ class FirstRunReportTests(unittest.TestCase):
             urlopen.return_value.read = lambda size: b"{not json"
             self.assertIsNone(REAL_FETCH())
 
+    def test_fetch_treats_incomplete_read_as_absent_evidence(self):
+        """NACK P2: a truncated HTTP response degrades to no evidence."""
+        import http.client
+
+        with patch.object(REPORT.urllib.request, "urlopen") as urlopen:
+            urlopen.return_value.__enter__ = lambda self: self
+            urlopen.return_value.__exit__ = lambda *args: None
+            urlopen.return_value.read = lambda size: (_ for _ in ()).throw(
+                http.client.IncompleteRead(b"partial")
+            )
+            self.assertIsNone(REAL_FETCH())
+
+    def test_unorderable_catalog_version_cannot_override_stable_release(self):
+        """NACK P2: an unparsable fetched version must not supersede a valid one."""
+        explicit = {
+            "tag_name": "v0.19.141",
+            "released_cli_types_count": 51,
+        }
+        REPORT.fetch_skill_release.return_value = {
+            "version": "0.19.141.1",
+            "released_product_source": {"reported_total": 999},
+        }
+        result = self.report(skill_version="0.19.141", skill_release=explicit)["skill"]
+        self.assertEqual("0.19.141", result["latest_version"])
+        self.assertEqual(51, result["latest_products"]["released_cli_types_count"])
+
     def test_version_only_release_gets_product_counts_backfilled(self):
         """NACK P2: same version with changed product count must still prompt."""
         github_release = {"tag_name": "v0.19.140"}

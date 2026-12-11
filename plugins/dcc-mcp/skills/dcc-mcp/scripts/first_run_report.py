@@ -11,6 +11,7 @@ launches, uploads, contacts a gateway, or executes report text.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import platform
 import re
@@ -64,7 +65,7 @@ def fetch_skill_release(
         )
         with urllib.request.urlopen(request, timeout=timeout) as response:
             raw = response.read(MAX_BYTES + 1)
-    except (OSError, ValueError):
+    except (OSError, ValueError, http.client.HTTPException):
         return None
     if len(raw) > MAX_BYTES:
         return None
@@ -143,8 +144,8 @@ def _merge_release_counts(
     Counts are compared by meaning, never by raw field name: an explicit value
     in any supported shape (e.g. `sources.released_cli.reported_total`) wins over
     a backfilled catalog field. A different-version or offline/errored catalog
-    is never used to fill counts, and a newer official catalog supersedes a
-    stale explicit release as a whole.
+    is never used to fill counts, and only a strictly newer, orderable official
+    catalog supersedes a stale explicit release as a whole.
     """
     merged = dict(explicit)
     if not isinstance(fetched, dict) or not fetched:
@@ -156,10 +157,12 @@ def _merge_release_counts(
     if fetched_version != explicit_version:
         explicit_semver = stable_version(explicit_version)
         fetched_semver = stable_version(fetched_version)
+        # Only a strictly newer, orderable official catalog supersedes a
+        # stable explicit release. An unorderable fetched version is absent
+        # evidence and must never masquerade as a newer release.
         if (
-            explicit_semver is None
-            or fetched_semver is None
-            or fetched_semver > explicit_semver
+            fetched_semver is not None
+            and (explicit_semver is None or fetched_semver > explicit_semver)
         ):
             return dict(fetched) if not _offline_release_evidence(fetched) else merged
         return merged
