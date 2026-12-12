@@ -71,10 +71,18 @@ stagecut screenshot --window WINDOW_ID -o /abs/path/raw.png --json
 
 ### Browser recordings and existing capture manifests
 
-For DCC-MCP web, AuroraView and embedded browser demonstrations, bind the
-authorized window with project dcc-cua through DCC-MCP `ui-control` first.
-Keep observation and input on that route. If the binding fails, stop and
-report the missing prerequisite.
+Use project dcc-cua through DCC-MCP `ui-control` for native windows, external
+browsers, AuroraView and DCC-MCP application demos. Bind and report the exact
+provider, runtime, PID and HWND before observing or interacting. Keep that route
+for every explicit dcc-cua request or project requirement. If it cannot bind
+the target, stop and report the missing prerequisite.
+
+For a page already open in the DCC Buddy sidebar, check the
+sidebar policy in the suite’s `dcc-cua` skill under “Browser and non-DCC route”.
+Only when it applies and no user or project rule requires dcc-cua, use
+`sidebar_browser_get_tab_context` and bind subsequent `sidebar_browser_*`
+operations to that exact tab and `expected_url`. A tab binding grants no
+native window capture. Never switch routes after a failed binding.
 
 Outside those projects and any explicit dcc-cua request, `scripts/capture.mjs`
 is available when a CDP recording is specifically requested. For an existing

@@ -299,7 +299,18 @@ status update or ordinary chat does not qualify. Keep overlays off clean
 captures, respect reduced motion and clear them when dispatch ends. Require
 matching readback before showing success.
 
-When `dcc-buddy-daemon` (or the **DCC Buddy** desktop app) is running, `dcc-cua-host` automatically emits `SessionStart`/`SessionEnd`, `Status(capture)`, `Orav(observe)`, and session-attributed `Interaction` (`type|click|long_press|drag|scrub`) events to the daemon, and performs a synchronous `YieldOverlay` (**15 ms** timeout budget) + `RestoreOverlay` handoff around every `pixels_only` capture so zero-trust screenshots stay clean. Only for an authorized dispatch with companion feedback, start the daemon with `dcc-buddy daemon [--skin voxy]` (or `dcc-buddy-daemon [--skin voxy]`) and inspect state with `dcc-buddy status --json` (newer builds that advertise `dcc-buddy ensure` in `dcc-buddy --help` may use `ensure`; released `v0.2.2` exposes `daemon`, `status`, `emit`, and `manifest`). When the daemon is absent or `DCC_BUDDY_DISABLE=1` is set, all client hooks no-op in `< 2 ns` with no legacy fallback overlay. Quick probes (`list`, `ping`, `doctor`) stay silent. Read [Visual Companion & Presence](references/SWARM_COMPANION.md) for `dccmcp components ensure dcc-buddy`, maximized-window ergonomics, 7-status reducer rules, `--skin`, and `dcc-buddy emit` showcases.
+When `dcc-buddy-daemon` (or the **DCC Buddy** desktop app) is running, `dcc-cua-host` automatically emits `SessionStart`/`SessionEnd`, `Status(capture)`, `Orav(observe)`, and session-attributed `Interaction` (`type|click|long_press|drag|scrub`) events to the daemon, and performs a synchronous `YieldOverlay` (**15 ms** timeout budget) + `RestoreOverlay` handoff around every `pixels_only` capture so zero-trust screenshots stay clean.
+
+For an authorized dispatch with companion feedback, start the daemon **before
+the host initializes its client**. Use `dcc-buddy daemon [--skin voxy]` or
+`dcc-buddy-daemon [--skin voxy]` and verify `dcc-buddy status --json`.
+Only use `ensure` when `dcc-buddy --help` advertises it. On v0.2.2 a client
+initialized without the daemon stays inactive. If it connected too early or
+lost its worker, start the daemon first, then restart the client process at
+a safe point. Preserve unsaved work and obtain authorization before restarting
+a user's host. Daemon readiness never triggers a pet by itself.
+
+When the daemon is absent or `DCC_BUDDY_DISABLE=1` is set, all client hooks no-op in `< 2 ns` with no legacy fallback overlay. Quick probes (`list`, `ping`, `doctor`) stay silent. Read [Visual Companion & Presence](references/SWARM_COMPANION.md) for `dccmcp components ensure dcc-buddy`, maximized-window ergonomics, 7-status reducer rules, `--skin`, and `dcc-buddy emit` showcases.
 
 - **Headless / Docker / CI / SSH / Cloud VM safety**: When running inside a headless container, CI runner, SSH session, or cloud Personal Agent VM without a local desktop display, **do NOT run `dccmcp components ensure dcc-buddy`, `dcc-buddy ensure`, or start `dcc-buddy-daemon`** (unless the user explicitly asks for `dcc-buddy-daemon --headless` HTTP/SSE state aggregation). All `dcc-mcp-gateway`, `dccmcp`, `dcc-cua-host`, and Python `dcc_mcp_core` hooks carry zero GUI library dependencies and automatically degrade to a `< 2 ns` zero-cost in-memory no-op (or set `DCC_BUDDY_DISABLE=1` to skip even the initial socket probe).
 
