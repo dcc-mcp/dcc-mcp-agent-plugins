@@ -1,24 +1,24 @@
 {
   "repository": "https://github.com/dcc-mcp/dcc-cua.git",
-  "commit": "4efa19649181593fef8a6ba2d6c003a725a188d1",
+  "commit": "407adb229cce6c713dbf7bb2745c9d643722b756",
   "skill_path": "plugins/dcc-cua-computer-use/skills/dcc-model-quality",
   "upstream_sha256": {
     "LICENSE": "b497f43f3f2affae408c4926dfcef62b5725e231a2976f2f24ee4aa3f2e152a7",
-    "SKILL.md": "4461fe01c9fe6d83cfd1cbdb16295e7a38ce97e5d0cce851d0089aa3bdb294e0",
-    "references/host-tools.md": "38fa063e7da7c8ce8f18627d142d45426ac9ae3431d5ee675241d28b49a08e52",
-    "scripts/check_obj.py": "c95571182cb2d8d8932692fe80407ec16d69f0b4df2b3787ca250916ae10f2c4"
+    "SKILL.md": "b2831b8cd0b22d5e7400d31a87cf9e0c73d0b679cd42f7d078bc6ddf3bc53a4d",
+    "references/host-tools.md": "c5f67a7e54982c8f6052f4dd05fe13209f1e4a715d4267b3c8fa89c81c73a8e6",
+    "scripts/check_obj.py": "3e091997fcbeaed44f6a71efc54e88555ccd46512735df0eaff89aaf78b8f1b2"
   },
   "projection": {
-    "SKILL.md": "metadata.dcc-mcp.version -> \"0.19.149\"",
+    "SKILL.md": "metadata.dcc-mcp.version -> \"0.19.150\"",
     "LICENSE": "bundled upstream license -> MIT-0",
     "SKILL.md.license": "MIT -> MIT-0",
     "agents/openai.yaml": "Codex interface metadata for the DCC-MCP suite"
   },
   "sha256": {
     "LICENSE": "0f10111e45e6f21b81886b0caabd92b3c4165c635c1efff90547389ba5567cbf",
-    "SKILL.md": "92c1a33b7989be2c76d2ee005db26cf54219abb7a2776ad890a3ec25ec241c7d",
+    "SKILL.md": "1b4101416cab4a899ab6b5969d4d35dd35ca4bf8fefd7ad9c0a330ac7da14297",
     "agents/openai.yaml": "1f37f057ed33aac07ba9ff2ef79c9c486f3f6e7e576ccdca9832f0fa80368d2e",
-    "references/host-tools.md": "38fa063e7da7c8ce8f18627d142d45426ac9ae3431d5ee675241d28b49a08e52",
-    "scripts/check_obj.py": "c95571182cb2d8d8932692fe80407ec16d69f0b4df2b3787ca250916ae10f2c4"
+    "references/host-tools.md": "c5f67a7e54982c8f6052f4dd05fe13209f1e4a715d4267b3c8fa89c81c73a8e6",
+    "scripts/check_obj.py": "3e091997fcbeaed44f6a71efc54e88555ccd46512735df0eaff89aaf78b8f1b2"
   }
 }
