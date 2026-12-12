@@ -9,7 +9,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: "dcc-mcp-core 0.17+, Python 3.7+"
-    version: "0.19.148"
+    version: "0.19.149"
     search-hint: >-
       create DCC MCP adapter, Nuke MCP, DccServerBase, HostExecutionBridge,
       dispatcher, readiness, resources, gateway, Blender, 3ds Max, Unreal,
@@ -108,11 +108,11 @@ the server from its exact target environment. Gateway Admin is check-only.
    - [CORE_ESCALATION_CHECKLIST.md](references/CORE_ESCALATION_CHECKLIST.md) before adding adapter-local glue.
     - [TESTING_AND_RELEASE.md](references/TESTING_AND_RELEASE.md) before validating or publishing.
     - **Python 3.7 policy**: native py37 is an LTS profile with no automatic calendar expiry. Verify the aggregate Python 3.7 gate is green and `requires-python = ">=3.7"` is unchanged before any release. `py37-lite` fallback does NOT satisfy release gates. Removal requires an accepted superseding ADR, a major release, and at least 180 days of notice.
-    - [docs/guide/gateway.md](../../docs/guide/gateway.md) for gateway daemon lifecycle details.
-    - [docs/guide/adapter-install-lifecycle.md](../../docs/guide/adapter-install-lifecycle.md) for sidecar launch/readiness details.
-    - [docs/guide/adapter-release-checklist.md](../../docs/guide/adapter-release-checklist.md) for release train compliance.
-    - [docs/guide/new-adapter-onboarding.md](../../docs/guide/new-adapter-onboarding.md) for new adapter scaffolding.
-    - [docs/guide/adapter-compatibility-matrix.md](../../docs/guide/adapter-compatibility-matrix.md) for the per-DCC compatibility table.
+    - [docs/guide/gateway.md](https://github.com/dcc-mcp/dcc-mcp-core/blob/696e96494ecb779b6052f0dd4bf5e90dd6bf324b/docs/guide/gateway.md) for gateway daemon lifecycle details.
+    - [docs/guide/adapter-install-lifecycle.md](https://github.com/dcc-mcp/dcc-mcp-core/blob/696e96494ecb779b6052f0dd4bf5e90dd6bf324b/docs/guide/adapter-install-lifecycle.md) for sidecar launch/readiness details.
+    - [docs/guide/adapter-release-checklist.md](https://github.com/dcc-mcp/dcc-mcp-core/blob/696e96494ecb779b6052f0dd4bf5e90dd6bf324b/docs/guide/adapter-release-checklist.md) for release train compliance.
+    - [docs/guide/new-adapter-onboarding.md](https://github.com/dcc-mcp/dcc-mcp-core/blob/696e96494ecb779b6052f0dd4bf5e90dd6bf324b/docs/guide/new-adapter-onboarding.md) for new adapter scaffolding.
+    - [docs/guide/adapter-compatibility-matrix.md](https://github.com/dcc-mcp/dcc-mcp-core/blob/696e96494ecb779b6052f0dd4bf5e90dd6bf324b/docs/guide/adapter-compatibility-matrix.md) for the per-DCC compatibility table.
 4. Start from `DccServerBase` + `DccServerOptions.from_env(...)`.
    Classify the runtime lifetime explicitly:
    - Embedded adapter: the service owner is the DCC process; no separate host PID is needed.
@@ -283,7 +283,7 @@ bundled as default skills. Then scaffold the adapter around core primitives:
 
 When asked to expose an internal asset, render-farm, review, or production
 service, stay in the supplied private project and start with
-[`examples/remote-server`](../../examples/remote-server). It is a standalone
+[`examples/remote-server`](https://github.com/dcc-mcp/dcc-mcp-core/tree/696e96494ecb779b6052f0dd4bf5e90dd6bf324b/examples/remote-server). It is a standalone
 service despite the historical directory name: it binds to loopback for local
 development, discovers a bundled example Skill, and needs no DCC process or GitHub
 repository.

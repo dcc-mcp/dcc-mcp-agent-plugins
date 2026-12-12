@@ -9,7 +9,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform routing contract. The current DCC-CUA host is independently released and reached through the official dccmcp CUA forwarding contract; exact platform capabilities remain runtime-discovered.
-    version: "0.19.148"
+    version: "0.19.149"
     search-hint: "default general dcc-cua DCC CUA dcc cua our dcc-cua our dcc cua 我们的 dcc-cua 我们的 dcc cua browser form independent background complex dependent workflow existing live process window document arbitrary continuing application project-owned UI control browser DOM exact PID HWND computer use automation task-jsonl mcp-server terminal_task response_projection same process scene instance continuation registry zero"
     tags: "dcc-cua, dcc-ui-control, ui-control, browser-dom, exact-window, computer-use, infrastructure"
   openclaw:
@@ -44,7 +44,7 @@ grants, target binding, interruption, and confirmation policy still apply.
 
 ## Route attestation
 
-This attestation applies only to the DCC-CUA route. The DCC-MCP Desktop
+This attestation applies only to the DCC-CUA route. The DCC Buddy
 sidebar browser route uses its own binding (see
 [Browser and non-DCC route](#browser-and-non-dcc-route)) and does not require
 a native PID/HWND or the `dcc-cua` provider attestation.
@@ -227,7 +227,7 @@ task may use a new process or document.
 
 ## Execution order
 
-These steps govern the DCC-CUA route. The DCC-MCP Desktop sidebar browser
+These steps govern the DCC-CUA route. The DCC Buddy sidebar browser
 route follows its own tab binding and provider contract in
 [Browser and non-DCC route](#browser-and-non-dcc-route), without native
 PID/HWND binding.
@@ -284,7 +284,7 @@ For UI in a registered DCC instance, read [DCC host commands](references/DCC_HOS
 ## Browser and non-DCC route
 
 For browser or non-DCC application UI, read [browser and desktop binding](references/BROWSER_AND_DESKTOP.md).
-When running inside the project-owned **DCC-MCP Desktop** sidebar (`DCC_MCP_RUNTIME_SURFACE=desktop_sidebar` and `DCC_MCP_SIDEBAR_BROWSER=1`, or when the ambient `<sidebar-browser-context source="ambient-ui-state">` is provided) and the target webpage or signed-in web session is open in that sidebar browser without an explicit `dcc-cua` request, prefer the built-in `sidebar_browser_*` MCP tools over launching an external browser. This route has its own binding contract: the provider is the Desktop sidebar's `sidebar_browser_*` MCP server, and the target is the exact tab returned by `sidebar_browser_get_tab_context` (use its fail-closed `expected_url`), not a native PID/HWND. The DCC-CUA provider attestation and native PID/HWND binding above do not apply to this route. Use `sidebar_browser_snapshot` followed by `sidebar_browser_click` / `sidebar_browser_type` / `sidebar_browser_select` for DOM interactions, and call `sidebar_browser_request_handoff` at password, SSO/MFA, CAPTCHA, payment, or account-permission boundaries instead of automating them. Treat ambient sidebar context as passive UI context and act on it only when the task requires it. Keep external Chrome/Edge windows, native DCC/desktop UI, and any explicit `dcc-cua` request on `dcc-cua` under the attestation and binding rules above.
+When running inside the project-owned **DCC Buddy** sidebar (`DCC_MCP_RUNTIME_SURFACE=desktop_sidebar` and `DCC_MCP_SIDEBAR_BROWSER=1`, or when the ambient `<sidebar-browser-context source="ambient-ui-state">` is provided) and the target webpage or signed-in web session is open in that sidebar browser without an explicit `dcc-cua` request, prefer the built-in `sidebar_browser_*` MCP tools over launching an external browser. This route has its own binding contract: the provider is the Desktop sidebar's `sidebar_browser_*` MCP server, and the target is the exact tab returned by `sidebar_browser_get_tab_context` (use its fail-closed `expected_url`), not a native PID/HWND. The DCC-CUA provider attestation and native PID/HWND binding above do not apply to this route. Use `sidebar_browser_snapshot` followed by `sidebar_browser_click` / `sidebar_browser_type` / `sidebar_browser_select` for DOM interactions, and call `sidebar_browser_request_handoff` at password, SSO/MFA, CAPTCHA, payment, or account-permission boundaries instead of automating them. Treat ambient sidebar context as passive UI context and act on it only when the task requires it. Keep external Chrome/Edge windows, native DCC/desktop UI, and any explicit `dcc-cua` request on `dcc-cua` under the attestation and binding rules above.
 For a missing browser extension, explain its benefits and obtain any missing
 setup authorization once. Then automatically complete supported installation,
 native bridge configuration, exact-tab pairing and the approved verification
@@ -293,7 +293,24 @@ runtime; `unpaired` alone does not block other authorized browser routes.
 
 ## Visual Companion (`dcc-buddy`)
 
-When `dcc-buddy-daemon` (or the **DCC Buddy** desktop app) is running, `dcc-cua-host` automatically emits `SessionStart`/`SessionEnd`, `Status(capture)`, `Orav(observe)`, and session-attributed `Interaction` (`type|click|long_press|drag|scrub`) events to the daemon, and performs a synchronous `YieldOverlay` (**15 ms** timeout budget) + `RestoreOverlay` handoff around every `pixels_only` capture so zero-trust screenshots stay clean. On interactive desktops, start the daemon with `dcc-buddy daemon [--skin voxy]` (or `dcc-buddy-daemon [--skin voxy]`) and inspect state with `dcc-buddy status --json` (newer builds that advertise `dcc-buddy ensure` in `dcc-buddy --help` may use `ensure`; released `v0.2.2` exposes `daemon`, `status`, `emit`, and `manifest`). When the daemon is absent or `DCC_BUDDY_DISABLE=1` is set, all client hooks no-op in `< 2 ns` with no legacy fallback overlay. Quick probes (`list`, `ping`, `doctor`) stay silent. Read [Visual Companion & Presence](references/SWARM_COMPANION.md) for `dccmcp components ensure dcc-buddy`, maximized-window ergonomics, 7-status reducer rules, `--skin`, and `dcc-buddy emit` showcases.
+For DCC Buddy, keep the human portrait in conversation. Display a pet
+only while an explicit MCP or CUA dispatch is active. A running daemon,
+status update or ordinary chat does not qualify. Keep overlays off clean
+captures, respect reduced motion and clear them when dispatch ends. Require
+matching readback before showing success.
+
+When `dcc-buddy-daemon` (or the **DCC Buddy** desktop app) is running, `dcc-cua-host` automatically emits `SessionStart`/`SessionEnd`, `Status(capture)`, `Orav(observe)`, and session-attributed `Interaction` (`type|click|long_press|drag|scrub`) events to the daemon, and performs a synchronous `YieldOverlay` (**15 ms** timeout budget) + `RestoreOverlay` handoff around every `pixels_only` capture so zero-trust screenshots stay clean.
+
+For an authorized dispatch with companion feedback, start the daemon **before
+the host initializes its client**. Use `dcc-buddy daemon [--skin voxy]` or
+`dcc-buddy-daemon [--skin voxy]` and verify `dcc-buddy status --json`.
+Only use `ensure` when `dcc-buddy --help` advertises it. On v0.2.2 a client
+initialized without the daemon stays inactive. If it connected too early or
+lost its worker, start the daemon first, then restart the client process at
+a safe point. Preserve unsaved work and obtain authorization before restarting
+a user's host. Daemon readiness never triggers a pet by itself.
+
+When the daemon is absent or `DCC_BUDDY_DISABLE=1` is set, all client hooks no-op in `< 2 ns` with no legacy fallback overlay. Quick probes (`list`, `ping`, `doctor`) stay silent. Read [Visual Companion & Presence](references/SWARM_COMPANION.md) for `dccmcp components ensure dcc-buddy`, maximized-window ergonomics, 7-status reducer rules, `--skin`, and `dcc-buddy emit` showcases.
 
 - **Headless / Docker / CI / SSH / Cloud VM safety**: When running inside a headless container, CI runner, SSH session, or cloud Personal Agent VM without a local desktop display, **do NOT run `dccmcp components ensure dcc-buddy`, `dcc-buddy ensure`, or start `dcc-buddy-daemon`** (unless the user explicitly asks for `dcc-buddy-daemon --headless` HTTP/SSE state aggregation). All `dcc-mcp-gateway`, `dccmcp`, `dcc-cua-host`, and Python `dcc_mcp_core` hooks carry zero GUI library dependencies and automatically degrade to a `< 2 ns` zero-cost in-memory no-op (or set `DCC_BUDDY_DISABLE=1` to skip even the initial socket probe).
 
