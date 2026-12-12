@@ -3,3 +3,6 @@
 /plugins/dcc-mcp/skills/dcc-model-quality/** -text
 /scripts/downstream_overrides/** -text
 /tests/checkpoint_override_regression.py -text
+
+# Preserve the recorded SHA-256 of the generated vector on Windows.
+/brand/dcc-mcp-agent-plugins.svg text eol=lf
