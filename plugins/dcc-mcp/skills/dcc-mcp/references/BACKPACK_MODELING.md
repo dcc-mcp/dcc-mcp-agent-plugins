@@ -8,6 +8,12 @@ Blender fixture. The [source manifest](backpack-modeling/source.json) pins the
 exact DCC-CUA commit and file hashes. Run the bundled files directly from the
 skill installation.
 
+For each pack and the assembled scene, follow the
+[model quality review](../../dcc-model-quality/SKILL.md). Record a full orbit
+before sampling silhouettes at 30-degree intervals from the encoded video.
+Compare strap clearance, seams, grounding and occlusion at every angle. After
+repairs, reopen the asset and repeat the orbit with the same camera and framing.
+
 For a hand-built demonstration, use the [native UI plan and workflow index](backpack-modeling/references/native-ui.md).
 The same guide includes a runnable [Task JSONL modeling and crash-resume example](backpack-modeling/references/native-ui.md#run-the-task-jsonl-modeling-and-recovery-example) backed by the bundled [task_jsonl_modeling.py](backpack-modeling/scripts/task_jsonl_modeling.py).
 Observe the current modeling context, group known toolbar actions and shortcuts into a bounded CUA plan, and verify each geometry milestone in the application. The installed index compiler takes reviewed operation notes from multiple DCCs and writes a separate version- and mode-scoped knowledge root for each profile.
