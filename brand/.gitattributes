@@ -1,0 +1,2 @@
+# Preserve the recorded SHA-256 of the generated vector on Windows.
+/dcc-mcp-agent-plugins.svg text eol=lf
