@@ -2,9 +2,9 @@
 
 Browser work remains inside project-owned DCC-MCP routes. For external Chrome/Edge windows and other browser targets, use the Host's typed DCC-CUA browser surface and `browser_dom` capabilities; for non-DCC native desktop applications, keep native DCC-CUA actions instead of `browser_dom`. Route all of them through `dcc-cua` (including any explicit `dcc-cua` request), never a third-party Browser or Chrome plugin.
 
-### DCC-MCP Desktop Built-in Sidebar Browser (`desktop_sidebar`)
+### DCC Buddy Built-in Sidebar Browser (`desktop_sidebar`)
 
-When the agent runs inside **DCC-MCP Desktop** (`DCC_MCP_RUNTIME_SURFACE=desktop_sidebar` and `DCC_MCP_SIDEBAR_BROWSER=1`, or when `<sidebar-browser-context source="ambient-ui-state">` is present) and the target webpage or authenticated web session is already open in the built-in sidebar browser (with no explicit `dcc-cua` request):
+When the agent runs inside **DCC Buddy** (`DCC_MCP_RUNTIME_SURFACE=desktop_sidebar` and `DCC_MCP_SIDEBAR_BROWSER=1`, or when `<sidebar-browser-context source="ambient-ui-state">` is present) and the target webpage or authenticated web session is already open in the built-in sidebar browser (with no explicit `dcc-cua` request):
 
 - Prefer the built-in `sidebar_browser_*` MCP server directly over launching an external browser window.
 - Use `sidebar_browser_get_tab_context` (with fail-closed `expected_url`) for fast read-only inspection, and `sidebar_browser_snapshot` followed by `sidebar_browser_click` / `sidebar_browser_type` / `sidebar_browser_select` for DOM interactions.

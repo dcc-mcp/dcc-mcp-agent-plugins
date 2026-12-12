@@ -581,6 +581,12 @@ dccmcp components status dcc-buddy
 dccmcp components ensure dcc-buddy   # installs/repairs dcc-buddy-daemon on demand (user consent required)
 ```
 
+For DCC Buddy, keep the human portrait in conversation. Display a pet
+only while an explicit MCP or CUA dispatch is active. A running daemon,
+status update or ordinary chat does not qualify. Keep overlays off clean
+captures, respect reduced motion and clear them when dispatch ends. Require
+matching readback before showing success.
+
 **DCC Buddy (`dcc-buddy-daemon`) status bridging**: When `dcc-buddy-daemon` (or the **DCC Buddy** desktop app) is listening on `\\.\pipe\dcc-buddy-v1` / `~/.dcc-mcp/buddy.sock`, `dcc-mcp-gateway` (`/v1/search`, `/v1/call`, instance health probe loop), `dccmcp` (`search`, `call`, `ensure`), and Python DCC adapters (`dcc_buddy.emit()` / `dcc_mcp_core._buddy`) automatically stream Protocol v2 `Status` (`idle|capture|search|busy|connecting|done|failed`) and `Orav` updates. When no daemon is running or `DCC_BUDDY_DISABLE=1` is set, all client hooks short-circuit as a `< 2 ns` zero-cost headless no-op.
 
 **Headless / Docker / CI / SSH / Cloud VM safety**: When running inside a headless container, CI runner, SSH session, or cloud Personal Agent VM without a local desktop display, **do NOT run `dccmcp components ensure dcc-buddy` or start `dcc-buddy-daemon`** (unless the user explicitly asks for `dcc-buddy-daemon --headless` HTTP/SSE state aggregation). All `dcc-mcp-gateway`, `dccmcp`, `dcc-cua-host`, and Python `dcc_mcp_core` hooks carry zero GUI library dependencies and automatically degrade to a `< 2 ns` zero-cost in-memory no-op (or set `DCC_BUDDY_DISABLE=1` to skip even the initial socket probe).

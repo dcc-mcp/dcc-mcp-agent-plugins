@@ -32,8 +32,8 @@ pull request reviews, feature walkthroughs, and DCC-MCP product showcases.
 | Situation | Format | Commands |
 | --- | --- | --- |
 | Static UI state, layout tweak, or Before / After comparison | Annotated PNG screenshot | `stagecut screenshot` → `stagecut annotate` |
-| Interactive web/desktop feature or PR verification | VP9 WebM demo video (10–30 s) | `stagecut record` or CDP `encode-capture` → `screenplay.json` → `frame` → `render` |
-| DCC-MCP scene edit, viewport modeling, rigging, or shader showcase | DCC showcase video or side-by-side PNG | `dccmcp` + optional `dcc-buddy` + `stagecut record --window <HWND>` → `render` |
+| Interactive web/desktop feature or PR verification | VP9 WebM demo video (10–30 s) | `stagecut record` or offline `encode-capture` → `screenplay.json` → `frame` → `render` |
+| DCC-MCP scene edit, viewport modeling, rigging, or shader showcase | DCC showcase video or side-by-side PNG | `dccmcp` + scoped dcc-cua + `stagecut record --window <HWND>` → `render` |
 
 ## 1. Preflight the StageCut CLI
 
@@ -54,6 +54,8 @@ stagecut doctor --json
 
 ## 2. Capture source footage or screenshots
 
+For DCC-MCP projects, follow the [DCC showcase workflow](references/dcc-showcase-workflow.md) first. Use the scoped project dcc-cua provider through DCC-MCP `ui-control` for application UI. Never substitute generic browser capture or input. Show a DCC Buddy pet only during explicit, active MCP or CUA dispatch.
+
 ### Desktop, native app, or DCC window
 
 ```bash
@@ -67,10 +69,16 @@ stagecut screenshot --window WINDOW_ID -o /abs/path/raw.png --json
 - Record silently unless audio is part of the demonstrated behavior (`--system-audio` on macOS).
 - On Windows/macOS/Linux, prefer `--window` over full `--screen` to avoid leaking unrelated desktop content.
 
-### Browser UI with exact pointer & click timing (CDP / Playwright)
+### Browser recordings and existing capture manifests
 
-When demonstrating web apps or AuroraView / webview UIs, use `scripts/capture.mjs` to
-record timestamped frames plus exact pointer/click events into `manifest.json`, then encode:
+For DCC-MCP web, AuroraView and embedded browser demonstrations, bind the
+authorized window with project dcc-cua through DCC-MCP `ui-control` first.
+Keep observation and input on that route. If the binding fails, stop and
+report the missing prerequisite.
+
+Outside those projects and any explicit dcc-cua request, `scripts/capture.mjs`
+is available when a CDP recording is specifically requested. For an existing
+capture manifest, encode the recorded frames and timestamps offline.
 
 ```bash
 stagecut encode-capture /abs/path/capture-dir/manifest.json -o /abs/path/raw.webm --json

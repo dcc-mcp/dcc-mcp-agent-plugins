@@ -41,7 +41,7 @@ Keep real-host, PR-artifact, and published-release acceptance separate.
 ## Install SOP Gate
 
 Adapter lifecycle commands must follow
-[`adapter-install-sop.md`](../../../docs/guide/adapter-install-sop.md). Import
+[`adapter-install-sop.md`](https://github.com/dcc-mcp/dcc-mcp-core/blob/696e96494ecb779b6052f0dd4bf5e90dd6bf324b/docs/guide/adapter-install-sop.md). Import
 `load_install_sop_schema()` and `INSTALL_EXIT_CODES` from
 `dcc_mcp_core.deployment` so machine-readable results and process exit codes
 stay compatible across adapters.

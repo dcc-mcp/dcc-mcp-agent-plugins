@@ -50,7 +50,7 @@ execution for ordinary library, file, and network operations. Add a dispatcher
 or bridge only when a real thread/process boundary requires one.
 
 The complete runnable example is
-[`examples/remote-server`](../../../examples/remote-server). Its historical
+[`examples/remote-server`](https://github.com/dcc-mcp/dcc-mcp-core/tree/696e96494ecb779b6052f0dd4bf5e90dd6bf324b/examples/remote-server). Its historical
 directory name is retained for stable links, but its default is a loopback,
 standalone internal service.
 
