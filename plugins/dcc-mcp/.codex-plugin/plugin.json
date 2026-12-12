@@ -101,7 +101,7 @@
       "Set up a playable scene in Godot with DCC-MCP.",
       "Use DCC-CUA through ui-control for this exact application window."
     ],
-    "brandColor": "#087CD8",
+    "brandColor": "#1559BC",
     "composerIcon": "./assets/icon.png",
     "logo": "./assets/logo.png",
     "logoDark": "./assets/logo-dark.png"
