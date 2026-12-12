@@ -1,7 +1,7 @@
 <!-- dcc-mcp-agent-quickstart:start -->
 ## Use {{DCC_NAME}} with AI agents
 
-Install the official DCC-MCP Agent Skill. Codex users can use the native plugin
+Install the official DCC Buddy Agent Skill. Codex users can use the native plugin
 marketplace:
 
 ```powershell
