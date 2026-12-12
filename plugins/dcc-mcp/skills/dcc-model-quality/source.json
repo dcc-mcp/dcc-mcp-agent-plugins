@@ -9,14 +9,14 @@
     "scripts/check_obj.py": "c95571182cb2d8d8932692fe80407ec16d69f0b4df2b3787ca250916ae10f2c4"
   },
   "projection": {
-    "SKILL.md": "metadata.dcc-mcp.version -> \"0.19.148\"",
+    "SKILL.md": "metadata.dcc-mcp.version -> \"0.19.149\"",
     "LICENSE": "bundled upstream license -> MIT-0",
     "SKILL.md.license": "MIT -> MIT-0",
     "agents/openai.yaml": "Codex interface metadata for the DCC-MCP suite"
   },
   "sha256": {
     "LICENSE": "0f10111e45e6f21b81886b0caabd92b3c4165c635c1efff90547389ba5567cbf",
-    "SKILL.md": "a780b2c3efee626374329b41f0135135ad83a48b27c9eef23f2dd07bf482bebd",
+    "SKILL.md": "92c1a33b7989be2c76d2ee005db26cf54219abb7a2776ad890a3ec25ec241c7d",
     "agents/openai.yaml": "1f37f057ed33aac07ba9ff2ef79c9c486f3f6e7e576ccdca9832f0fa80368d2e",
     "references/host-tools.md": "38fa063e7da7c8ce8f18627d142d45426ac9ae3431d5ee675241d28b49a08e52",
     "scripts/check_obj.py": "c95571182cb2d8d8932692fe80407ec16d69f0b4df2b3787ca250916ae10f2c4"
