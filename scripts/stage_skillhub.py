@@ -11,6 +11,7 @@ from package_openclaw_skill import iter_skill_files, resolve_manifest_skills
 
 ROOT = Path(__file__).resolve().parent.parent
 TEXT_NOTICES = {"LICENSE", "LICENCE", "COPYING", "NOTICE"}
+DISALLOWED_EXTENSIONS = {".cmd", ".bat", ".ps1", ".exe", ".dll"}
 
 
 def publication_paths(source: Path) -> list[tuple[Path, Path]]:
@@ -19,6 +20,8 @@ def publication_paths(source: Path) -> list[tuple[Path, Path]]:
     destinations = set()
     for path in iter_skill_files(source):
         relative = path.relative_to(source)
+        if relative.suffix.casefold() in DISALLOWED_EXTENSIONS:
+            continue
         if relative.name.upper() in TEXT_NOTICES:
             relative = relative.with_name(relative.name + ".txt")
         key = relative.as_posix().casefold()

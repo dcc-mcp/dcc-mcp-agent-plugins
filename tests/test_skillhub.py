@@ -56,6 +56,30 @@ class SkillHubTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "filename collision"):
                     publication_paths(root)
 
+    def test_skips_disallowed_skillhub_extensions_while_preserving_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / ".github").mkdir()
+            source = root / "skills/example"
+            (source / "scripts").mkdir(parents=True)
+            (source / "SKILL.md").write_text(
+                "---\nname: example\ndescription: Wrapper test\nlicense: MIT-0\n---\n# Body\n",
+                encoding="utf-8",
+            )
+            (source / "scripts/run.sh").write_text("#!/bin/sh\n", encoding="utf-8")
+            (source / "scripts/run.cmd").write_text("@echo off\r\n", encoding="utf-8")
+            (source / "scripts/helper.bat").write_text("@echo off\r\n", encoding="utf-8")
+            manifest = root / ".github/clawhub-skills.json"
+            manifest.write_text(
+                json.dumps({"skills": [{"path": "skills/example", "slug": "example", "version": "1.2.3"}]}),
+                encoding="utf-8",
+            )
+            stage(root, root / "output")
+            self.assertTrue((root / "output/example/scripts/run.sh").is_file())
+            self.assertFalse((root / "output/example/scripts/run.cmd").exists())
+            self.assertFalse((root / "output/example/scripts/helper.bat").exists())
+            self.assertTrue((source / "scripts/run.cmd").is_file())
+
     def test_delimiters_in_values_and_array_manifest(self):
         for array_manifest in (False, True):
             with self.subTest(array_manifest=array_manifest), tempfile.TemporaryDirectory() as temporary:
