@@ -13,7 +13,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform Windows/macOS/Linux. Uses the independently installed StageCut CLI (stagecut) with replaceable LGPL 2.1 FFmpeg 8.1 shared libraries.
-    version: "0.19.150"
+    version: "0.19.151"
     search-hint: "stagecut demo video PR demo pull request video DCC showcase screen recording screenplay VP9 WebM screenshot annotate caption highlight redact before after 演示视频 PR视频 录屏 标注 截图"
     tags: "stagecut, demo-video, pr-demo, dcc-showcase, screen-recording, screenplay, screenshot-annotation, vp9, webm, dcc-mcp"
   openclaw:
@@ -48,6 +48,14 @@ stagecut doctor --json
 - `stagecut doctor --json` verifies replaceable LGPL 2.1 FFmpeg 8.1 shared libraries
   (`libavutil 60`, `libavcodec 62`, `libavformat 62`, `libavfilter 11`, `libswscale 9`).
 - `stagecut annotate` works standalone without FFmpeg.
+- Use `stagecut --version` to identify the runtime. When `stagecut` surfaces a
+  cached `stagecut_update` notice, follow `dcc-mcp-update-policy/v1`: report it
+  once per task under the default `ask` policy, run `stagecut update check --json`
+  for a fresh check, and ask user confirmation before `stagecut update apply` (or
+  opting into same-major auto-updates via `stagecut update policy set auto --yes`).
+  Advise a session reload when paired StageCut Skills refresh (`reload_required: true`).
+  Disable automatic checks with `STAGECUT_NO_UPDATE_CHECK=1`,
+  `DCC_MCP_DISABLE_UPDATE_CHECK=1`, or `stagecut update policy set off`.
 - If `stagecut` is not installed yet, ask user consent before downloading a verified
   release archive from `https://github.com/dcc-mcp/stagecut/releases` (and verifying
   `SHA256SUMS.txt`), or build locally with `cargo build --release` and `scripts/build-ffmpeg.sh`.

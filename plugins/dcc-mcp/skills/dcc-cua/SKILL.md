@@ -9,7 +9,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform routing contract. The current DCC-CUA host is independently released and reached through the official dccmcp CUA forwarding contract; exact platform capabilities remain runtime-discovered.
-    version: "0.19.150"
+    version: "0.19.151"
     search-hint: "default general dcc-cua DCC CUA dcc cua our dcc-cua our dcc cua 我们的 dcc-cua 我们的 dcc cua browser form independent background complex dependent workflow existing live process window document arbitrary continuing application project-owned UI control browser DOM exact PID HWND computer use automation task-jsonl mcp-server terminal_task response_projection same process scene instance continuation registry zero"
     tags: "dcc-cua, dcc-ui-control, ui-control, browser-dom, exact-window, computer-use, infrastructure"
   openclaw:
@@ -97,6 +97,15 @@ dcc-cua profile --id <profile-id>
 ```
 
 Do not invent a profile ID or unadvertised CLI flags. Runtime-advertised capabilities are authoritative. `dccmcp cua -- <subcommand>` and `dcc-cua <subcommand>` accept the same exact flags.
+
+When `dcc-cua` surfaces a cached async update notice, follow `dcc-mcp-update-policy/v1`:
+report the update once per task under the default `ask` policy, obtain user
+confirmation before running `dcc-cua update apply` (or opting into same-major
+automatic updates via `dcc-cua update policy set auto --yes`), and advise a
+session reload when paired `dcc-cua` Skills are refreshed (`skills_refreshed > 0`).
+To suppress background checks in CI or restricted environments, set
+`DCC_CUA_NO_UPDATE_CHECK=1`, `DCC_MCP_DISABLE_UPDATE_CHECK=1`, or
+`dcc-cua update policy set off`.
 
 ## Simplified CLI & Closed-Loop ORAV Quickstart
 

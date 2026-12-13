@@ -9,7 +9,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: "dcc-mcp-core 0.17+, Python 3.7+"
-    version: "0.19.150"
+    version: "0.19.151"
     search-hint: >-
       create DCC MCP adapter, Nuke MCP, DccServerBase, HostExecutionBridge,
       dispatcher, readiness, resources, gateway, Blender, 3ds Max, Unreal,
@@ -65,8 +65,11 @@ Use the `dcc-mcp` skill and `dccmcp` for discovery, validation, and live
 DCC control whenever the agent can run shell commands. If the CLI is missing,
 follow the consent-gated official installation instructions in `dcc-mcp`.
 Before long-lived validation, run `dccmcp update check`; use
-`dccmcp update apply` to verify and stage the latest CLI for the next
-launch. Apply-time verification is installation-bound and legacy unsigned
+`dccmcp update apply` to verify and stage the latest CLI (and refresh paired
+official Skills) for the next launch. Keep the persistent update policy at `ask`
+by default (`dccmcp update policy show`); opt into `auto` only with user
+approval for same-major verified releases, and advise a session reload when
+paired Skills refresh. Apply-time verification is installation-bound and legacy unsigned
 staging is quarantined. Official update manifests additionally require the
 release workflow's detached Sigstore provenance. This does not replace a running server binary; update
 the server from its exact target environment. Gateway Admin is check-only.

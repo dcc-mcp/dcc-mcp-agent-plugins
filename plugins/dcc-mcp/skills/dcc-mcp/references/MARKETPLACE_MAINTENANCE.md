@@ -42,7 +42,14 @@ For standalone versions before 0.23.2 on any platform, use the [verified install
 ```bash
 dccmcp update check
 dccmcp update apply
+dccmcp update skills --apply
+dccmcp update policy show
 ```
+
+See [Auto-Update Policy and Paired Skill Refresh](AUTO_UPDATE_POLICY.md) for the
+`ask` (default) vs user-authorized `auto` (same-major verified releases only) vs
+`off` policy contract, SHA-256 verification, paired Skill refresh across the 17
+unified agent roots, and session-reload guidance.
 
 For marketplace Skills, search first when the exact package ID is not known:
 

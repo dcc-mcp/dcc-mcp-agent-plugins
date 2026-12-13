@@ -61,4 +61,8 @@ The validator checks:
 - **Version metadata**: `metadata.dcc-mcp.version` is accepted and projected
   to `SkillMetadata.version`; top-level `version` fails with an actionable
   migration hint
+- **CLI update safety**: `validate_skill_dir.py` rejects piped shell download
+  commands (`curl | sh`, `wget | bash`, `irm | iex`) in fenced code blocks or
+  scripts, and warns if a CLI-backed Skill (`requires.bins`) omits
+  `metadata.openclaw.homepage` or `dcc-mcp-update-policy/v1` update guidance
 - **Skill helper adoption**: In a repository checkout, run the optional development lint when auditing imports and helper reuse.

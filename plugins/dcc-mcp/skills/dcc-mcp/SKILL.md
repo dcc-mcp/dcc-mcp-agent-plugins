@@ -14,7 +14,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform Windows/macOS/Linux. Requires the independently installed official dccmcp CLI on PATH. Use --require-gateway and --agent-session-id when gateway stats are required.
-    version: "0.19.150"
+    version: "0.19.151"
     search-hint: "DCC-MCP typed tool discovery create edit inspect simulate animate render composite export automate 操作 控制 创建 编辑 检查 动画 渲染 合成 导出; released products: 3dsmax Autodesk 3ds Max 3ds Max aftereffects Adobe After Effects After Effects blender godot Godot Engine houdini SideFX Houdini katana Foundry Katana maya Autodesk Maya mobu Autodesk MotionBuilder MotionBuilder nuke Foundry Nuke openusd Universal Scene Description photoshop Adobe Photoshop premiere Adobe Premiere Pro Premiere Pro Adobe Premiere renderdoc shotgrid Autodesk Flow Production Tracking Flow Production Tracking substance3d_designer Adobe Substance 3D Designer Substance 3D Designer Substance Designer substance3d_painter Adobe Substance 3D Painter Substance 3D Painter Substance Painter unreal Unreal Engine UE4 UE5 虚幻引擎 UE zbrush obs OBS Studio OBS 录屏 OBS录屏 OBS 录制 OBS录制 liquigen Liquid Gen office-suite Microsoft Office Microsoft Excel Microsoft Word Microsoft Outlook 表格 电子表格 做表 spreadsheet Excel Word Outlook; application UI route: DCC-CUA dcc cua ui-control browser UI bounded list_apps list_windows launch_app discovery then exact PID HWND fresh observation latest snapshot post-action readback no generic Computer Use; local application path cache cached executable path ask before launch guide a new path"
     tags: "dcc, dcc-mcp, typed-tools, dcc-cua, ui-control, 3dsmax, aftereffects, blender, godot, houdini, katana, maya, mobu, nuke, openusd, photoshop, premiere, renderdoc, shotgrid, substance3d_designer, substance3d_painter, unreal, zbrush, obs, liquigen, office-suite"
   openclaw:
@@ -573,12 +573,26 @@ as the source of truth for supported products so newly added applications are
 visible even before reinstalling the Skill; `dccmcp list` only supplements
 runtime status.
 For an explicitly requested CLI upgrade, use the documented procedure
-for its installation method. See [CLI setup](references/CLI_CHEATSHEET.md#cli-setup).
+for its installation method. See [CLI setup](references/CLI_CHEATSHEET.md#cli-setup)
+and [Auto-Update Policy and Paired Skill Refresh](references/AUTO_UPDATE_POLICY.md).
+Normal CLI runs read a cached async check (`cli_update`) under the user-owned
+three-state policy (`ask` by default, `auto` only after explicit user opt-in for
+same-major verified releases, or `off`):
+
+- When `policy == ask` and a newer release is surfaced, report it once per task
+  and ask whether to update once (`dccmcp update apply`), update and enable
+  same-major automatic updates (`dccmcp update policy set auto --yes`), or skip.
+- When `dccmcp update apply` (or `dccmcp update skills --apply`) refreshes
+  installed official Skills, advise the user to reload or start a new agent
+  session so updated instructions take effect.
+
 Use the Server, DCC-CUA, and DCC Buddy release channels for those components:
 
 ```bash
 dccmcp components status dcc-buddy
+dccmcp components check-update dcc-buddy
 dccmcp components ensure dcc-buddy   # installs/repairs dcc-buddy-daemon on demand (user consent required)
+agent-buddy update policy show       # inspect or opt into ask|auto|off policy
 ```
 
 For DCC Buddy, keep the human portrait in conversation. Display a pet

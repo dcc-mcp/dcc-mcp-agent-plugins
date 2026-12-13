@@ -6,6 +6,18 @@ import ast
 from pathlib import Path
 import sys
 
+_CREATOR_SCRIPTS = (
+    Path(__file__).resolve().parent.parent.parent
+    / "plugins"
+    / "dcc-mcp"
+    / "skills"
+    / "dcc-mcp-skills-creator"
+    / "scripts"
+)
+if str(_CREATOR_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_CREATOR_SCRIPTS))
+from validate_skill_dir import _update_policy_issues  # noqa: E402
+
 _AVOIDABLE_IMPORTS = {
     "requests": "use http_request/http_get_json/http_post_json from dcc_mcp_core.skills_helper for bounded REST calls",
     "httpx": "use http_request/http_get_json/http_post_json from dcc_mcp_core.skills_helper for bounded REST calls",
@@ -36,6 +48,7 @@ def validate_skill_dir(skill_dir: str) -> dict:
     report = validate_skill(skill_dir)
     issues = [{"severity": i.severity, "category": i.category, "message": i.message} for i in report.issues]
     issues.extend(_skill_helper_adoption_warnings(skill_dir))
+    issues.extend(_update_policy_issues(skill_dir))
     has_errors = any(issue["severity"] == "error" for issue in issues)
     has_warnings = any(issue["severity"] == "warning" for issue in issues)
     return {

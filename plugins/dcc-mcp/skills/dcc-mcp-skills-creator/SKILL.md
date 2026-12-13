@@ -7,7 +7,7 @@ allowed-tools: Bash Read Write Edit
 metadata:
   dcc-mcp:
     dcc: python
-    version: "0.19.150"
+    version: "0.19.151"
     layer: infrastructure
     compatibility: "Python 3.7+, dcc-mcp-core 0.17+"
     search-hint: "create dcc mcp skill, validate skill, scaffold skill, SKILL.md, tools.yaml, scripts, groups, prompts, skill taxonomy, long-running main-thread tools"
@@ -208,4 +208,5 @@ The validator checks:
 - **Version metadata**: `metadata.dcc-mcp.version` is accepted and projected
   to `SkillMetadata.version`; top-level `version` fails with an actionable
   migration hint
+- **CLI-backed Skill update hygiene**: When a Skill wraps or requires an external CLI (`requires.bins`), follow `dcc-mcp-update-policy/v1` (async cached check in the CLI, `ask` default, opt-in same-major `auto`, SHA-256 verification, `metadata.openclaw.homepage` for paired Skill refresh, and zero `curl | sh` / `irm | iex` installers in `SKILL.md`). See [AUTHORING_WORKFLOW.md](references/AUTHORING_WORKFLOW.md#cli-backed-skills-async-update-check--paired-skill-refresh).
 - **Skill helper adoption**: In a repository checkout, run the optional development lint when auditing imports and helper reuse.

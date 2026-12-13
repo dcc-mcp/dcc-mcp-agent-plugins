@@ -115,6 +115,17 @@ Every adapter should eventually provide one documented smoke:
 If CI cannot run the real DCC, keep the mock HTTP test in CI and document the
 manual live smoke command in the adapter repository.
 
+## CLI & Companion Release Update Contract
+
+When releasing a standalone CLI or companion executable backed by an Agent Skill:
+
+- Ship a `SHA256SUMS` (or signed install manifest) alongside platform archives
+  and Skill packages so `<cli> update apply` can verify downloads fail-closed.
+- Follow `dcc-mcp-update-policy/v1` (async cached check, canonical
+  `update check|apply|policy` subcommands, `ask` default policy, opt-in
+  same-major `auto`, atomic replacement with rollback, and paired Skill refresh
+  gated on `name` + `metadata.openclaw.homepage`).
+
 ## PR Notes
 
 PR descriptions should include:
