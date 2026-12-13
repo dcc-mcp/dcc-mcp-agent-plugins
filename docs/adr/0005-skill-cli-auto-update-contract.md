@@ -83,7 +83,7 @@ Whenever `<cli> update --apply` (or an eligible `auto` update) upgrades a CLI, i
 |---|---|---|---|
 | `dccmcp` / `dcc-mcp-cli` | `dcc-mcp/dcc-mcp-cli` | `dccmcp update check`, `dccmcp update apply`, `dccmcp update skills`, `dccmcp update policy` | Official `dcc-mcp` Skill suite from `dcc-mcp-agent-plugins` releases (`SHA256SUMS`-verified) |
 | `dcc-cua` | `dcc-mcp/dcc-cua` | `dcc-cua update check`, `dcc-cua update apply`, `dcc-cua update policy` | `dcc-cua` Skill (`name` + `homepage` gated) |
-| `agent-buddy` / `dcc-buddy-daemon` | `dcc-mcp/dcc-buddy` | `agent-buddy update check`, `agent-buddy update apply`, `agent-buddy update policy` | `agent-buddy-driver`, `voxy-asset-kit`, `voxy-behavior-port` (`name` + `homepage` gated) |
+| `agent-buddy` / `dcc-buddy-daemon` | `dcc-mcp/agent-buddy` | `agent-buddy update check`, `agent-buddy update apply`, `agent-buddy update policy` | `agent-buddy-driver`, `voxy-asset-kit`, `voxy-behavior-port` (`name` + `homepage` gated) |
 | `stagecut` | `dcc-mcp/stagecut` | `stagecut update check`, `stagecut update apply`, `stagecut update policy` | `stagecut`, `pr-demo-video`, `dcc-demo-video` (`name` + `homepage` gated) |
 
 ## Contributor Requirements for New CLI-Backed Skills
