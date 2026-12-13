@@ -581,7 +581,8 @@ same-major verified releases, or `off`):
 
 - When `policy == ask` and a newer release is surfaced, report it once per task
   and ask whether to update once (`dccmcp update apply`), update and enable
-  same-major automatic updates (`dccmcp update policy set auto --yes`), or skip.
+  same-major automatic updates (`dccmcp update policy set auto --yes` followed by
+  `dccmcp update apply`), or skip.
 - When `dccmcp update apply` (or `dccmcp update skills --apply`) refreshes
   installed official Skills, advise the user to reload or start a new agent
   session so updated instructions take effect.

@@ -11,6 +11,8 @@ metadata:
     version: "0.19.151"
     search-hint: "SpeedTree Blender reference tree production validation silhouette tree foliage card geometry 跨软件 树木 树叶 面数 参考图"
     tags: "speedtree, blender, tree, reference, cross-dcc, verification"
+  openclaw:
+    homepage: https://github.com/dcc-mcp/dcc-mcp-agent-plugins/blob/main/plugins/dcc-mcp/skills/dcc-tree-workflow/SKILL.md
 ---
 
 # Reference-guided tree workflow

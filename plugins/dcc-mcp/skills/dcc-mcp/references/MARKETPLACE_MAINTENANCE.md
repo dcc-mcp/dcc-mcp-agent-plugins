@@ -42,6 +42,13 @@ For standalone versions before 0.23.2 on any platform, use the [verified install
 ```bash
 dccmcp update check
 dccmcp update apply
+```
+
+On CLI builds verified to support `dccmcp update skills` and
+`dccmcp update policy` (introduced after `0.23.4`), you can also inspect or
+update the persistent policy and paired Skills directly:
+
+```bash
 dccmcp update skills --apply
 dccmcp update policy show
 ```

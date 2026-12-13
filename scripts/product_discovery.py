@@ -161,7 +161,7 @@ RELEASED_CORE_WORKFLOW_JOB_DIGESTS = {
     },
     ".github/workflows/release.yml": {
         "resolve-tag": "29e6a5387df4d0342fb16c41d5c1a98795e6aaeeb7167f060f3fdfc27fbc78a1",
-        "github-release": "5bf269ee8d064e19ba2e65fbccb3d836e75ec98846fb09639bbdda1392b53c3f",
+        "github-release": "34945ac116242ebf751d033e3251466783336fcda55e948d853a3734d95b805f",
         "publish-clawhub": "94bf3370245e5ad28db3531529012e952109827cb9a5f45247bac8074398a68c",
         "publish-skillhub": "5b5c093f92821510d077c87db3463f2993e1d2e63786251a286de05a67141bd9",
         "publish-smithery": "c504562c0fc74bc98ebb82857c80e533de5fa1f3c44c5e0d987e734e5152b53e",

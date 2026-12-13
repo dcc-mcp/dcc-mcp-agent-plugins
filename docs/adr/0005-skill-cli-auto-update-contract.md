@@ -75,13 +75,14 @@ Whenever `<cli> update --apply` (or an eligible `auto` update) upgrades a CLI, i
 
 - Paths are canonicalized so symlinked shared installs (`~/.agents/skills`) are updated once.
 - **Strict ownership gate**: a directory is refreshed **only** if its `SKILL.md` frontmatter declares BOTH the exact official `name` AND the exact official `metadata.openclaw.homepage` URL, AND its version is strictly lower than the newly installed release. Custom, forked, third-party, or git-managed directories are never overwritten.
+  - Skills vendored verbatim from an external upstream source without `metadata.openclaw.homepage` (currently `dcc-model-quality`, synced from `dcc-mcp/dcc-cua` via `sync_model_quality_skill.py`) remain excluded from automatic paired refresh until upstream declares `metadata.openclaw.homepage` and must be updated via the plugin/marketplace installer.
 - Reports `skills_refreshed` and `reload_required: true` so the agent informs the user to reload/restart the agent session to load updated Skill instructions.
 
 ## Ecosystem CLI Matrix
 
 | CLI / Companion | Repository | Update Commands | Paired Skill Refresh |
 |---|---|---|---|
-| `dccmcp` / `dcc-mcp-cli` | `dcc-mcp/dcc-mcp-cli` | `dccmcp update check`, `dccmcp update apply`, `dccmcp update skills`, `dccmcp update policy` | Official `dcc-mcp` Skill suite from `dcc-mcp-agent-plugins` releases (`SHA256SUMS`-verified) |
+| `dccmcp` / `dcc-mcp-cli` | `dcc-mcp/dcc-mcp-cli` | `dccmcp update check`, `dccmcp update apply`, `dccmcp update skills`, `dccmcp update policy` | Official `dcc-mcp` Skill suite from `dcc-mcp-agent-plugins` releases (`SHA256SUMS`-verified; `dcc-model-quality` excluded until upstream adds `homepage`) |
 | `dcc-cua` | `dcc-mcp/dcc-cua` | `dcc-cua update check`, `dcc-cua update apply`, `dcc-cua update policy` | `dcc-cua` Skill (`name` + `homepage` gated) |
 | `agent-buddy` / `dcc-buddy-daemon` | `dcc-mcp/agent-buddy` | `agent-buddy update check`, `agent-buddy update apply`, `agent-buddy update policy` | `agent-buddy-driver`, `voxy-asset-kit`, `voxy-behavior-port` (`name` + `homepage` gated) |
 | `stagecut` | `dcc-mcp/stagecut` | `stagecut update check`, `stagecut update apply`, `stagecut update policy` | `stagecut`, `pr-demo-video`, `dcc-demo-video` (`name` + `homepage` gated) |
@@ -90,4 +91,4 @@ Whenever `<cli> update --apply` (or an eligible `auto` update) upgrades a CLI, i
 
 1. Implement `dcc-mcp-update-policy/v1` (async cached check, `ask|auto|off` policy defaulting to `ask`, same-major guard, SHA-256 verification, paired Skill refresh) inside the owning CLI binary—not as raw shell downloaders in `SKILL.md`.
 2. Declare `metadata.openclaw.homepage` and `metadata.dcc-mcp.version` in `SKILL.md` frontmatter so the CLI's paired Skill refresh can verify ownership.
-3. Validate with `validate_skill_dir.py` (rejects `curl | sh`, `wget | bash`, `irm | iex` patterns and flags missing update/homepage metadata for CLI-backed Skills).
+3. Validate with `validate_skill_dir.py`: it rejects piped shell downloaders (`curl | sh`, `wget | bash`, `irm | iex`) in fenced blocks or scripts across all Skills, and warns on missing `metadata.openclaw.homepage` or update guidance for Skills that declare `requires.bins` (Skills that omit `requires.bins` must be checked via `dcc-mcp-update-policy/v1` review).

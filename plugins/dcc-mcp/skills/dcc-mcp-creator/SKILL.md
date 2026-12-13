@@ -64,15 +64,16 @@ contract, and never fall back to generic Computer Use without explicit user chan
 Use the `dcc-mcp` skill and `dccmcp` for discovery, validation, and live
 DCC control whenever the agent can run shell commands. If the CLI is missing,
 follow the consent-gated official installation instructions in `dcc-mcp`.
-Before long-lived validation, run `dccmcp update check`; use
-`dccmcp update apply` to verify and stage the latest CLI (and refresh paired
-official Skills) for the next launch. Keep the persistent update policy at `ask`
-by default (`dccmcp update policy show`); opt into `auto` only with user
-approval for same-major verified releases, and advise a session reload when
-paired Skills refresh. Apply-time verification is installation-bound and legacy unsigned
-staging is quarantined. Official update manifests additionally require the
-release workflow's detached Sigstore provenance. This does not replace a running server binary; update
-the server from its exact target environment. Gateway Admin is check-only.
+Before long-lived validation, run `dccmcp update check`; obtain explicit user
+approval before running `dccmcp update apply` to verify and stage the latest CLI
+(and refresh paired official Skills) for the next launch. Keep the persistent
+update policy at `ask` by default (`dccmcp update policy show`); opt into `auto`
+only with user approval for same-major verified releases, and advise a session
+reload when paired Skills refresh. Apply-time verification is installation-bound
+and legacy unsigned staging is quarantined. Official update manifests additionally
+require the release workflow's detached Sigstore provenance. This does not
+replace a running server binary; update the server from its exact target
+environment. Gateway Admin is check-only.
 
 ## Runtime Vocabulary
 

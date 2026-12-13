@@ -3,20 +3,31 @@
 from __future__ import annotations
 
 import ast
+import importlib.util
 from pathlib import Path
 import sys
 
-_CREATOR_SCRIPTS = (
+_CREATOR_VALIDATOR = (
     Path(__file__).resolve().parent.parent.parent
     / "plugins"
     / "dcc-mcp"
     / "skills"
     / "dcc-mcp-skills-creator"
     / "scripts"
+    / "validate_skill_dir.py"
 )
-if str(_CREATOR_SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(_CREATOR_SCRIPTS))
-from validate_skill_dir import _update_policy_issues  # noqa: E402
+
+
+def _load_creator_update_policy_issues():
+    spec = importlib.util.spec_from_file_location("_creator_validate_skill_dir", _CREATOR_VALIDATOR)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"unable to load creator validator from {_CREATOR_VALIDATOR}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module._update_policy_issues
+
+
+_update_policy_issues = _load_creator_update_policy_issues()
 
 _AVOIDABLE_IMPORTS = {
     "requests": "use http_request/http_get_json/http_post_json from dcc_mcp_core.skills_helper for bounded REST calls",

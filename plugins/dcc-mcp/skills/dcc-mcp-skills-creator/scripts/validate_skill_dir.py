@@ -6,11 +6,10 @@ from pathlib import Path
 import re
 import sys
 
-_SHELL_FENCES = {"bash", "sh", "zsh", "shell", "powershell", "pwsh"}
 _UNSAFE_PIPE_PATTERNS = (
-    re.compile(r"(?i)\b(?:curl|wget)\b[^|\n]*\|\s*(?:env\s+)?(?:sh|bash|zsh)\b"),
+    re.compile(r"(?is)\b(?:curl|wget)\b[^|\n]*\|\s*(?:env\s+)?(?:sh|bash|zsh)\b"),
     re.compile(
-        r"(?i)\b(?:irm|iwr|invoke-webrequest|invoke-restmethod)\b[^|\n]*\|\s*(?:iex|invoke-expression)\b"
+        r"(?is)\b(?:irm|iwr|invoke-webrequest|invoke-restmethod)\b[^|\n]*\|\s*(?:iex|invoke-expression)\b"
     ),
 )
 _UPDATE_GUIDANCE_MARKERS = (
@@ -26,7 +25,7 @@ _UPDATE_GUIDANCE_MARKERS = (
 def _frontmatter_text(skill_md: Path) -> str:
     if not skill_md.is_file():
         return ""
-    text = skill_md.read_text(encoding="utf-8")
+    text = skill_md.read_text(encoding="utf-8", errors="replace")
     lines = text.lstrip("\ufeff").splitlines()
     if not lines or lines[0].strip() != "---":
         return ""
@@ -36,26 +35,62 @@ def _frontmatter_text(skill_md: Path) -> str:
     return ""
 
 
-def _declares_required_bins(frontmatter: str) -> bool:
-    lines = frontmatter.splitlines()
-    for index, line in enumerate(lines):
-        stripped = line.strip()
-        if not stripped.startswith("bins:"):
+def _parse_frontmatter(frontmatter: str) -> dict:
+    if not frontmatter.strip():
+        return {}
+    try:
+        from dcc_mcp_core.skills_helper import yaml_loads
+
+        parsed = yaml_loads(frontmatter)
+        return parsed if isinstance(parsed, dict) else {}
+    except Exception:
+        return {}
+
+
+def _openclaw_metadata(parsed_frontmatter: dict) -> dict:
+    metadata = parsed_frontmatter.get("metadata")
+    if not isinstance(metadata, dict):
+        return {}
+    openclaw = metadata.get("openclaw")
+    return openclaw if isinstance(openclaw, dict) else {}
+
+
+def _declares_required_bins(parsed_frontmatter: dict) -> bool:
+    openclaw = _openclaw_metadata(parsed_frontmatter)
+    requires = openclaw.get("requires") if isinstance(openclaw.get("requires"), dict) else parsed_frontmatter.get("requires")
+    if not isinstance(requires, dict):
+        return False
+    bins = requires.get("bins")
+    return isinstance(bins, list) and any(isinstance(item, str) and item.strip() for item in bins)
+
+
+def _has_openclaw_homepage(parsed_frontmatter: dict) -> bool:
+    homepage = _openclaw_metadata(parsed_frontmatter).get("homepage")
+    return isinstance(homepage, str) and homepage.strip().startswith("https://")
+
+
+def _logical_shell_lines(lines: list[str], comment_prefixes: tuple[str, ...]) -> list[str]:
+    """Join lines continued via trailing `|` or `\\` into logical commands."""
+    logical: list[str] = []
+    buffer: list[str] = []
+    for raw in lines:
+        stripped = raw.strip()
+        if not stripped or stripped.startswith(comment_prefixes):
+            if buffer and not buffer[-1].endswith("|"):
+                logical.append(" ".join(buffer))
+                buffer = []
             continue
-        value = stripped.split(":", 1)[1].strip()
-        if value and value != "[]":
-            return True
-        indent = len(line) - len(line.lstrip())
-        for follow in lines[index + 1 :]:
-            follow_stripped = follow.strip()
-            if not follow_stripped or follow_stripped.startswith("#"):
-                continue
-            follow_indent = len(follow) - len(follow.lstrip())
-            if follow_indent <= indent and not follow_stripped.startswith("-"):
-                break
-            if follow_stripped.startswith("-"):
-                return True
-    return False
+        if stripped.endswith("\\") and not stripped.endswith("\\\\"):
+            buffer.append(stripped[:-1].rstrip())
+            continue
+        buffer.append(stripped)
+        if stripped.endswith("|"):
+            continue
+        logical.append(" ".join(buffer))
+        buffer = []
+    if buffer:
+        logical.append(" ".join(buffer))
+    return logical
 
 
 def _iter_executable_shell_lines(skill_path: Path):
@@ -67,25 +102,36 @@ def _iter_executable_shell_lines(skill_path: Path):
         if not md.is_file():
             continue
         rel = md.relative_to(skill_path).as_posix()
-        in_shell = False
+        in_fence = False
+        fence_marker = ""
+        fence_lines: list[str] = []
         for line in md.read_text(encoding="utf-8", errors="replace").splitlines():
             stripped = line.strip()
-            if stripped.startswith("```"):
-                lang = stripped[3:].strip().lower().split()[0] if stripped[3:].strip() else ""
-                in_shell = (not in_shell) and (lang in _SHELL_FENCES)
+            if not in_fence and (stripped.startswith("```") or stripped.startswith("~~~")):
+                fence_marker = stripped[:3]
+                in_fence = True
+                fence_lines = []
                 continue
-            if in_shell and stripped and not stripped.startswith("#"):
-                yield rel, line
+            if in_fence and stripped.startswith(fence_marker) and stripped.strip(fence_marker[0]).strip() == "":
+                in_fence = False
+                for command in _logical_shell_lines(fence_lines, ("#",)):
+                    yield rel, command
+                fence_lines = []
+                continue
+            if in_fence:
+                fence_lines.append(line)
+        if in_fence and fence_lines:
+            for command in _logical_shell_lines(fence_lines, ("#",)):
+                yield rel, command
 
     scripts = skill_path / "scripts"
     if scripts.is_dir():
         for script in sorted(scripts.rglob("*")):
             if script.is_file() and script.suffix.lower() in {".sh", ".bash", ".zsh", ".ps1", ".cmd", ".bat"}:
                 rel = script.relative_to(skill_path).as_posix()
-                for line in script.read_text(encoding="utf-8", errors="replace").splitlines():
-                    stripped = line.strip()
-                    if stripped and not stripped.startswith(("#", "::", "REM ")):
-                        yield rel, line
+                raw_lines = script.read_text(encoding="utf-8", errors="replace").splitlines()
+                for command in _logical_shell_lines(raw_lines, ("#", "::", "REM ")):
+                    yield rel, command
 
 
 def _update_policy_issues(skill_dir: str) -> list[dict]:
@@ -107,9 +153,9 @@ def _update_policy_issues(skill_dir: str) -> list[dict]:
             )
             break
 
-    frontmatter = _frontmatter_text(skill_path / "SKILL.md")
-    if _declares_required_bins(frontmatter):
-        if not re.search(r"(?m)^\s*homepage:\s*https://", frontmatter):
+    parsed = _parse_frontmatter(_frontmatter_text(skill_path / "SKILL.md"))
+    if _declares_required_bins(parsed):
+        if not _has_openclaw_homepage(parsed):
             issues.append(
                 {
                     "severity": "warning",
