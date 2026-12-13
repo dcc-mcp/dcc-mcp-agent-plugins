@@ -7,7 +7,7 @@ allowed-tools: Bash Read Write Edit
 metadata:
   dcc-mcp:
     dcc: python
-    version: "0.19.150"
+    version: "0.19.151"
     layer: infrastructure
     compatibility: "Python 3.7+, dcc-mcp-core 0.17+"
     search-hint: "create dcc mcp skill, validate skill, scaffold skill, SKILL.md, tools.yaml, scripts, groups, prompts, skill taxonomy, long-running main-thread tools"
@@ -139,6 +139,7 @@ Read before changing tool schemas, dispatch affinity, async execution, or UI too
    deterministic backend operation counts; use elapsed-time thresholds only as
    supplemental evidence.
 9. If the desired behavior requires parsing core internals or adapter-private YAML at runtime, stop and request a core API instead.
+10. For CLI-backed Skills (including `requires.bins`), follow `dcc-mcp-update-policy/v1` (async cached check in the CLI, `ask` default, opt-in same-major `auto`, SHA-256 verification, `metadata.openclaw.homepage` for paired Skill refresh, and zero `curl | sh` / `irm | iex` installers in `SKILL.md`). See [AUTHORING_WORKFLOW.md](references/AUTHORING_WORKFLOW.md#6-cli-backed-skills-async-update-check--paired-skill-refresh).
 
 ## Improve Skills From Completed Tasks
 
@@ -208,4 +209,9 @@ The validator checks:
 - **Version metadata**: `metadata.dcc-mcp.version` is accepted and projected
   to `SkillMetadata.version`; top-level `version` fails with an actionable
   migration hint
+- **CLI update safety & metadata**: `validate_skill_dir.py` rejects piped remote
+  download-and-execute commands (`curl | sh`, `wget | bash`, `irm | iex`) in
+  fenced code blocks or bundled scripts, warns when a `requires.bins` Skill
+  omits `metadata.openclaw.homepage`, and warns when a `requires.bins` Skill
+  lacks a `dcc-mcp-update-policy/v1` update guidance marker
 - **Skill helper adoption**: In a repository checkout, run the optional development lint when auditing imports and helper reuse.

@@ -3,8 +3,31 @@
 from __future__ import annotations
 
 import ast
+import importlib.util
 from pathlib import Path
 import sys
+
+_CREATOR_VALIDATOR = (
+    Path(__file__).resolve().parent.parent.parent
+    / "plugins"
+    / "dcc-mcp"
+    / "skills"
+    / "dcc-mcp-skills-creator"
+    / "scripts"
+    / "validate_skill_dir.py"
+)
+
+
+def _load_creator_update_policy_issues():
+    spec = importlib.util.spec_from_file_location("_creator_validate_skill_dir", _CREATOR_VALIDATOR)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"unable to load creator validator from {_CREATOR_VALIDATOR}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module._update_policy_issues
+
+
+_update_policy_issues = _load_creator_update_policy_issues()
 
 _AVOIDABLE_IMPORTS = {
     "requests": "use http_request/http_get_json/http_post_json from dcc_mcp_core.skills_helper for bounded REST calls",
@@ -36,6 +59,7 @@ def validate_skill_dir(skill_dir: str) -> dict:
     report = validate_skill(skill_dir)
     issues = [{"severity": i.severity, "category": i.category, "message": i.message} for i in report.issues]
     issues.extend(_skill_helper_adoption_warnings(skill_dir))
+    issues.extend(_update_policy_issues(skill_dir))
     has_errors = any(issue["severity"] == "error" for issue in issues)
     has_warnings = any(issue["severity"] == "warning" for issue in issues)
     return {

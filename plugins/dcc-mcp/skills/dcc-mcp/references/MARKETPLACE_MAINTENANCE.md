@@ -44,6 +44,20 @@ dccmcp update check
 dccmcp update apply
 ```
 
+On CLI builds verified to support `dccmcp update skills` and
+`dccmcp update policy` (introduced after `0.23.4`), you can also inspect or
+update the persistent policy and paired Skills directly:
+
+```bash
+dccmcp update skills --apply
+dccmcp update policy show
+```
+
+See [Auto-Update Policy and Paired Skill Refresh](AUTO_UPDATE_POLICY.md) for the
+`ask` (default) vs user-authorized `auto` (same-major verified releases only) vs
+`off` policy contract, SHA-256 verification, paired Skill refresh across the 17
+unified agent roots, and session-reload guidance.
+
 For marketplace Skills, search first when the exact package ID is not known:
 
 ```bash

@@ -199,3 +199,28 @@ update, and uninstall together, package them as an Agent Plugin 1.0 with root
 
 Do not bundle Skills that have independent versions, credentials, supported
 DCCs, or user intent. A shared repository is insufficient evidence.
+
+## 6. CLI-Backed Skills: Async Update Check & Paired Skill Refresh
+
+Whenever a new or updated Skill relies on a dedicated CLI binary (including
+`requires.bins`), both the CLI and the Skill must follow
+`dcc-mcp-update-policy/v1` (see repository `docs/adr/0005-skill-cli-auto-update-contract.md`):
+
+1. **Keep update logic in the CLI, never raw shell in `SKILL.md`**: Never put
+   `curl | sh`, `wget | bash`, or `irm | iex` downloaders inside `SKILL.md`.
+   ClawHub and marketplace security scanners flag piped shell downloads.
+2. **Async non-blocking check in the CLI**: Ordinary commands read a cached check
+   (`24h` success TTL, `1h` failure retry), spawn a single-flight background
+   worker when stale, and respect `CI=1`, `DCC_MCP_DISABLE_UPDATE_CHECK=1`, and
+   `<TOOL>_NO_UPDATE_CHECK=1`.
+3. **Three-state persistent policy (`ask` default)**: Support the canonical
+   subcommands `<cli> update check`, `<cli> update apply`, and
+   `<cli> update policy [show | set <ask|auto|off> [--yes]]` (with `--check` and
+   `--apply` kept only as backward-compatible aliases). Default to `ask`; require
+   explicit user approval (`--yes`) for `auto`, and restrict `auto` to
+   same-major verified stable releases.
+4. **Declare ownership for paired Skill refresh**: Set both
+   `metadata.dcc-mcp.version` and `metadata.openclaw.homepage` in `SKILL.md`
+   frontmatter so `<cli> update apply` can verify ownership before refreshing
+   installed Skill directories across the 17 unified agent roots, and instruct
+   agents to tell the user to reload their session after `skills_refreshed > 0`.

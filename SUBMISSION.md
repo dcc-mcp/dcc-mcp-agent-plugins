@@ -111,3 +111,22 @@ package. Do not represent an Agent Skill ZIP as an MCP Server.
 Pull requests dry-run the official ClawHub CLI. A `v<version>` tag publishes
 the five entries in `.github/clawhub-skills.json` after GitHub Release
 creation. Configure `CLAWHUB_TOKEN` before pushing a release tag.
+
+### Skill Auto-Update & ClawHub Security Review Checklist
+
+Before submitting or approving a CLI-backed Skill on ClawHub, SkillHub,
+Smithery, OpenAI, or Claude marketplaces:
+
+1. **Positive cases**:
+   - Cached update notices are surfaced once per task under default `ask` policy,
+     asking before invoking `<cli> update apply` or `<cli> update policy set auto --yes`.
+   - When `policy == auto`, only same-major verified stable releases apply
+     automatically and a clear audit receipt + session-reload prompt is shown.
+   - `metadata.openclaw.homepage` and `metadata.dcc-mcp.version` are present so
+     paired Skill refresh verifies official ownership.
+2. **Negative cases**:
+   - No `curl | sh`, `wget | bash`, or `irm | iex` download-and-eval snippets in
+     `SKILL.md` or bundled scripts.
+   - Never silently enable `auto` update policy without explicit user approval
+     (`--yes`), and never bypass SHA-256 verification or upgrade across major
+     versions automatically.

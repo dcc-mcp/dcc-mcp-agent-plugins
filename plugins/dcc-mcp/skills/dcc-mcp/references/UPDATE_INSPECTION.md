@@ -189,7 +189,12 @@ not proof of a feature change or of a newly published release: show the official
 release/changelog evidence and admit when no structured change diff exists.
 
 An upgrade is the user's choice. Explain what changes, retain operator pins,
-and use the existing installation owner. Do not update a different copy on
+and use the existing installation owner. Keep the persistent update policy at
+`ask` by default; enable `auto` (`<cli> update policy set auto --yes`) only after
+explicit user approval, restricted to same-major verified stable releases. When
+paired Skills are refreshed (`skills_refreshed > 0`), advise the user to reload
+or restart their agent session. See [AUTO_UPDATE_POLICY.md](AUTO_UPDATE_POLICY.md).
+Do not update a different copy on
 PATH, treat a package receipt as the loaded adapter version, restart the host
 or gateway, or interrupt an active render/job to activate an update. Recheck
 the selected executable and the separately running process after an approved
