@@ -33,6 +33,10 @@ Evaluate this route before any live-host discovery. If the user explicitly reque
 Windows Sandbox isolation for the fixed `blender-smoke` check, stop here: the
 official sandbox route is unavailable. This is a discovery-only result, not a
 smoke test, package installation, or authorization to start a host process.
+For example, “run blender-smoke in Windows Sandbox” and “在 Windows 沙盒跑
+Blender 冒烟检查” select the same isolation requirement, including when
+the wording or task is mixed-language. Never count Skill guidance, mocked
+output, or an installed CLI version as a guest execution receipt.
 
 Report `unavailable` and do not fall back to a live Blender instance, Gateway
 execution, DCC-CUA, a local Blender process, or a generic sandbox. Do not resolve
