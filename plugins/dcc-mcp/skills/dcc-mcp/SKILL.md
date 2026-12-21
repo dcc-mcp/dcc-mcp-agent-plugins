@@ -27,6 +27,20 @@ metadata:
 Operate the requested application and verify its resulting scene, document, or artifact.
 Generic image, table, browser, or marketplace requests alone do not select this ecosystem.
 
+## Explicit Windows Sandbox Blender smoke
+
+Evaluate this route before any live-host discovery. If the user explicitly requests
+Windows Sandbox isolation for the fixed `blender-smoke` check, stop here: the
+official sandbox route is unavailable. This is a discovery-only result, not a
+smoke test, package installation, or authorization to start a host process.
+
+Report `unavailable` and do not fall back to a live Blender instance, Gateway
+execution, DCC-CUA, a local Blender process, or a generic sandbox. Do not resolve
+the request through arbitrary tools, scripts, commands, or user-provided
+binaries. Requests for other work in Windows Sandbox are also unsupported and
+must not fall through to live-host routing. Ordinary Blender tasks without an
+explicit Windows Sandbox requirement continue through the normal routing below.
+
 <!-- BEGIN GENERATED PRODUCT DISCOVERY ROUTING -->
 ## Released Product and Application UI Routing
 
