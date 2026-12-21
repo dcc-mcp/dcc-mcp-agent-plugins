@@ -14,7 +14,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform Windows/macOS/Linux. Requires the independently installed official dccmcp CLI on PATH. Use --require-gateway and --agent-session-id when gateway stats are required.
-    version: "0.19.151"
+    version: "0.19.152"
     search-hint: "DCC-MCP typed tool discovery create edit inspect simulate animate render composite export automate 操作 控制 创建 编辑 检查 动画 渲染 合成 导出; released products: 3dsmax Autodesk 3ds Max 3ds Max aftereffects Adobe After Effects After Effects blender godot Godot Engine houdini SideFX Houdini katana Foundry Katana maya Autodesk Maya mobu Autodesk MotionBuilder MotionBuilder nuke Foundry Nuke openusd Universal Scene Description photoshop Adobe Photoshop premiere Adobe Premiere Pro Premiere Pro Adobe Premiere renderdoc shotgrid Autodesk Flow Production Tracking Flow Production Tracking substance3d_designer Adobe Substance 3D Designer Substance 3D Designer Substance Designer substance3d_painter Adobe Substance 3D Painter Substance 3D Painter Substance Painter unreal Unreal Engine UE4 UE5 虚幻引擎 UE zbrush obs OBS Studio OBS 录屏 OBS录屏 OBS 录制 OBS录制 liquigen Liquid Gen office-suite Microsoft Office Microsoft Excel Microsoft Word Microsoft Outlook 表格 电子表格 做表 spreadsheet Excel Word Outlook; application UI route: DCC-CUA dcc cua ui-control browser UI bounded list_apps list_windows launch_app discovery then exact PID HWND fresh observation latest snapshot post-action readback no generic Computer Use; local application path cache cached executable path ask before launch guide a new path"
     tags: "dcc, dcc-mcp, typed-tools, dcc-cua, ui-control, 3dsmax, aftereffects, blender, godot, houdini, katana, maya, mobu, nuke, openusd, photoshop, premiere, renderdoc, shotgrid, substance3d_designer, substance3d_painter, unreal, zbrush, obs, liquigen, office-suite"
   openclaw:
@@ -26,6 +26,45 @@ metadata:
 
 Operate the requested application and verify its resulting scene, document, or artifact.
 Generic image, table, browser, or marketplace requests alone do not select this ecosystem.
+
+## Explicit Windows Sandbox Blender smoke
+
+Evaluate this route before any live-host discovery. An explicit Windows Sandbox
+request selects this isolation boundary, including mixed-language requests such
+as “在 Windows 沙盒跑 Blender 冒烟检查”. Only the fixed `blender-smoke`
+preset is eligible. Other sandbox tasks are unsupported and cannot enter the
+live-host routes. Ordinary Blender requests without this isolation requirement
+continue through the normal routing below.
+
+1. Select only the exact already-mounted `dcc-mcp-windows-sandbox` MCP service if
+   trusted host registration confirms local operator opt-in for the fixed preset
+   and binds this running service to a verified **public release** artifact:
+   the installed binary must match the SHA256-verified distribution whose
+   GitHub attestation binds the official `dcc-mcp/dcc-mcp-windows-sandbox`
+   repository, approved release workflow, public `refs/tags/v…` ref and full
+   source commit. Do not trust an MCP self-report, tool name, CLI version,
+   PR artifact, branch build, candidate-only tag, or local/manual bundle as proof.
+   If the host cannot supply that binding, report `unavailable` without calling
+   any tool. Do not resolve commands on PATH or auto-download or install.
+2. On that same admitted service, call its read-only `sandbox_doctor({})`.
+   Require `platform=windows` and `supported_edition`, `feature_enabled`,
+   `launcher_present`, `wsb_cli_present` and `preset_enabled` all true. Missing,
+   false or contradictory fields stop the route. For discovery-only requests,
+   report readiness and stop here.
+3. Only if the user explicitly requested execution and the specific Sandbox
+   launch is authorized, call `sandbox_start({"preset":"blender-smoke"})` once.
+   Supply no paths, commands, or connection flags. Use only the same service's
+   `sandbox_status({})` and `sandbox_read_receipt({})` for that process-owned
+   run. If ownership or provenance is lost, stop; do not reattach or rerun.
+   Start acceptance is not success. Require `guest_state=completed` from status and
+   `state=receipt_available`, `passed:true`, a nonempty `blender_version`,
+   `geometry_verified:true`, `scene_saved:true`, `scene_reopened:true` and
+   `object_count=1` from the same service receipt to claim success. Report pending, failure or unavailable accurately.
+   Only close that process-owned sandbox if closing it was authorized.
+
+At every gate, do not fall back to live Blender, Gateway, DCC-CUA or another
+sandbox. Do not use arbitrary tools, scripts or binaries. Do not request broad
+permissions or enable Windows features on the user's behalf.
 
 <!-- BEGIN GENERATED PRODUCT DISCOVERY ROUTING -->
 ## Released Product and Application UI Routing
