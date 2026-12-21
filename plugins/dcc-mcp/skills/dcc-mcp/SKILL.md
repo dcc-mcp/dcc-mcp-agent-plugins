@@ -29,21 +29,42 @@ Generic image, table, browser, or marketplace requests alone do not select this 
 
 ## Explicit Windows Sandbox Blender smoke
 
-Evaluate this route before any live-host discovery. If the user explicitly requests
-Windows Sandbox isolation for the fixed `blender-smoke` check, stop here: the
-official sandbox route is unavailable. This is a discovery-only result, not a
-smoke test, package installation, or authorization to start a host process.
-For example, “run blender-smoke in Windows Sandbox” and “在 Windows 沙盒跑
-Blender 冒烟检查” select the same isolation requirement, including when
-the wording or task is mixed-language. Never count Skill guidance, mocked
-output, or an installed CLI version as a guest execution receipt.
+Evaluate this route before any live-host discovery. An explicit Windows Sandbox
+request selects this isolation boundary, including mixed-language requests such
+as “在 Windows 沙盒跑 Blender 冒烟检查”. Only the fixed `blender-smoke`
+preset is eligible. Other sandbox tasks are unsupported and cannot enter the
+live-host routes. Ordinary Blender requests without this isolation requirement
+continue through the normal routing below.
 
-Report `unavailable` and do not fall back to a live Blender instance, Gateway
-execution, DCC-CUA, a local Blender process, or a generic sandbox. Do not resolve
-the request through arbitrary tools, scripts, commands, or user-provided
-binaries. Requests for other work in Windows Sandbox are also unsupported and
-must not fall through to live-host routing. Ordinary Blender tasks without an
-explicit Windows Sandbox requirement continue through the normal routing below.
+1. Select only the exact already-mounted `dcc-mcp-windows-sandbox` MCP service if
+   trusted host registration confirms local operator opt-in for the fixed preset
+   and binds this running service to a verified **public release** artifact:
+   the installed binary must match the SHA256-verified distribution whose
+   GitHub attestation binds the official `dcc-mcp/dcc-mcp-windows-sandbox`
+   repository, approved release workflow, public `refs/tags/v…` ref and full
+   source commit. Do not trust an MCP self-report, tool name, CLI version,
+   PR artifact, branch build, candidate-only tag, or local/manual bundle as proof.
+   If the host cannot supply that binding, report `unavailable` without calling
+   any tool. Do not resolve commands on PATH or auto-download or install.
+2. On that same admitted service, call its read-only `sandbox_doctor({})`.
+   Require `platform=windows` and `supported_edition`, `feature_enabled`,
+   `launcher_present`, `wsb_cli_present` and `preset_enabled` all true. Missing,
+   false or contradictory fields stop the route. For discovery-only requests,
+   report readiness and stop here.
+3. Only if the user explicitly requested execution and the specific Sandbox
+   launch is authorized, call `sandbox_start({"preset":"blender-smoke"})` once.
+   Supply no paths, commands, or connection flags. Use only the same service's
+   `sandbox_status({})` and `sandbox_read_receipt({})` for that process-owned
+   run. If ownership or provenance is lost, stop; do not reattach or rerun.
+   Start acceptance is not success. Require `guest_state=completed` from status and
+   `state=receipt_available`, `passed:true`, a nonempty `blender_version`,
+   `geometry_verified:true`, `scene_saved:true`, `scene_reopened:true` and
+   `object_count=1` from the same service receipt to claim success. Report pending, failure or unavailable accurately.
+   Only close that process-owned sandbox if closing it was authorized.
+
+At every gate, do not fall back to live Blender, Gateway, DCC-CUA or another
+sandbox. Do not use arbitrary tools, scripts or binaries. Do not request broad
+permissions or enable Windows features on the user's behalf.
 
 <!-- BEGIN GENERATED PRODUCT DISCOVERY ROUTING -->
 ## Released Product and Application UI Routing
