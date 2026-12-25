@@ -363,7 +363,7 @@ def _contextual_match(normalized_query: str, normalized_term: str) -> bool:
         return True
     escaped = re.escape(normalized_term).replace(r"\ ", r"\s+")
     english_prefix = (
-        r"(?:in|inside|from|using|use|open|launch|operate|control)\s+(?:the\s+)?"
+        r"(?:in|inside|from|with|using|use|open|launch|operate|control)\s+(?:the\s+)?(?:adobe\s+)?"
     )
     english_suffix = (
         r"(?:editor|project|scene|app|software|window|workflow|file|document|composition|workbook)"
@@ -377,7 +377,9 @@ def _contextual_match(normalized_query: str, normalized_term: str) -> bool:
         re.escape(value)
         for value in ("中", "里", "项目", "场景", "编辑器", "软件", "窗口", "建模", "合成")
     )
-    return re.search(rf"(?:{chinese_prefixes})\s*{escaped}", normalized_query) is not None or re.search(
+    return re.search(
+        rf"(?:{chinese_prefixes})\s*(?:adobe\s+)?{escaped}", normalized_query
+    ) is not None or re.search(
         rf"{escaped}\s*(?:{chinese_suffixes})", normalized_query
     ) is not None
 
@@ -806,33 +808,43 @@ def resolve_free_first_host(
     normalized_query = normalize_term(query)
 
     explicit = resolve_product_intent(query, data)
-    if explicit["status"] in {"match", "ambiguous"}:
-        product_ids = explicit["product_ids"]
-        return {
-            "status": "explicit" if explicit["status"] == "match" else "ambiguous",
-            "product_ids": product_ids,
-            "override": True,
-            "disclosure_required": False,
-        }
-
+    curated_products = routed_products(data)
+    curated_terms = {
+        normalize_term(term)
+        for product in curated_products
+        for term in product_terms(product)
+    }
+    additional_ids = (
+        row["dcc_type"]
+        for row in data.get("sources", {})
+        .get("released_cli", {})
+        .get("additional_types", [])
+    )
     known_non_curated = {
         *(host_id for domain in routing["domains"] for host_id in domain["commercial_hosts"]),
         *readiness.keys(),
-    } - {product["id"] for product in routed_products(data)}
-    contextual_hits = sorted(
+        *additional_ids,
+    } - {product["id"] for product in curated_products}
+    known_non_curated = {
+        host_id
+        for host_id in known_non_curated
+        if normalize_term(host_id) not in curated_terms
+    }
+    contextual_hits = [
         host_id
         for host_id in known_non_curated
         if _contextual_match(normalized_query, normalize_term(host_id))
-    )
-    if contextual_hits:
-        if len(contextual_hits) > 1:
+    ]
+    explicit_ids = sorted(set(explicit["product_ids"]) | set(contextual_hits))
+    if explicit_ids:
+        if len(explicit_ids) > 1:
             return {
                 "status": "ambiguous",
-                "product_ids": contextual_hits,
+                "product_ids": explicit_ids,
                 "override": True,
                 "disclosure_required": True,
             }
-        host_id = contextual_hits[0]
+        host_id = explicit_ids[0]
         entry = readiness.get(host_id)
         if entry is not None and not entry["live_eligible"]:
             return {
@@ -842,6 +854,16 @@ def resolve_free_first_host(
                 "readiness": entry,
                 "disclosure_required": True,
             }
+        if available_hosts is not None and host_id not in available_hosts:
+            result = {
+                "status": "explicit_unavailable",
+                "product_ids": [host_id],
+                "override": True,
+                "disclosure_required": True,
+            }
+            if entry is not None:
+                result["readiness"] = entry
+            return result
         return {
             "status": "explicit",
             "product_ids": [host_id],
@@ -849,18 +871,65 @@ def resolve_free_first_host(
             "disclosure_required": False,
         }
 
-    for domain in routing["domains"]:
-        if not any(
+    matched_domains = [
+        domain
+        for domain in routing["domains"]
+        if any(
             _contains_phrase(normalized_query, normalize_term(keyword))
             for keyword in domain["intent_keywords"]
-        ):
-            continue
+        )
+    ]
+    if len(matched_domains) > 1:
+        return {
+            "status": "ambiguous",
+            "domain_ids": [domain["id"] for domain in matched_domains],
+            "product_id": None,
+            "candidates": sorted(
+                {
+                    host_id
+                    for domain in matched_domains
+                    for host_id in domain["preferred_open_source"]
+                    if readiness[host_id]["live_eligible"]
+                    and available_hosts is not None
+                    and host_id in available_hosts
+                }
+            ),
+            "commercial_candidates": sorted(
+                {
+                    host_id
+                    for domain in matched_domains
+                    for host_id in domain["commercial_hosts"]
+                    if available_hosts is not None and host_id in available_hosts
+                }
+            ),
+            "disclosure_required": True,
+        }
+    if matched_domains:
+        domain = matched_domains[0]
         preferred = domain["preferred_open_source"]
+        if available_hosts is None:
+            candidates = [host_id for host_id in preferred if readiness[host_id]["live_eligible"]]
+            unavailable = [host_id for host_id in preferred if host_id not in candidates]
+            if candidates:
+                return {
+                    "status": "verification_required",
+                    "domain_id": domain["id"],
+                    "product_id": None,
+                    "candidates": candidates,
+                    "unavailable_preferred": unavailable,
+                    "disclosure_required": True,
+                }
+            return {
+                "status": "unavailable",
+                "domain_id": domain["id"],
+                "product_id": None,
+                "unavailable_preferred": unavailable,
+                "disclosure_required": True,
+            }
         eligible = [
             host_id
             for host_id in preferred
-            if readiness[host_id]["live_eligible"]
-            and (available_hosts is None or host_id in available_hosts)
+            if readiness[host_id]["live_eligible"] and host_id in available_hosts
         ]
         unavailable = [host_id for host_id in preferred if host_id not in eligible]
         if eligible:
@@ -872,11 +941,9 @@ def resolve_free_first_host(
                 "unavailable_preferred": unavailable,
                 "disclosure_required": False,
             }
-        available_commercial = (
-            [host_id for host_id in domain["commercial_hosts"] if host_id in available_hosts]
-            if available_hosts is not None
-            else []
-        )
+        available_commercial = [
+            host_id for host_id in domain["commercial_hosts"] if host_id in available_hosts
+        ]
         if available_commercial:
             return {
                 "status": "commercial_fallback_confirm",

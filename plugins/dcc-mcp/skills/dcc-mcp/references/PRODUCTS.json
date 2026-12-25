@@ -584,8 +584,14 @@
         "label": "Video editing",
         "intent_keywords": [
           "video edit",
+          "video editing",
+          "edit video",
+          "edit a video",
+          "edit the video",
           "timeline",
           "cut video",
+          "cut a video",
+          "cut the video",
           "剪辑",
           "视频剪辑"
         ],
@@ -602,12 +608,15 @@
         "label": "3D modeling / animation",
         "intent_keywords": [
           "3d model",
+          "model a 3d",
           "modeling",
           "3d scene",
           "3d animation",
+          "3d character",
+          "3d asset",
+          "3d prop",
           "三维建模",
-          "建模",
-          "3d"
+          "建模"
         ],
         "preferred_open_source": [
           "blender"

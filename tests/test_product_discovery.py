@@ -542,6 +542,10 @@ class ReleasedProductDiscoveryTests(unittest.TestCase):
         cases = (
             ("Retouch this photo", {"krita", "gimp", "photoshop"}, "image-editing", "krita"),
             ("Edit a video timeline", {"kdenlive", "premiere"}, "video-editing", "kdenlive"),
+            ("Video editing for a demo", {"kdenlive", "premiere"}, "video-editing", "kdenlive"),
+            ("Edit a video", {"kdenlive", "premiere"}, "video-editing", "kdenlive"),
+            ("3D texture painting", {"material-maker", "substance3d_painter"}, "texture-materials", "material-maker"),
+            ("3D procedural material", {"material-maker", "substance3d_designer"}, "texture-materials", "material-maker"),
             ("Create a 3D model", {"blender", "maya", "3dsmax"}, "3d-modeling-animation", "blender"),
             (
                 "Build a procedural material",
@@ -582,6 +586,11 @@ class ReleasedProductDiscoveryTests(unittest.TestCase):
                 "substance3d_designer",
             ),
             ("Edit this vector in Illustrator", {"illustrator"}, "illustrator"),
+            ("Edit this vector in Adobe Illustrator", {"illustrator"}, "illustrator"),
+            ("用 Adobe Illustrator 画矢量图", {"illustrator"}, "illustrator"),
+            ("Retouch this photo with GIMP", {"krita", "gimp"}, "gimp"),
+            ("Create a 3D model in FreeCAD", {"freecad", "blender"}, "freecad"),
+            ("在 Excel 中做表", {"office-suite"}, "office-suite"),
         )
         for query, available, expected_host in cases:
             with self.subTest(query=query):
@@ -600,6 +609,95 @@ class ReleasedProductDiscoveryTests(unittest.TestCase):
             catalog=self.catalog,
         )
         self.assertEqual("none", non_dcc["status"])
+
+    def test_free_first_routing_merges_hosts_discloses_unavailability_and_unknown_inventory(
+        self,
+    ) -> None:
+        mixed_hosts = resolve_free_first_host(
+            "Retouch this photo in GIMP and Photoshop",
+            available_hosts={"gimp", "photoshop"},
+            catalog=self.catalog,
+        )
+        self.assertEqual("ambiguous", mixed_hosts["status"])
+        self.assertEqual(["gimp", "photoshop"], mixed_hosts["product_ids"])
+        self.assertTrue(mixed_hosts["override"])
+        self.assertTrue(mixed_hosts["disclosure_required"])
+
+        curated_ambiguous = resolve_free_first_host(
+            "Move the model from Blender to Autodesk Maya.",
+            available_hosts={"blender", "maya"},
+            catalog=self.catalog,
+        )
+        self.assertEqual("ambiguous", curated_ambiguous["status"])
+        self.assertEqual(["blender", "maya"], curated_ambiguous["product_ids"])
+        self.assertTrue(curated_ambiguous["override"])
+        self.assertTrue(curated_ambiguous["disclosure_required"])
+
+        for query, host_id in (
+            ("Retouch this photo in Photoshop", "photoshop"),
+            ("Retouch this photo in GIMP", "gimp"),
+        ):
+            with self.subTest(query=query):
+                missing_host = resolve_free_first_host(
+                    query,
+                    available_hosts={"krita"},
+                    catalog=self.catalog,
+                )
+                self.assertEqual("explicit_unavailable", missing_host["status"])
+                self.assertEqual([host_id], missing_host["product_ids"])
+                self.assertTrue(missing_host["override"])
+                self.assertTrue(missing_host["disclosure_required"])
+
+        unknown_inventory = resolve_free_first_host(
+            "Build a procedural material",
+            catalog=self.catalog,
+        )
+        self.assertEqual("verification_required", unknown_inventory["status"])
+        self.assertIsNone(unknown_inventory["product_id"])
+        self.assertEqual(["material-maker"], unknown_inventory["candidates"])
+        self.assertTrue(unknown_inventory["disclosure_required"])
+
+        unknown_motion = resolve_free_first_host(
+            "Build a motion graphics composition",
+            catalog=self.catalog,
+        )
+        self.assertEqual("unavailable", unknown_motion["status"])
+        self.assertIsNone(unknown_motion["product_id"])
+        self.assertTrue(unknown_motion["disclosure_required"])
+
+    def test_free_first_routing_multi_domain_requests_are_ambiguous(self) -> None:
+        cases = (
+            (
+                "Edit a video timeline of this image",
+                {"krita", "kdenlive"},
+                ["image-editing", "video-editing"],
+                ["kdenlive", "krita"],
+            ),
+            (
+                "Model a 3D character and paint its texture",
+                {"blender", "material-maker"},
+                ["texture-materials", "3d-modeling-animation"],
+                ["blender", "material-maker"],
+            ),
+            (
+                "Cut the video timeline and retouch the photo",
+                {"kdenlive"},
+                ["image-editing", "video-editing"],
+                ["kdenlive"],
+            ),
+        )
+        for query, available, expected_domains, expected_candidates in cases:
+            with self.subTest(query=query):
+                result = resolve_free_first_host(
+                    query,
+                    available_hosts=available,
+                    catalog=self.catalog,
+                )
+                self.assertEqual("ambiguous", result["status"])
+                self.assertEqual(expected_domains, result["domain_ids"])
+                self.assertIsNone(result["product_id"])
+                self.assertEqual(expected_candidates, result["candidates"])
+                self.assertTrue(result["disclosure_required"])
 
     def test_free_first_routing_never_reports_non_live_adapters_as_live(self) -> None:
         readiness = self.catalog["free_first_routing"]["host_readiness"]
