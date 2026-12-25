@@ -14,7 +14,7 @@ metadata:
     dcc: python
     layer: infrastructure
     compatibility: Cross-platform Windows/macOS/Linux. Requires the independently installed official dccmcp CLI on PATH. Use --require-gateway and --agent-session-id when gateway stats are required.
-    version: "0.19.152"
+    version: "0.19.153"
     search-hint: "DCC-MCP typed tool discovery create edit inspect simulate animate render composite export automate 操作 控制 创建 编辑 检查 动画 渲染 合成 导出; released products: 3dsmax Autodesk 3ds Max 3ds Max aftereffects Adobe After Effects After Effects blender godot Godot Engine houdini SideFX Houdini katana Foundry Katana maya Autodesk Maya mobu Autodesk MotionBuilder MotionBuilder nuke Foundry Nuke openusd Universal Scene Description photoshop Adobe Photoshop premiere Adobe Premiere Pro Premiere Pro Adobe Premiere renderdoc shotgrid Autodesk Flow Production Tracking Flow Production Tracking substance3d_designer Adobe Substance 3D Designer Substance 3D Designer Substance Designer substance3d_painter Adobe Substance 3D Painter Substance 3D Painter Substance Painter unreal Unreal Engine UE4 UE5 虚幻引擎 UE zbrush obs OBS Studio OBS 录屏 OBS录屏 OBS 录制 OBS录制 liquigen Liquid Gen office-suite Microsoft Office Microsoft Excel Microsoft Word Microsoft Outlook 表格 电子表格 做表 spreadsheet Excel Word Outlook; application UI route: DCC-CUA dcc cua ui-control browser UI bounded list_apps list_windows launch_app discovery then exact PID HWND fresh observation latest snapshot post-action readback no generic Computer Use; local application path cache cached executable path ask before launch guide a new path"
     tags: "dcc, dcc-mcp, typed-tools, dcc-cua, ui-control, 3dsmax, aftereffects, blender, godot, houdini, katana, maya, mobu, nuke, openusd, photoshop, premiere, renderdoc, shotgrid, substance3d_designer, substance3d_painter, unreal, zbrush, obs, liquigen, office-suite"
   openclaw:
@@ -70,6 +70,23 @@ permissions or enable Windows features on the user's behalf.
 ## Released Product and Application UI Routing
 
 Treat `dccmcp dcc-types` as the source of truth for supported products only when its catalog is live: released CLI 0.23.2+ reports `catalog.source: "remote"` with `catalog.latest_checked: true` for an online lookup (`"live"` is also accepted); an offline invocation reports `cache`/`bundled` and is not live. `dccmcp list` (live instances) only supplements runtime status and never defines support. Load `references/PRODUCTS.json` only as an offline fallback when the CLI is unavailable or when resolving static aliases, and do not load every product record for unrelated tasks. Use typed DCC-MCP tools first.
+
+### Free and open-source first default routing
+
+When the user asks for a creative capability without naming a specific host, prefer an available, released free/open-source host from the table below before falling back to a commercial application:
+
+| Domain | Free / open-source first (truthful status) | Commercial (explicit-only / confirm fallback) |
+| --- | --- | --- |
+| Photo / image editing & retouching | `krita`, `gimp`, `lightcraft` (outside pinned catalog; verify live), `photocraft` (experimental) | `photoshop` |
+| Motion graphics / VFX / compositing | `effectcraft` (design notes), `anicraft` (unreleased) | `aftereffects`, `nuke` |
+| 3D texture painting & procedural materials | `material-maker` (released; no catalog auto-install), `texturecraft` (unreleased), `materialcraft` (unreleased) | `substance3d_painter`, `substance3d_designer` |
+| Vector graphics / page layout / UI | `inkscape` (unreleased), `vectorcraft` (unreleased), `designcraft` (unreleased), `figcraft` (unreleased) | `illustrator` |
+| Video editing | `kdenlive`, `filmcraft` (experimental) | `premiere` |
+| 3D modeling / animation | `blender` | `maya`, `3dsmax` |
+
+- **Explicit-host override (hard rule)**: When the user explicitly names a commercial host (for example Photoshop, After Effects, Maya, 3ds Max, Nuke, Substance 3D Painter, Substance 3D Designer, Premiere Pro, or Illustrator), always route directly to that host without substituting an open-source alternative.
+- **Truthful availability gate**: Only treat a free/open-source host as live when its adapter and runtime are released and verified in the current environment (`dccmcp dcc-types` online catalog and `dccmcp list`). Never claim `experimental` (`photocraft`, `filmcraft`); `design_notes` (`effectcraft`); `unreleased` (`inkscape`, `vectorcraft`, `designcraft`, `figcraft`, `deckcraft`, `anicraft`, `texturecraft`, `materialcraft`); `released_external` (`lightcraft`), or uninstalled adapters are live.
+- **Graceful disclosure**: If the preferred free/open-source host is unavailable and a commercial host is present (or vice versa), state clearly which host is actually available and confirm with the user before switching when ambiguous.
 
 `DCC-CUA` and `ui-control` name one project-owned `dcc-cua` route for DCC application UI, browser UI, non-DCC application UI; they are not competing automation systems. An explicit DCC-CUA request is a hard provider boundary. Do not recommend or silently fall back to `Codex/OpenAI Computer Use`, `computer-use Skill`, `@oai/sky`, `Browser plugin`, `Chrome plugin`. If the project route is unavailable, repair it or report the blocker.
 

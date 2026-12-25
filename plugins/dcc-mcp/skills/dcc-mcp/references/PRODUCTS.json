@@ -490,6 +490,248 @@
       "security challenge"
     ]
   },
+  "free_first_routing": {
+    "policy": "prefer_available_free_open_source_when_no_host_named",
+    "explicit_host_override": true,
+    "truthful_availability_gate": true,
+    "graceful_disclosure": true,
+    "domains": [
+      {
+        "id": "image-editing",
+        "label": "Photo / image editing & retouching",
+        "intent_keywords": [
+          "image",
+          "photo",
+          "retouch",
+          "修图",
+          "图片",
+          "照片"
+        ],
+        "preferred_open_source": [
+          "krita",
+          "gimp",
+          "lightcraft",
+          "photocraft"
+        ],
+        "commercial_hosts": [
+          "photoshop"
+        ]
+      },
+      {
+        "id": "motion-vfx-compositing",
+        "label": "Motion graphics / VFX / compositing",
+        "intent_keywords": [
+          "motion graphics",
+          "vfx",
+          "compositing",
+          "composite",
+          "动态图形",
+          "合成"
+        ],
+        "preferred_open_source": [
+          "effectcraft",
+          "anicraft"
+        ],
+        "commercial_hosts": [
+          "aftereffects",
+          "nuke"
+        ]
+      },
+      {
+        "id": "texture-materials",
+        "label": "3D texture painting & procedural materials",
+        "intent_keywords": [
+          "texture",
+          "material",
+          "pbr",
+          "procedural material",
+          "纹理",
+          "材质"
+        ],
+        "preferred_open_source": [
+          "material-maker",
+          "texturecraft",
+          "materialcraft"
+        ],
+        "commercial_hosts": [
+          "substance3d_painter",
+          "substance3d_designer"
+        ]
+      },
+      {
+        "id": "vector-layout-ui",
+        "label": "Vector graphics / page layout / UI",
+        "intent_keywords": [
+          "vector",
+          "layout",
+          "ui design",
+          "svg",
+          "矢量",
+          "排版"
+        ],
+        "preferred_open_source": [
+          "inkscape",
+          "vectorcraft",
+          "designcraft",
+          "figcraft"
+        ],
+        "commercial_hosts": [
+          "illustrator"
+        ]
+      },
+      {
+        "id": "video-editing",
+        "label": "Video editing",
+        "intent_keywords": [
+          "video edit",
+          "video editing",
+          "edit video",
+          "edit a video",
+          "edit the video",
+          "timeline",
+          "cut video",
+          "cut a video",
+          "cut the video",
+          "剪辑",
+          "视频剪辑"
+        ],
+        "preferred_open_source": [
+          "kdenlive",
+          "filmcraft"
+        ],
+        "commercial_hosts": [
+          "premiere"
+        ]
+      },
+      {
+        "id": "3d-modeling-animation",
+        "label": "3D modeling / animation",
+        "intent_keywords": [
+          "3d model",
+          "model a 3d",
+          "modeling",
+          "3d scene",
+          "3d animation",
+          "3d character",
+          "3d asset",
+          "3d prop",
+          "三维建模",
+          "建模"
+        ],
+        "preferred_open_source": [
+          "blender"
+        ],
+        "commercial_hosts": [
+          "maya",
+          "3dsmax"
+        ]
+      }
+    ],
+    "host_readiness": {
+      "blender": {
+        "status": "released",
+        "live_eligible": true,
+        "catalog_install_available": true,
+        "note": "Released adapter in pinned CLI catalog (installable)."
+      },
+      "krita": {
+        "status": "released",
+        "live_eligible": true,
+        "catalog_install_available": true,
+        "note": "Released adapter in pinned CLI catalog (additional_types, installable)."
+      },
+      "gimp": {
+        "status": "released",
+        "live_eligible": true,
+        "catalog_install_available": true,
+        "note": "Released adapter in pinned CLI catalog (additional_types, installable)."
+      },
+      "kdenlive": {
+        "status": "released",
+        "live_eligible": true,
+        "catalog_install_available": true,
+        "note": "Released adapter in pinned CLI catalog (additional_types, installable)."
+      },
+      "material-maker": {
+        "status": "released",
+        "live_eligible": true,
+        "catalog_install_available": false,
+        "note": "Released adapter in pinned CLI catalog (additional_types); automatic catalog install is unavailable until a wheel is published."
+      },
+      "lightcraft": {
+        "status": "released_external",
+        "live_eligible": false,
+        "catalog_install_available": false,
+        "note": "Released outside the pinned CLI catalog snapshot; require live dccmcp dcc-types or runtime verification before treating it as live."
+      },
+      "photocraft": {
+        "status": "experimental",
+        "live_eligible": false,
+        "catalog_install_available": false,
+        "note": "Experimental adapter in pinned CLI catalog (additional_types); desktop and web workflows remain unqualified."
+      },
+      "filmcraft": {
+        "status": "experimental",
+        "live_eligible": false,
+        "catalog_install_available": false,
+        "note": "Experimental adapter; do not report as live."
+      },
+      "inkscape": {
+        "status": "unreleased",
+        "live_eligible": false,
+        "catalog_install_available": false,
+        "note": "Pre-release adapter (0.1.0 remains unreleased); do not report as live."
+      },
+      "vectorcraft": {
+        "status": "unreleased",
+        "live_eligible": false,
+        "catalog_install_available": false,
+        "note": "Unreleased adapter; do not report as live."
+      },
+      "designcraft": {
+        "status": "unreleased",
+        "live_eligible": false,
+        "catalog_install_available": false,
+        "note": "Unreleased adapter; do not report as live."
+      },
+      "figcraft": {
+        "status": "unreleased",
+        "live_eligible": false,
+        "catalog_install_available": false,
+        "note": "Unreleased adapter; do not report as live."
+      },
+      "deckcraft": {
+        "status": "unreleased",
+        "live_eligible": false,
+        "catalog_install_available": false,
+        "note": "Unreleased adapter; do not report as live."
+      },
+      "effectcraft": {
+        "status": "design_notes",
+        "live_eligible": false,
+        "catalog_install_available": false,
+        "note": "Design and qualification notes only; no installable adapter yet."
+      },
+      "anicraft": {
+        "status": "unreleased",
+        "live_eligible": false,
+        "catalog_install_available": false,
+        "note": "No released adapter in the pinned catalog; do not report as live."
+      },
+      "texturecraft": {
+        "status": "unreleased",
+        "live_eligible": false,
+        "catalog_install_available": false,
+        "note": "No released adapter in the pinned catalog; do not report as live."
+      },
+      "materialcraft": {
+        "status": "unreleased",
+        "live_eligible": false,
+        "catalog_install_available": false,
+        "note": "No released adapter in the pinned catalog; do not report as live."
+      }
+    }
+  },
   "products": [
     {
       "id": "3dsmax",

@@ -498,6 +498,11 @@ class IndependentReviewRegressionTests(unittest.TestCase):
         renamed = deepcopy(self.catalog)
         renamed["sources"]["released_cli"]["dcc_types"][0] = "3dsmax-renamed"
         renamed["products"][0]["id"] = "3dsmax-renamed"
+        for domain in renamed["free_first_routing"]["domains"]:
+            domain["commercial_hosts"] = [
+                "3dsmax-renamed" if host == "3dsmax" else host
+                for host in domain["commercial_hosts"]
+            ]
 
         # The enriched source and product can remain internally consistent.
         product_discovery.validate_product_catalog(renamed)

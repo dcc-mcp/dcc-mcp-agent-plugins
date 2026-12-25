@@ -280,6 +280,14 @@ GENERIC_HIJACK_TERMS = {
     "software",
     "usd",
 }
+FREE_FIRST_ALLOWED_STATUSES = frozenset(
+    {"released", "released_external", "experimental", "unreleased", "design_notes"}
+)
+FREE_FIRST_NON_LIVE_STATUSES = FREE_FIRST_ALLOWED_STATUSES - {"released"}
+FREE_FIRST_REQUIRED_EXPERIMENTAL_IDS = frozenset({"photocraft", "filmcraft"})
+FREE_FIRST_REQUIRED_NON_LIVE_IDS = frozenset(
+    {"photocraft", "filmcraft", "effectcraft", "deckcraft"}
+)
 
 
 def normalize_term(value: str) -> str:
@@ -355,7 +363,7 @@ def _contextual_match(normalized_query: str, normalized_term: str) -> bool:
         return True
     escaped = re.escape(normalized_term).replace(r"\ ", r"\s+")
     english_prefix = (
-        r"(?:in|inside|from|using|use|open|launch|operate|control)\s+(?:the\s+)?"
+        r"(?:in|inside|from|with|using|use|open|launch|operate|control)\s+(?:the\s+)?(?:adobe\s+)?"
     )
     english_suffix = (
         r"(?:editor|project|scene|app|software|window|workflow|file|document|composition|workbook)"
@@ -369,7 +377,9 @@ def _contextual_match(normalized_query: str, normalized_term: str) -> bool:
         re.escape(value)
         for value in ("中", "里", "项目", "场景", "编辑器", "软件", "窗口", "建模", "合成")
     )
-    return re.search(rf"(?:{chinese_prefixes})\s*{escaped}", normalized_query) is not None or re.search(
+    return re.search(
+        rf"(?:{chinese_prefixes})\s*(?:adobe\s+)?{escaped}", normalized_query
+    ) is not None or re.search(
         rf"{escaped}\s*(?:{chinese_suffixes})", normalized_query
     ) is not None
 
@@ -669,6 +679,294 @@ def validate_product_catalog(data: dict) -> None:
                 raise ValueError(
                     f"{language} intent does not resolve uniquely for {product['id']}: {result}"
                 )
+
+    validate_free_first_routing(data)
+
+
+def _catalog_install_availability(data: dict) -> dict[str, bool]:
+    availability: dict[str, bool] = {}
+    for product in data.get("products", []):
+        availability[product["id"]] = bool(product["catalog_install_available"])
+    for row in data.get("sources", {}).get("released_cli", {}).get("additional_types", []):
+        adapters = row.get("adapters", [])
+        availability[row["dcc_type"]] = any(
+            bool(adapter.get("catalog_install_available")) for adapter in adapters
+        )
+    return availability
+
+
+def validate_free_first_routing(data: dict) -> None:
+    """Validate open-source-first domain routing and truthful readiness gates."""
+    routing = data.get("free_first_routing")
+    if not isinstance(routing, dict):
+        raise ValueError("product catalog is missing free_first_routing")
+    if routing.get("policy") != "prefer_available_free_open_source_when_no_host_named":
+        raise ValueError("free_first_routing policy must prefer available free open-source hosts")
+    for flag in ("explicit_host_override", "truthful_availability_gate", "graceful_disclosure"):
+        if routing.get(flag) is not True:
+            raise ValueError(f"free_first_routing.{flag} must be true")
+
+    readiness = routing.get("host_readiness")
+    if not isinstance(readiness, dict) or not readiness:
+        raise ValueError("free_first_routing.host_readiness must be a non-empty object")
+    catalog_availability = _catalog_install_availability(data)
+
+    for host_id, info in readiness.items():
+        if PRODUCT_ID_RE.fullmatch(host_id) is None or not isinstance(info, dict):
+            raise ValueError(f"invalid free_first_routing readiness entry: {host_id!r}")
+        status = info.get("status")
+        live_eligible = info.get("live_eligible")
+        install_available = info.get("catalog_install_available")
+        note = info.get("note")
+        if status not in FREE_FIRST_ALLOWED_STATUSES:
+            raise ValueError(f"invalid readiness status for {host_id}: {status!r}")
+        if not isinstance(live_eligible, bool) or not isinstance(install_available, bool):
+            raise ValueError(f"readiness flags must be boolean for {host_id}")
+        if not isinstance(note, str) or not note.strip():
+            raise ValueError(f"readiness note must be non-empty for {host_id}")
+        if status in FREE_FIRST_NON_LIVE_STATUSES and live_eligible:
+            raise ValueError(f"non-released host cannot be marked live_eligible: {host_id}")
+        if status == "released":
+            if host_id not in catalog_availability:
+                raise ValueError(
+                    f"released free_first_routing host is missing from pinned catalog: {host_id}"
+                )
+            if install_available is not catalog_availability[host_id]:
+                raise ValueError(
+                    f"catalog_install_available differs from pinned catalog: {host_id}"
+                )
+        elif install_available:
+            raise ValueError(f"non-released host cannot claim catalog install: {host_id}")
+
+    for host_id in FREE_FIRST_REQUIRED_EXPERIMENTAL_IDS:
+        entry = readiness.get(host_id)
+        if entry is None or entry["status"] != "experimental" or entry["live_eligible"]:
+            raise ValueError(f"{host_id} must remain marked experimental and non-live")
+    for host_id in FREE_FIRST_REQUIRED_NON_LIVE_IDS:
+        entry = readiness.get(host_id)
+        if entry is None or entry["live_eligible"]:
+            raise ValueError(f"{host_id} must not be marked live_eligible")
+    if readiness.get("effectcraft", {}).get("status") != "design_notes":
+        raise ValueError("effectcraft must remain marked design_notes")
+    if readiness.get("deckcraft", {}).get("status") != "unreleased":
+        raise ValueError("deckcraft must remain marked unreleased")
+
+    domains = routing.get("domains")
+    if not isinstance(domains, list) or not domains:
+        raise ValueError("free_first_routing.domains must be a non-empty array")
+    seen_domains: set[str] = set()
+    for domain in domains:
+        if not isinstance(domain, dict):
+            raise ValueError("free_first_routing domain must be an object")
+        domain_id = domain.get("id")
+        if not isinstance(domain_id, str) or PRODUCT_ID_RE.fullmatch(domain_id) is None:
+            raise ValueError(f"invalid free_first_routing domain id: {domain_id!r}")
+        if domain_id in seen_domains:
+            raise ValueError(f"duplicate free_first_routing domain id: {domain_id}")
+        seen_domains.add(domain_id)
+        if not isinstance(domain.get("label"), str) or not domain["label"].strip():
+            raise ValueError(f"free_first_routing domain label is required: {domain_id}")
+        keywords = domain.get("intent_keywords")
+        preferred = domain.get("preferred_open_source")
+        commercial = domain.get("commercial_hosts")
+        if not isinstance(keywords, list) or not keywords or any(
+            not isinstance(term, str) or not normalize_term(term) for term in keywords
+        ):
+            raise ValueError(f"invalid intent_keywords for domain: {domain_id}")
+        if not isinstance(preferred, list) or not preferred:
+            raise ValueError(f"preferred_open_source must be non-empty: {domain_id}")
+        if not isinstance(commercial, list) or not commercial:
+            raise ValueError(f"commercial_hosts must be non-empty: {domain_id}")
+        for host_id in preferred:
+            if host_id not in readiness:
+                raise ValueError(
+                    f"preferred_open_source host missing from host_readiness: {host_id}"
+                )
+        for host_id in commercial:
+            if host_id not in catalog_availability:
+                raise ValueError(
+                    f"commercial host missing from pinned catalog: {host_id}"
+                )
+
+
+def resolve_free_first_host(
+    query: str,
+    *,
+    available_hosts: set[str] | frozenset[str] | None = None,
+    catalog: dict | None = None,
+) -> dict:
+    """Resolve generic capability requests toward eligible open-source hosts.
+
+    Explicitly named hosts (including commercial hosts and non-curated catalog
+    IDs mentioned contextually) always take precedence over domain defaults.
+    Experimental, unreleased, design-notes, and uninstalled adapters are never
+    returned as live choices.
+    """
+    data = catalog or load_product_catalog()
+    routing = data["free_first_routing"]
+    readiness = routing["host_readiness"]
+    normalized_query = normalize_term(query)
+
+    explicit = resolve_product_intent(query, data)
+    curated_products = routed_products(data)
+    curated_terms = {
+        normalize_term(term)
+        for product in curated_products
+        for term in product_terms(product)
+    }
+    additional_ids = (
+        row["dcc_type"]
+        for row in data.get("sources", {})
+        .get("released_cli", {})
+        .get("additional_types", [])
+    )
+    known_non_curated = {
+        *(host_id for domain in routing["domains"] for host_id in domain["commercial_hosts"]),
+        *readiness.keys(),
+        *additional_ids,
+    } - {product["id"] for product in curated_products}
+    known_non_curated = {
+        host_id
+        for host_id in known_non_curated
+        if normalize_term(host_id) not in curated_terms
+    }
+    contextual_hits = [
+        host_id
+        for host_id in known_non_curated
+        if _contextual_match(normalized_query, normalize_term(host_id))
+    ]
+    explicit_ids = sorted(set(explicit["product_ids"]) | set(contextual_hits))
+    if explicit_ids:
+        if len(explicit_ids) > 1:
+            return {
+                "status": "ambiguous",
+                "product_ids": explicit_ids,
+                "override": True,
+                "disclosure_required": True,
+            }
+        host_id = explicit_ids[0]
+        entry = readiness.get(host_id)
+        if entry is not None and not entry["live_eligible"]:
+            return {
+                "status": "explicit_unavailable",
+                "product_ids": [host_id],
+                "override": True,
+                "readiness": entry,
+                "disclosure_required": True,
+            }
+        if available_hosts is not None and host_id not in available_hosts:
+            result = {
+                "status": "explicit_unavailable",
+                "product_ids": [host_id],
+                "override": True,
+                "disclosure_required": True,
+            }
+            if entry is not None:
+                result["readiness"] = entry
+            return result
+        return {
+            "status": "explicit",
+            "product_ids": [host_id],
+            "override": True,
+            "disclosure_required": False,
+        }
+
+    matched_domains = [
+        domain
+        for domain in routing["domains"]
+        if any(
+            _contains_phrase(normalized_query, normalize_term(keyword))
+            for keyword in domain["intent_keywords"]
+        )
+    ]
+    if len(matched_domains) > 1:
+        return {
+            "status": "ambiguous",
+            "domain_ids": [domain["id"] for domain in matched_domains],
+            "product_id": None,
+            "candidates": sorted(
+                {
+                    host_id
+                    for domain in matched_domains
+                    for host_id in domain["preferred_open_source"]
+                    if readiness[host_id]["live_eligible"]
+                    and available_hosts is not None
+                    and host_id in available_hosts
+                }
+            ),
+            "commercial_candidates": sorted(
+                {
+                    host_id
+                    for domain in matched_domains
+                    for host_id in domain["commercial_hosts"]
+                    if available_hosts is not None and host_id in available_hosts
+                }
+            ),
+            "disclosure_required": True,
+        }
+    if matched_domains:
+        domain = matched_domains[0]
+        preferred = domain["preferred_open_source"]
+        if available_hosts is None:
+            candidates = [host_id for host_id in preferred if readiness[host_id]["live_eligible"]]
+            unavailable = [host_id for host_id in preferred if host_id not in candidates]
+            if candidates:
+                return {
+                    "status": "verification_required",
+                    "domain_id": domain["id"],
+                    "product_id": None,
+                    "candidates": candidates,
+                    "unavailable_preferred": unavailable,
+                    "disclosure_required": True,
+                }
+            return {
+                "status": "unavailable",
+                "domain_id": domain["id"],
+                "product_id": None,
+                "unavailable_preferred": unavailable,
+                "disclosure_required": True,
+            }
+        eligible = [
+            host_id
+            for host_id in preferred
+            if readiness[host_id]["live_eligible"] and host_id in available_hosts
+        ]
+        unavailable = [host_id for host_id in preferred if host_id not in eligible]
+        if eligible:
+            return {
+                "status": "preferred_open_source",
+                "domain_id": domain["id"],
+                "product_id": eligible[0],
+                "candidates": eligible,
+                "unavailable_preferred": unavailable,
+                "disclosure_required": False,
+            }
+        available_commercial = [
+            host_id for host_id in domain["commercial_hosts"] if host_id in available_hosts
+        ]
+        if available_commercial:
+            return {
+                "status": "commercial_fallback_confirm",
+                "domain_id": domain["id"],
+                "product_id": None,
+                "commercial_candidates": available_commercial,
+                "unavailable_preferred": unavailable,
+                "disclosure_required": True,
+            }
+        return {
+            "status": "unavailable",
+            "domain_id": domain["id"],
+            "product_id": None,
+            "unavailable_preferred": unavailable,
+            "disclosure_required": True,
+        }
+
+    return {
+        "status": "none",
+        "product_id": None,
+        "domain_id": None,
+        "disclosure_required": False,
+    }
 
 
 def validate_released_cli_snapshot(catalog: dict, cli_version: str, payload: dict) -> None:
