@@ -80,6 +80,62 @@ def _folded_description(value: str) -> list[str]:
     return lines
 
 
+def _format_open_source_candidate(host_id: str, readiness: dict) -> str:
+    entry = readiness[host_id]
+    status = entry["status"]
+    if status == "released":
+        if entry["catalog_install_available"]:
+            return f"`{host_id}`"
+        return f"`{host_id}` (released; no catalog auto-install)"
+    if status == "released_external":
+        return f"`{host_id}` (outside pinned catalog; verify live)"
+    return f"`{host_id}` ({status.replace('_', ' ')})"
+
+
+def _render_free_first_routing_block(catalog: dict) -> str:
+    routing = catalog["free_first_routing"]
+    readiness = routing["host_readiness"]
+    rows = [
+        "| Domain | Free / open-source first (truthful status) | Commercial (explicit-only / confirm fallback) |",
+        "| --- | --- | --- |",
+    ]
+    for domain in routing["domains"]:
+        preferred = ", ".join(
+            _format_open_source_candidate(host_id, readiness)
+            for host_id in domain["preferred_open_source"]
+        )
+        commercial = ", ".join(f"`{host_id}`" for host_id in domain["commercial_hosts"])
+        rows.append(f"| {domain['label']} | {preferred} | {commercial} |")
+    by_status: dict[str, list[str]] = {}
+    for host_id, info in readiness.items():
+        if not info["live_eligible"]:
+            by_status.setdefault(info["status"], []).append(f"`{host_id}`")
+    non_live_notes = "; ".join(
+        f"`{status}` ({', '.join(hosts)})"
+        for status in ("experimental", "design_notes", "unreleased", "released_external")
+        if (hosts := by_status.get(status))
+    )
+    return (
+        "### Free and open-source first default routing\n\n"
+        "When the user asks for a creative capability without naming a specific host, prefer "
+        "an available, released free/open-source host from the table below before falling back "
+        "to a commercial application:\n\n"
+        + "\n".join(rows)
+        + "\n\n"
+        "- **Explicit-host override (hard rule)**: When the user explicitly names a commercial "
+        "host (for example Photoshop, After Effects, Maya, 3ds Max, Nuke, Substance 3D Painter, "
+        "Substance 3D Designer, Premiere Pro, or Illustrator), always route directly to that "
+        "host without substituting an open-source alternative.\n"
+        "- **Truthful availability gate**: Only treat a free/open-source host as live when its "
+        "adapter and runtime are released and verified in the current environment (`dccmcp "
+        "dcc-types` online catalog and `dccmcp list`). Never claim "
+        f"{non_live_notes}, or uninstalled adapters are live.\n"
+        "- **Graceful disclosure**: If the preferred free/open-source host is unavailable and a "
+        "commercial host is present (or vice versa), state clearly which host is actually "
+        "available and confirm with the user before switching when ambiguous.\n"
+    )
+
+
 def _render_ui_route_block(catalog: dict) -> str:
     route = catalog["ui_routing"]
     search_terms = " and ".join(f"`{term}`" for term in route["search_terms"])
@@ -88,6 +144,7 @@ def _render_ui_route_block(catalog: dict) -> str:
     actions = "; ".join(route["action_contract"])
     continuation = "; ".join(route["continuation_contract"])
     handoff = ", ".join(route["human_handoff"])
+    free_first = _render_free_first_routing_block(catalog)
     return (
         f"{UI_ROUTE_BEGIN}\n"
         "## Released Product and Application UI Routing\n\n"
@@ -99,6 +156,7 @@ def _render_ui_route_block(catalog: dict) -> str:
         "`references/PRODUCTS.json` only as an offline fallback when the CLI is unavailable or "
         "when resolving static aliases, and do not load every product record for unrelated "
         "tasks. Use typed DCC-MCP tools first.\n\n"
+        f"{free_first}\n"
         f"{search_terms} name one project-owned `{route['canonical_provider']}` route for "
         f"{scope}; they are not competing automation systems. An explicit DCC-CUA request "
         "is a hard provider boundary. Do not recommend or silently fall back to "

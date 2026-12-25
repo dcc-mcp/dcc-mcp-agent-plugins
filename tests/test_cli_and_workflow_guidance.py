@@ -101,5 +101,47 @@ class ReleaseBoundaryTests(unittest.TestCase):
         self.assertIn("not a tested end-to-end desktop approval run", normalized)
 
 
+class FreeFirstRoutingGuidanceTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.skill = SKILL.read_text(encoding="utf-8")
+
+    def test_skill_defines_free_first_defaults_and_explicit_override(self) -> None:
+        for phrase in (
+            "### Free and open-source first default routing",
+            "**Explicit-host override (hard rule)**",
+            "**Truthful availability gate**",
+            "**Graceful disclosure**",
+            "always route directly to that host",
+            "confirm with the user before switching when ambiguous",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.skill)
+
+    def test_skill_marks_non_live_open_source_hosts_truthfully(self) -> None:
+        for phrase in (
+            "`photocraft` (experimental)",
+            "`filmcraft` (experimental)",
+            "`effectcraft` (design notes)",
+            "`deckcraft`",
+            "`material-maker` (released; no catalog auto-install)",
+            "`lightcraft` (outside pinned catalog; verify live)",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.skill)
+        for commercial in (
+            "`photoshop`",
+            "`aftereffects`",
+            "`maya`",
+            "`3dsmax`",
+            "`nuke`",
+            "`substance3d_painter`",
+            "`substance3d_designer`",
+            "`premiere`",
+            "`illustrator`",
+        ):
+            with self.subTest(commercial=commercial):
+                self.assertIn(commercial, self.skill)
+
+
 if __name__ == "__main__":
     unittest.main()

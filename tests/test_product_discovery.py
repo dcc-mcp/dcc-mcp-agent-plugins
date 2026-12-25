@@ -16,6 +16,7 @@ from scripts.product_discovery import (
     load_product_catalog,
     normalize_term,
     product_terms,
+    resolve_free_first_host,
     resolve_product_intent,
     validate_core_catalog_snapshot,
     validate_product_catalog,
@@ -536,6 +537,171 @@ class ReleasedProductDiscoveryTests(unittest.TestCase):
                 self.assertIn(product["repository"], document)
         self.assertIn("DCC-CUA", document)
         self.assertIn("ui-control", document)
+
+    def test_free_first_routing_generic_intent_prefers_available_open_source_host(self) -> None:
+        cases = (
+            ("Retouch this photo", {"krita", "gimp", "photoshop"}, "image-editing", "krita"),
+            ("Edit a video timeline", {"kdenlive", "premiere"}, "video-editing", "kdenlive"),
+            ("Create a 3D model", {"blender", "maya", "3dsmax"}, "3d-modeling-animation", "blender"),
+            (
+                "Build a procedural material",
+                {"material-maker", "substance3d_designer"},
+                "texture-materials",
+                "material-maker",
+            ),
+            ("在三维建模场景中制作道具", {"blender", "maya"}, "3d-modeling-animation", "blender"),
+        )
+        for query, available, expected_domain, expected_host in cases:
+            with self.subTest(query=query):
+                result = resolve_free_first_host(
+                    query,
+                    available_hosts=available,
+                    catalog=self.catalog,
+                )
+                self.assertEqual("preferred_open_source", result["status"])
+                self.assertEqual(expected_domain, result["domain_id"])
+                self.assertEqual(expected_host, result["product_id"])
+                self.assertFalse(result["disclosure_required"])
+
+    def test_free_first_routing_explicit_commercial_host_always_overrides(self) -> None:
+        cases = (
+            ("Retouch this photo in Adobe Photoshop", {"krita", "gimp", "photoshop"}, "photoshop"),
+            ("Create a 3D model in Autodesk Maya", {"blender", "maya"}, "maya"),
+            ("Create a model in 3ds Max", {"blender", "3dsmax"}, "3dsmax"),
+            ("Edit a video in Premiere Pro", {"kdenlive", "premiere"}, "premiere"),
+            ("Composite in After Effects", {"aftereffects"}, "aftereffects"),
+            ("Composite a shot in Nuke", {"nuke"}, "nuke"),
+            (
+                "Paint textures in Substance 3D Painter",
+                {"material-maker", "substance3d_painter"},
+                "substance3d_painter",
+            ),
+            (
+                "Author a material in Substance Designer",
+                {"material-maker", "substance3d_designer"},
+                "substance3d_designer",
+            ),
+            ("Edit this vector in Illustrator", {"illustrator"}, "illustrator"),
+        )
+        for query, available, expected_host in cases:
+            with self.subTest(query=query):
+                result = resolve_free_first_host(
+                    query,
+                    available_hosts=available,
+                    catalog=self.catalog,
+                )
+                self.assertEqual("explicit", result["status"])
+                self.assertEqual([expected_host], result["product_ids"])
+                self.assertTrue(result["override"])
+
+        non_dcc = resolve_free_first_host(
+            "hire an illustrator for the poster",
+            available_hosts={"illustrator"},
+            catalog=self.catalog,
+        )
+        self.assertEqual("none", non_dcc["status"])
+
+    def test_free_first_routing_never_reports_non_live_adapters_as_live(self) -> None:
+        readiness = self.catalog["free_first_routing"]["host_readiness"]
+        for host_id, expected_status in (
+            ("photocraft", "experimental"),
+            ("filmcraft", "experimental"),
+            ("effectcraft", "design_notes"),
+            ("deckcraft", "unreleased"),
+            ("vectorcraft", "unreleased"),
+            ("designcraft", "unreleased"),
+            ("figcraft", "unreleased"),
+            ("inkscape", "unreleased"),
+            ("lightcraft", "released_external"),
+        ):
+            with self.subTest(host=host_id):
+                self.assertEqual(expected_status, readiness[host_id]["status"])
+                self.assertFalse(readiness[host_id]["live_eligible"])
+                self.assertFalse(readiness[host_id]["catalog_install_available"])
+
+        fallback = resolve_free_first_host(
+            "Retouch this photo",
+            available_hosts={"photocraft", "lightcraft", "photoshop"},
+            catalog=self.catalog,
+        )
+        self.assertEqual("commercial_fallback_confirm", fallback["status"])
+        self.assertIsNone(fallback["product_id"])
+        self.assertEqual(["photoshop"], fallback["commercial_candidates"])
+        self.assertTrue(fallback["disclosure_required"])
+
+        motion_unavailable = resolve_free_first_host(
+            "Build a motion graphics composition",
+            available_hosts={"effectcraft", "anicraft"},
+            catalog=self.catalog,
+        )
+        self.assertEqual("unavailable", motion_unavailable["status"])
+        self.assertIsNone(motion_unavailable["product_id"])
+        self.assertTrue(motion_unavailable["disclosure_required"])
+
+        video_unavailable = resolve_free_first_host(
+            "Edit a video timeline",
+            available_hosts={"filmcraft"},
+            catalog=self.catalog,
+        )
+        self.assertEqual("unavailable", video_unavailable["status"])
+        self.assertIsNone(video_unavailable["product_id"])
+        self.assertTrue(video_unavailable["disclosure_required"])
+
+        for query, host_id in (
+            ("Edit this image in PhotoCraft", "photocraft"),
+            ("Create slides in DeckCraft", "deckcraft"),
+        ):
+            with self.subTest(query=query):
+                result = resolve_free_first_host(
+                    query,
+                    available_hosts={host_id},
+                    catalog=self.catalog,
+                )
+                self.assertEqual("explicit_unavailable", result["status"])
+                self.assertEqual([host_id], result["product_ids"])
+                self.assertTrue(result["disclosure_required"])
+
+    def test_free_first_routing_mutations_reject_false_live_status(self) -> None:
+        missing = deepcopy(self.catalog)
+        del missing["free_first_routing"]
+
+        no_override = deepcopy(self.catalog)
+        no_override["free_first_routing"]["explicit_host_override"] = False
+
+        photocraft_live = deepcopy(self.catalog)
+        photocraft_live["free_first_routing"]["host_readiness"]["photocraft"].update(
+            {"status": "released", "live_eligible": True}
+        )
+
+        filmcraft_live = deepcopy(self.catalog)
+        filmcraft_live["free_first_routing"]["host_readiness"]["filmcraft"]["live_eligible"] = True
+
+        effectcraft_released = deepcopy(self.catalog)
+        effectcraft_released["free_first_routing"]["host_readiness"]["effectcraft"]["status"] = (
+            "released"
+        )
+
+        deckcraft_live = deepcopy(self.catalog)
+        deckcraft_live["free_first_routing"]["host_readiness"]["deckcraft"].update(
+            {"status": "released", "live_eligible": True}
+        )
+
+        material_maker_installable = deepcopy(self.catalog)
+        material_maker_installable["free_first_routing"]["host_readiness"]["material-maker"][
+            "catalog_install_available"
+        ] = True
+
+        for mutation in (
+            missing,
+            no_override,
+            photocraft_live,
+            filmcraft_live,
+            effectcraft_released,
+            deckcraft_live,
+            material_maker_installable,
+        ):
+            with self.subTest(), self.assertRaises(ValueError):
+                validate_product_catalog(mutation)
 
 
 if __name__ == "__main__":
