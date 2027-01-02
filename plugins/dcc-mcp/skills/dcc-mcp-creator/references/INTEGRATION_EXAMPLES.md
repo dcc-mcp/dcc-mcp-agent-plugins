@@ -44,3 +44,13 @@ optimistic conflict detection, and materialize only beneath the consumer-owned
 root. The adapter owns its native import, canvas, refresh, or watch behavior;
 Core owns only the path-free revision manifest, content-addressed object, and
 conflict/materialization rules. See `docs/guide/asset-sync.md` and ADR-021.
+
+For multi-file assets, pin every dependency at the parent revision. Identical
+root bytes can reference different geometry or texture versions. Within the
+authorized consumer root, preserve relative paths and compare each resolved
+child digest with its relationship receipt. When the installed Core provides
+`ResolvedAsset.verify_materialized(path, scope)`, check every local member
+before import. Otherwise require equivalent verified readback or report the
+handoff as unverified. Stop on missing or mismatched bytes. Never substitute
+`latest`. Save edits to a separate candidate, reopen it in the native host
+and report material, UV or geometry losses separately from file integrity.
